@@ -36,7 +36,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Isi seluruh variabel berikut di `.env.local` (dan di dashboard hosting produksi seperti Vercel):
+Isi seluruh variabel berikut di `.env.local` ( dan di dashboard hosting produksi seperti Vercel):
 
 | Variabel | Kegunaan | Eksposur |
 |---|---|---|

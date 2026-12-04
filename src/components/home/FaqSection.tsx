@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Faq } from "@/features/faqs/types";
 
 interface FaqSectionProps {
@@ -5,61 +10,67 @@ interface FaqSectionProps {
 }
 
 export function FaqSection({ faqs }: FaqSectionProps) {
+  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
+
   if (faqs.length === 0) return null;
 
   return (
-    // Latar belakang disamakan dengan section Cara Mudah Pesan
-    <section className="bg-yumm-pink/10 px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-14 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Mungkin <span className="text-yumm-pink">Kamu</span> Bertanya
+    <section className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-7 text-center sm:mb-10">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+            Informasi &amp; Ketentuan
+          </p>
+          <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+            Pertanyaan yang Sering Diajukan
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Belum ketemu jawabannya? Jangan ragu untuk hubungi admin kami langsung.
+          <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-ink-muted sm:text-sm md:text-base">
+            Temukan detail waktu pre-order, pengiriman, dan penyesuaian menu sebelum memesan.
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {faqs.map((faq, index) => (
-            <article
-              key={faq.id}
-              className="group relative overflow-hidden rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-yumm-pink/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:ring-yumm-pink/40 sm:p-8"
-            >
-              {/* Watermark Tanda Tanya Transparan */}
-              <span
-                aria-hidden
-                className="absolute -right-4 -top-4 font-display text-[8rem] font-black leading-none text-yumm-pink/5 transition-colors duration-300 group-hover:text-yumm-pink/10"
+        <div className="space-y-2.5 sm:space-y-3">
+          {faqs.map((faq, index) => {
+            const isOpen = openId === faq.id;
+            return (
+              <article
+                key={faq.id}
+                className="min-w-0 overflow-hidden rounded-2xl border border-border-subtle bg-surface-elevated transition-colors"
               >
-                ?
-              </span>
+                <button
+                  type="button"
+                  onClick={() => setOpenId(isOpen ? null : faq.id)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-muted/60 sm:gap-4 sm:px-5 sm:py-4"
+                >
+                  <div className="flex min-w-0 flex-1 items-baseline gap-2.5 sm:gap-3">
+                    <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="min-w-0 flex-1 break-words font-display text-sm font-bold leading-snug text-ink sm:text-base">
+                      {faq.question}
+                    </h3>
+                  </div>
 
-              <div className="relative">
-                {/* Label Kategori Kecil */}
-                <span className="font-display text-[10px] font-bold uppercase tracking-widest text-yumm-pink">
-                  Pertanyaan {index + 1}
-                </span>
-                
-                {/* Teks Pertanyaan */}
-                <h3 className="mt-2 font-display text-base font-bold leading-snug text-ink sm:text-lg">
-                  {faq.question}
-                </h3>
+                  <ChevronDown
+                    size={16}
+                    className={cn(
+                      "shrink-0 text-ink-muted transition-transform duration-200",
+                      isOpen && "rotate-180 text-yumm-pink dark:text-[#F07A56]"
+                    )}
+                  />
+                </button>
 
-                {/* Garis Pemisah */}
-                <div className="my-4 h-px w-full bg-neutral-100 transition-colors group-hover:bg-neutral-200" />
-
-                {/* Teks Jawaban */}
-                <div className="space-y-1.5">
-                  <span className="font-display text-[10px] font-bold uppercase tracking-widest text-ink-muted/50">
-                    Jawaban
-                  </span>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
-                    {faq.answer}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))}
+                {isOpen && (
+                  <div className="border-t border-border-subtle px-4 py-3.5 pl-9 sm:px-5 sm:py-4 sm:pl-11">
+                    <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-muted sm:text-sm">
+                      {faq.answer}
+                    </p>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

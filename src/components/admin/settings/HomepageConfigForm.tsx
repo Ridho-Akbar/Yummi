@@ -53,7 +53,7 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
     <div className="space-y-5">
       <form
         action={formAction}
-        className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+        className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
       >
         <header>
           <h2 className="font-display text-base font-bold text-ink">
@@ -68,7 +68,7 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
           {CATEGORIES.map((cat) => (
             <div
               key={cat.key}
-              className="rounded-yumm border border-neutral-100 bg-surface/50 p-4"
+              className="rounded-yumm border border-border-subtle bg-surface/50 p-4"
             >
               <label
                 htmlFor={cat.key}
@@ -84,7 +84,7 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
                 max={6}
                 defaultValue={initial[cat.key]}
                 className={cn(
-                  "mt-2 w-full rounded-yumm border border-neutral-200 bg-white px-4 py-2.5",
+                  "mt-2 w-full rounded-yumm border border-border-subtle bg-surface-elevated px-4 py-2.5",
                   "font-display text-2xl font-bold text-ink",
                   "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                 )}
@@ -116,7 +116,7 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
         </div>
       </form>
 
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-base font-bold text-ink">

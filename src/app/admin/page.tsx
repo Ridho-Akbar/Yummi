@@ -13,36 +13,40 @@ export default async function AdminDashboardPage() {
   const now = new Date();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+        <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
           Dasbor
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
           Ringkasan aktivitas hari ini.
         </p>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <StatCard
+          href="/admin/orders?view=list"
           label="Total pesanan"
           value={stats.totalOrders}
-          color="bg-yumm-pink/10 text-yumm-pink"
+          color="bg-yumm-pink/10 text-yumm-pink dark:text-[#F07A56]"
         />
         <StatCard
+          href="/admin/orders?view=list&status=pending"
           label="Menunggu konfirmasi"
           value={stats.pendingOrders}
           color="bg-yumm-coral/10 text-yumm-coral"
         />
         <StatCard
+          href="/admin/orders?view=list&status=confirmed"
           label="Sudah dikonfirmasi"
           value={stats.confirmedOrders}
           color="bg-yumm-lilac/10 text-yumm-lilac"
         />
         <StatCard
+          href="/admin/orders?view=list&date=today"
           label="Masuk hari ini"
           value={stats.todayOrders}
-          color="bg-yumm-mint/20 text-emerald-700"
+          color="bg-yumm-mint/20 text-emerald-700 dark:text-emerald-300"
         />
       </div>
 
@@ -50,13 +54,13 @@ export default async function AdminDashboardPage() {
 
       <CapacityAlertPanel groups={stats.capacityAlerts} products={products} />
 
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
               Pendapatan {getMonthName(now.getMonth())} {now.getFullYear()}
             </p>
-            <p className="mt-2 font-display text-3xl font-bold text-yumm-pink">
+            <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-[#F07A56]">
               Rp{stats.revenue.thisMonth.toLocaleString("id-ID")}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
@@ -65,32 +69,33 @@ export default async function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="text-right">
+          <div className="sm:text-right">
             {stats.revenue.growthPercent !== null ? (
               <GrowthBadge percent={stats.revenue.growthPercent} />
             ) : (
-              <span className="inline-block rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-ink-muted">
+              <span className="inline-block rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-ink-muted sm:px-3 sm:text-xs">
                 Belum ada data bulan lalu
               </span>
             )}
-            <p className="mt-2 text-xs text-ink-muted">
+            <p className="mt-1.5 font-mono text-[11px] tabular-nums text-ink-muted sm:mt-2 sm:text-xs">
               Bulan lalu: Rp{stats.revenue.lastMonth.toLocaleString("id-ID")}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="mb-4 font-display text-base font-bold text-ink">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+        <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
           Aksi cepat
         </h2>
         <div className="flex flex-wrap gap-2">
           <QuickLink
-            href="/admin/orders?status=pending"
-            label="Lihat pesanan pending"
+            href="/admin/orders?view=list&status=pending"
+            label="Pesanan pending"
           />
-          <QuickLink href="/admin/products" label="Tambah produk baru" />
+          <QuickLink href="/admin/products" label="Kelola produk" />
           <QuickLink href="/admin/schedule" label="Atur jadwal" />
+          <QuickLink href="/admin/orders/deleted" label="Sampah pesanan" />
         </div>
       </div>
     </div>
@@ -103,8 +108,8 @@ function GrowthBadge({ percent }: { percent: number }) {
     <span
       className={
         isPositive
-          ? "inline-block rounded-full bg-yumm-mint/30 px-3 py-1 text-xs font-semibold text-emerald-700"
-          : "inline-block rounded-full bg-yumm-coral/15 px-3 py-1 text-xs font-semibold text-yumm-coral"
+          ? "inline-block rounded-full bg-yumm-mint/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 sm:px-3 sm:text-xs dark:text-emerald-300"
+          : "inline-block rounded-full bg-yumm-coral/15 px-2.5 py-1 text-[11px] font-semibold text-yumm-coral sm:px-3 sm:text-xs"
       }
     >
       {isPositive ? "↑" : "↓"} {Math.abs(percent).toFixed(1)}% dari bulan lalu
@@ -113,25 +118,30 @@ function GrowthBadge({ percent }: { percent: number }) {
 }
 
 function StatCard({
+  href,
   label,
   value,
   color,
 }: {
+  href: string;
   label: string;
   value: number;
   color: string;
 }) {
   return (
-    <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+    <Link
+      href={href}
+      className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-yumm-pink/40 hover:shadow-md sm:p-4"
+    >
+      <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:text-[11px]">
         {label}
       </p>
       <p
-        className={`mt-2 inline-block rounded-yumm px-3 py-1 font-display text-2xl font-bold ${color}`}
+        className={`mt-1.5 inline-block rounded-yumm px-2.5 py-0.5 font-mono text-xl font-bold tabular-nums sm:mt-2 sm:px-3 sm:py-1 sm:text-2xl ${color}`}
       >
         {value}
       </p>
-    </div>
+    </Link>
   );
 }
 
@@ -139,7 +149,7 @@ function QuickLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="rounded-yumm border border-neutral-200 px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+      className="whitespace-nowrap rounded-yumm border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-4 sm:py-2 sm:text-sm dark:hover:text-[#F07A56]"
     >
       {label}
     </Link>

@@ -25,7 +25,7 @@ export default async function AdminHomepagePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
         <Link
           href="/admin/settings?tab=homepage"
@@ -34,17 +34,17 @@ export default async function AdminHomepagePage() {
           <ArrowLeft size={12} strokeWidth={2.5} />
           Kembali ke Pengaturan
         </Link>
-        <h1 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+        <h1 className="mt-1.5 font-display text-xl font-bold text-ink sm:mt-2 sm:text-2xl">
           Produk Unggulan
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
           Pin produk tertentu untuk tampil di homepage. Slot yang dikosongkan
           diisi otomatis oleh sistem.
         </p>
       </header>
 
       {products.length === 0 ? (
-        <div className="rounded-yumm-lg border border-dashed border-neutral-200 bg-white px-4 py-12 text-center">
+        <div className="rounded-yumm-lg border border-dashed border-border-subtle bg-surface-elevated px-4 py-12 text-center">
           <p className="text-sm text-ink-muted">
             Belum ada produk aktif. Tambahkan produk dulu di{" "}
             <Link

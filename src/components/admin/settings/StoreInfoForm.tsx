@@ -23,7 +23,7 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
@@ -47,7 +47,7 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
           label="Tagline singkat"
           name="tagline"
           defaultValue={initial.tagline}
-          placeholder="Pre-order makanan viral"
+          placeholder="Dapur pre-order & katering rumahan"
           error={fieldErrors.tagline?.[0]}
         />
         <Field
@@ -124,7 +124,7 @@ function Field({
   required,
 }: FieldProps) {
   const baseClass = cn(
-    "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+    "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
     "font-body text-sm text-ink placeholder:text-ink-muted/50",
     "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
     error && "border-yumm-coral"

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Bell,
   BarChart3,
-  CalendarClock,
   CalendarDays,
   CheckCircle2,
   ClipboardList,
@@ -17,6 +16,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { getSiteSettings } from "@/features/site/queries";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export async function generateMetadata() {
   const settings = await getSiteSettings();
@@ -67,33 +67,36 @@ export default async function AdminGuidePage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="min-h-dvh bg-surface">
+    <div className="min-h-dvh overflow-x-clip bg-surface">
       {/* HEADER SERAGAM */}
-      <header className="sticky top-0 z-30 border-b border-neutral-100 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3.5">
           <Link
             href="/"
-            className="max-w-[150px] truncate font-display text-2xl font-bold text-yumm-pink sm:max-w-[200px]"
+            className="max-w-[180px] truncate font-display text-lg font-bold text-yumm-pink dark:text-[#F07A56] sm:max-w-[200px] sm:text-2xl"
             title={settings.storeInfo.name}
           >
             {settings.storeInfo.name}
           </Link>
-          <nav className="flex items-center gap-1 sm:gap-2">
+          <div className="shrink-0 sm:order-3">
+            <ThemeToggle />
+          </div>
+          <nav className="no-scrollbar order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-2 sm:w-auto sm:gap-2">
             <Link
               href="/documentation/features"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4"
+              className="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4 sm:py-2 sm:text-sm"
             >
               Fitur
             </Link>
             <Link
               href="/documentation/admin-guide"
-              className="rounded-full bg-yumm-pink/10 px-3 py-2 text-sm font-semibold text-yumm-pink sm:px-4"
+              className="whitespace-nowrap rounded-xl bg-yumm-pink/12 px-2.5 py-1.5 text-xs font-semibold text-yumm-pink dark:text-[#F07A56] sm:px-4 sm:py-2 sm:text-sm"
             >
               Panduan Admin
             </Link>
             <Link
               href="/documentation/developer"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4"
+              className="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4 sm:py-2 sm:text-sm"
             >
               Developer
             </Link>
@@ -101,16 +104,16 @@ export default async function AdminGuidePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-16">
         {/* HERO */}
-        <div className="mb-10">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-yumm-pink">
+        <div className="mb-8 sm:mb-10">
+          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
             Untuk Admin
           </p>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+          <h1 className="mt-2 font-display text-2xl font-bold leading-tight text-ink sm:mt-3 sm:text-4xl">
             Panduan Penggunaan Dashboard
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:mt-4 sm:text-base">
             Panduan ini menjelaskan cara menggunakan dashboard {settings.storeInfo.name} untuk
             operasional harian. Tidak ada istilah teknis — kalau kamu bisa
             pakai WhatsApp dan Instagram, kamu bisa pakai panduan ini.
@@ -118,16 +121,16 @@ export default async function AdminGuidePage() {
         </div>
 
         {/* QUICK LINKS */}
-        <nav className="mb-12 rounded-yumm-lg border border-neutral-100 bg-white p-4 shadow-sm">
-          <p className="mb-3 font-display text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        <nav className="mb-8 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3.5 shadow-sm sm:mb-12 sm:p-4">
+          <p className="mb-2.5 font-display text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:mb-3 sm:text-xs">
             Langsung ke bagian
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
             {QUICK_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3.5 py-1.5 font-display text-xs font-semibold text-ink-muted transition-colors hover:bg-yumm-pink hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-muted px-3 py-1.5 font-display text-[11px] font-semibold text-ink-muted transition-colors hover:bg-yumm-pink hover:text-white sm:px-3.5 sm:text-xs"
               >
                 <link.Icon size={12} strokeWidth={2.5} />
                 {link.label}
@@ -137,10 +140,10 @@ export default async function AdminGuidePage() {
         </nav>
 
         {/* SECTIONS */}
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {/* LOGIN */}
           <GuideSection id="login" Icon={LogIn} title="Login" description="Cara masuk ke dashboard admin.">
-            <ol className="space-y-2 text-sm text-ink-muted">
+            <ol className="space-y-2 text-xs text-ink-muted sm:text-sm">
               <Step number={1}>Buka website {settings.storeInfo.name} di browser.</Step>
               <Step number={2}>Klik tombol <strong>Masuk</strong> di pojok kanan atas.</Step>
               <Step number={3}>Pilih akun Google yang sudah terdaftar sebagai admin.</Step>
@@ -219,7 +222,7 @@ export default async function AdminGuidePage() {
             </p>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <ListItem>Pelanggan bisa memfilter menu berdasarkan kategori <strong>Ready</strong>, <strong>Paling Murah</strong>, atau <strong>Habis</strong>.</ListItem>
-              <ListItem>Jika stok jadi <strong>0</strong>, produk otomatis diberi label "HABIS" dan tidak bisa ditambahkan ke keranjang.</ListItem>
+              <ListItem>Jika stok jadi <strong>0</strong>, produk otomatis diberi label &ldquo;HABIS&rdquo; dan tidak bisa ditambahkan ke keranjang.</ListItem>
               <ListItem>Pelanggan bisa memasukkan beberapa produk ke <strong>Keranjang Mengambang</strong> di bagian bawah layar, lalu langsung diarahkan ke form pembayaran dengan tanggal hari ini.</ListItem>
             </ul>
           </GuideSection>
@@ -228,7 +231,7 @@ export default async function AdminGuidePage() {
           <GuideSection id="schedule" Icon={CalendarDays} title="Kelola Jadwal" description="Atur tanggal mana yang buka atau tutup.">
             <SubHeading>Menandai Tanggal</SubHeading>
             <p className="text-sm text-ink-muted">
-              Buka menu <strong>Jadwal</strong>, klik tanggal di kalender, lalu pilih <strong>Tersedia</strong> atau <strong>Tidak tersedia</strong>. Kamu juga bisa mengisi catatan (misal "Libur nasional").
+              Buka menu <strong>Jadwal</strong>, klik tanggal di kalender, lalu pilih <strong>Tersedia</strong> atau <strong>Tidak tersedia</strong>. Kamu juga bisa mengisi catatan (misal &ldquo;Libur nasional&rdquo;).
             </p>
             <SubHeading>Menutup Rentang Panjang</SubHeading>
             <p className="text-sm text-ink-muted">
@@ -250,7 +253,7 @@ export default async function AdminGuidePage() {
                 <p className="text-sm font-semibold text-yumm-lilac">Admin</p>
                 <p className="mt-1 text-xs text-ink-muted">Bisa akses dashboard, kelola pesanan, produk, dan konten.</p>
               </div>
-              <div className="rounded-yumm border border-neutral-200 bg-neutral-50 p-3">
+              <div className="rounded-yumm border border-border-subtle bg-surface-muted p-3">
                 <p className="text-sm font-semibold text-ink-muted">User</p>
                 <p className="mt-1 text-xs text-ink-muted">Pelanggan yang login lewat Google. Bisa pesan tanpa sandi akses.</p>
               </div>
@@ -279,19 +282,19 @@ export default async function AdminGuidePage() {
               Sistem otomatis mengelompokkan pesanan ke dalam empat kategori:
             </p>
             <div className="mt-3 space-y-2">
-              <div className="rounded-yumm border-l-4 border-yumm-coral bg-white p-3">
+              <div className="rounded-yumm border border-yumm-coral/35 bg-surface-muted/40 p-3">
                 <p className="text-sm font-semibold text-yumm-coral">Sudah lewat</p>
                 <p className="mt-1 text-xs text-ink-muted">Pesanan yang tanggalnya sudah terlewat tapi belum selesai atau belum lunas.</p>
               </div>
-              <div className="rounded-yumm border-l-4 border-yumm-pink bg-white p-3">
+              <div className="rounded-yumm border border-yumm-pink/35 bg-surface-muted/40 p-3">
                 <p className="text-sm font-semibold text-yumm-pink">Hari ini</p>
                 <p className="mt-1 text-xs text-ink-muted">Pesanan yang acaranya hari ini. Cek pagi-pagi.</p>
               </div>
-              <div className="rounded-yumm border-l-4 border-yumm-lilac bg-white p-3">
+              <div className="rounded-yumm border border-yumm-lilac/35 bg-surface-muted/40 p-3">
                 <p className="text-sm font-semibold text-yumm-lilac">Besok</p>
                 <p className="mt-1 text-xs text-ink-muted">Pesanan yang acaranya besok. Konfirmasi ulang ke pelanggan.</p>
               </div>
-              <div className="rounded-yumm border-l-4 border-neutral-300 bg-white p-3">
+              <div className="rounded-yumm border border-border-subtle bg-surface-muted/40 p-3">
                 <p className="text-sm font-semibold text-ink-muted">2 hari lagi</p>
                 <p className="mt-1 text-xs text-ink-muted">Persiapan awal. Pastikan bahan dan jadwal produksi sudah siap.</p>
               </div>
@@ -302,7 +305,7 @@ export default async function AdminGuidePage() {
           <GuideSection id="faq" Icon={HelpCircle} title="Pertanyaan Umum" description="Hal-hal yang sering ditanyakan admin baru.">
             <div className="space-y-4">
               {FAQS.map((faq, idx) => (
-                <div key={idx} className="rounded-yumm border border-neutral-100 bg-surface-muted/30 p-4">
+                <div key={idx} className="rounded-yumm border border-border-subtle bg-surface-muted/30 p-4">
                   <p className="font-display text-sm font-bold text-ink">{faq.q}</p>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">{faq.a}</p>
                 </div>
@@ -312,14 +315,14 @@ export default async function AdminGuidePage() {
         </div>
 
         {/* CTA */}
-        <div className="mt-12 rounded-yumm-lg border border-yumm-lemon/40 bg-yumm-lemon/10 p-6">
+        <div className="mt-8 rounded-yumm-lg border border-yumm-lemon/40 bg-yumm-lemon/10 p-4 sm:mt-12 sm:p-6">
           <div className="flex items-start gap-3">
-            <AlertCircle size={22} strokeWidth={2.2} className="mt-0.5 shrink-0 text-yumm-coral" />
-            <div>
-              <p className="font-display text-base font-bold text-ink">Butuh bantuan teknis?</p>
-              <p className="mt-2 text-sm text-ink-muted">
+            <AlertCircle size={20} strokeWidth={2.2} className="mt-0.5 shrink-0 text-yumm-coral" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold text-ink sm:text-base">Butuh bantuan teknis?</p>
+              <p className="mt-1.5 break-words text-xs leading-relaxed text-ink-muted sm:mt-2 sm:text-sm">
                 Panduan ini mencakup operasional harian. Untuk hal-hal teknis seperti setup, perubahan database, atau pemulihan data, lihat{" "}
-                <Link href="/documentation/developer" className="font-semibold text-yumm-pink underline-offset-4 hover:underline">
+                <Link href="/documentation/developer" className="font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]">
                   Panduan Developer
                 </Link>.
               </p>
@@ -328,16 +331,16 @@ export default async function AdminGuidePage() {
         </div>
 
         {/* FOOTER NAV */}
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-2.5 sm:mt-10 sm:gap-3">
           <Link
             href="/documentation/features"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-yumm-pink/30 bg-white px-5 py-2.5 font-display text-sm font-semibold text-yumm-pink transition-all hover:-translate-y-0.5 hover:border-yumm-pink"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-yumm-pink/30 bg-surface-elevated px-4 py-2 font-display text-xs font-semibold text-yumm-pink transition-all hover:-translate-y-0.5 hover:border-yumm-pink dark:text-[#F07A56] sm:px-5 sm:py-2.5 sm:text-sm"
           >
             Lihat Fitur
           </Link>
           <Link
             href="/documentation/developer"
-            className="inline-flex items-center gap-2 rounded-full bg-yumm-pink px-5 py-2.5 font-display text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-yumm-coral"
+            className="inline-flex items-center gap-2 rounded-full bg-yumm-pink px-4 py-2 font-display text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-yumm-coral sm:px-5 sm:py-2.5 sm:text-sm"
           >
             Panduan Developer
             <ArrowRight size={14} strokeWidth={2.5} />
@@ -362,24 +365,24 @@ interface GuideSectionProps {
 
 function GuideSection({ id, Icon, title, description, children }: GuideSectionProps) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-yumm-lg border border-neutral-100 bg-white p-6 shadow-sm sm:p-8">
-      <header className="mb-5 flex items-start gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10">
-          <Icon size={22} strokeWidth={2.2} className="text-yumm-pink" />
+    <section id={id} className="scroll-mt-28 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-8">
+      <header className="mb-4 flex items-start gap-3 sm:mb-5 sm:gap-4">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10 sm:h-11 sm:w-11">
+          <Icon size={19} strokeWidth={2.2} className="text-yumm-pink dark:text-[#F07A56]" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
-          <p className="mt-1 text-sm text-ink-muted">{description}</p>
+          <h2 className="font-display text-base font-bold text-ink sm:text-xl">{title}</h2>
+          <p className="mt-0.5 break-words text-xs text-ink-muted sm:mt-1 sm:text-sm">{description}</p>
         </div>
       </header>
-      <div className="space-y-4">{children}</div>
+      <div className="space-y-3 text-xs sm:space-y-4 sm:text-sm [&_p]:break-words [&_p]:leading-relaxed">{children}</div>
     </section>
   );
 }
 
 function SubHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mt-6 border-t border-neutral-100 pt-5 font-display text-sm font-bold uppercase tracking-wide text-ink first:mt-0 first:border-0 first:pt-0">
+    <h3 className="mt-5 border-t border-border-subtle pt-4 font-display text-xs font-bold uppercase tracking-wide text-ink first:mt-0 first:border-0 first:pt-0 sm:mt-6 sm:pt-5 sm:text-sm">
       {children}
     </h3>
   );
@@ -387,11 +390,11 @@ function SubHeading({ children }: { children: React.ReactNode }) {
 
 function Step({ number, children }: { number: number; children: React.ReactNode }) {
   return (
-    <li className="flex gap-3">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yumm-pink text-[11px] font-bold text-white">
+    <li className="flex gap-2.5 sm:gap-3">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-yumm-pink text-[10px] font-bold text-white sm:h-6 sm:w-6 sm:text-[11px]">
         {number}
       </span>
-      <span className="flex-1 pt-0.5">{children}</span>
+      <span className="min-w-0 flex-1 break-words pt-0.5 text-xs leading-relaxed sm:text-sm">{children}</span>
     </li>
   );
 }
@@ -399,8 +402,8 @@ function Step({ number, children }: { number: number; children: React.ReactNode 
 function ListItem({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex gap-2">
-      <CheckCircle2 size={16} strokeWidth={2.5} className="mt-0.5 shrink-0 text-yumm-pink" />
-      <span className="flex-1">{children}</span>
+      <CheckCircle2 size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]" />
+      <span className="min-w-0 flex-1 break-words text-xs leading-relaxed sm:text-sm">{children}</span>
     </li>
   );
 }
@@ -408,10 +411,10 @@ function ListItem({ children }: { children: React.ReactNode }) {
 function InfoBox({ tone, children }: { tone: "info" | "warning"; children: React.ReactNode }) {
   const styles = tone === "warning" ? "border-yumm-lemon/50 bg-yumm-lemon/10" : "border-yumm-lilac/30 bg-yumm-lilac/5";
   return (
-    <div className={`rounded-yumm border px-4 py-3 text-sm ${styles}`}>
+    <div className={`rounded-yumm border px-3.5 py-2.5 text-xs sm:px-4 sm:py-3 sm:text-sm ${styles}`}>
       <div className="flex gap-2">
-        <AlertCircle size={16} strokeWidth={2.2} className="mt-0.5 shrink-0 text-ink-muted" />
-        <div className="flex-1 text-ink">{children}</div>
+        <AlertCircle size={15} strokeWidth={2.2} className="mt-0.5 shrink-0 text-ink-muted" />
+        <div className="min-w-0 flex-1 break-words leading-relaxed text-ink">{children}</div>
       </div>
     </div>
   );
@@ -421,18 +424,18 @@ function StatusList() {
   const statuses = [
     { label: "Pending", color: "bg-yumm-coral/15 text-yumm-coral", desc: "Pesanan baru masuk, belum dihubungi pelanggan." },
     { label: "Dikonfirmasi", color: "bg-yumm-lilac/15 text-yumm-lilac", desc: "Sudah dihubungi, tanggal dan detail sudah fix." },
-    { label: "Selesai", color: "bg-yumm-mint/30 text-emerald-700", desc: "Pesanan sudah dikirim atau diambil pelanggan." },
-    { label: "Dibatalkan", color: "bg-neutral-200 text-ink-muted", desc: "Batal dari salah satu pihak." },
+    { label: "Selesai", color: "bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300", desc: "Pesanan sudah dikirim atau diambil pelanggan." },
+    { label: "Dibatalkan", color: "bg-neutral-200 text-ink-muted dark:bg-neutral-800", desc: "Batal dari salah satu pihak." },
   ];
 
   return (
-    <ul className="mt-3 space-y-2">
+    <ul className="mt-2.5 space-y-2 sm:mt-3">
       {statuses.map((s) => (
-        <li key={s.label} className="flex items-start gap-3 text-sm">
-          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.color}`}>
+        <li key={s.label} className="flex items-start gap-2.5 text-xs sm:gap-3 sm:text-sm">
+          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold sm:text-xs ${s.color}`}>
             {s.label}
           </span>
-          <span className="pt-0.5 text-ink-muted">{s.desc}</span>
+          <span className="min-w-0 break-words pt-0.5 text-ink-muted">{s.desc}</span>
         </li>
       ))}
     </ul>

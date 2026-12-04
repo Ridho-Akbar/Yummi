@@ -10,7 +10,6 @@ import {
   PencilLine,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ICON_SIZE } from "@/lib/icons";
 import { ProductModal } from "./ProductModal";
 import { formatLongDate } from "@/lib/calendar";
 import type { Product } from "@/types";
@@ -32,15 +31,15 @@ export function CapacityAlertPanel({
 
   if (groups.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-yumm-lg border border-neutral-100 bg-white px-5 py-4 shadow-sm">
+      <div className="flex items-center gap-3 rounded-yumm-lg border border-border-subtle bg-surface-elevated px-4 py-3.5 shadow-sm sm:px-5 sm:py-4">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yumm-mint/30">
           <CheckCircle2
             size={16}
-            className="text-emerald-700"
+            className="text-emerald-700 dark:text-emerald-300"
             strokeWidth={2.2}
           />
         </div>
-        <p className="text-sm text-ink-muted">
+        <p className="min-w-0 text-xs text-ink-muted sm:text-sm">
           <span className="font-display font-semibold text-ink">
             Kapasitas aman.
           </span>{" "}
@@ -61,29 +60,29 @@ export function CapacityAlertPanel({
   const remainingCount = flatItems.length - previewItems.length;
 
   return (
-    <div className="overflow-hidden rounded-yumm-lg border border-yumm-lemon/40 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-yumm-lg border border-yumm-lemon/40 bg-surface-elevated shadow-sm">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-yumm-lemon/5"
+        className="flex w-full items-center justify-between gap-2 px-4 py-3.5 transition-colors hover:bg-yumm-lemon/5 sm:gap-3 sm:px-5 sm:py-4"
       >
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yumm-lemon/50">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yumm-lemon/50 sm:h-7 sm:w-7">
             <AlertTriangle
-              size={14}
+              size={13}
               className="text-ink"
               strokeWidth={2.5}
             />
           </span>
-          <span className="font-display text-sm font-bold text-ink">
-            Produk yang Hampir Limit
+          <span className="truncate font-display text-xs font-bold text-ink sm:text-sm">
+            Produk Hampir Limit
           </span>
-          <span className="rounded-full bg-yumm-lemon/60 px-2 py-0.5 font-display text-[10px] font-bold text-ink">
+          <span className="shrink-0 rounded-full bg-yumm-lemon/60 px-2 py-0.5 font-mono text-[10px] font-bold text-ink">
             {totalItems}
           </span>
         </div>
-        <span className="flex items-center gap-1 text-xs text-ink-muted">
-          {expanded ? "Sembunyikan" : "Lihat detail"}
+        <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-ink-muted sm:text-xs">
+          {expanded ? "Tutup" : "Detail"}
           {expanded ? (
             <ChevronDown size={14} strokeWidth={2.5} />
           ) : (
@@ -93,12 +92,8 @@ export function CapacityAlertPanel({
       </button>
 
       {!expanded && (
-        <div className="space-y-1 px-5 pb-4">
+        <div className="space-y-1 px-4 pb-3.5 sm:px-5 sm:pb-4">
           {previewItems.map((item, index) => {
-            const percent = Math.min(
-              Math.round(item.utilization * 100),
-              100
-            );
             const isFull = item.utilization >= 1;
             const remaining = Math.max(
               item.dailyCapacity - item.usedQty,
@@ -108,7 +103,7 @@ export function CapacityAlertPanel({
             return (
               <div
                 key={`${item.productId}-${item.date}-${index}`}
-                className="flex items-center justify-between gap-3 text-xs"
+                className="flex items-center justify-between gap-2 text-xs"
               >
                 <span className="truncate text-ink">
                   <span className="font-display font-semibold">
@@ -147,10 +142,6 @@ export function CapacityAlertPanel({
               <div className="space-y-1.5">
                 {group.items.map((item) => {
                   const product = productMap.get(item.productId);
-                  const percent = Math.min(
-                    Math.round(item.utilization * 100),
-                    100
-                  );
                   const isFull = item.utilization >= 1;
                   const remaining = Math.max(
                     item.dailyCapacity - item.usedQty,
@@ -160,7 +151,7 @@ export function CapacityAlertPanel({
                   return (
                     <div
                       key={item.productId}
-                      className="flex items-center justify-between gap-3 rounded-yumm border border-neutral-100 bg-white px-3 py-2"
+                      className="flex items-center justify-between gap-3 rounded-yumm border border-border-subtle bg-surface-elevated px-3 py-2"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-sm font-semibold text-ink">
@@ -192,7 +183,7 @@ export function CapacityAlertPanel({
                                 "font-display text-[11px] font-semibold transition-colors",
                                 isFull
                                   ? "border-yumm-coral/40 text-yumm-coral hover:bg-yumm-coral/10"
-                                  : "border-neutral-200 text-ink-muted hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+                                  : "border-border-subtle text-ink-muted hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
                               )}
                             >
                               <PencilLine size={12} strokeWidth={2.5} />

@@ -20,26 +20,26 @@ export default async function MenuPage() {
   ]);
 
   return (
-    <div className="min-h-dvh bg-surface pb-24">
-      <PublicHeader 
-        storeName={settings.storeInfo.name} 
-        backUrl="/" 
-        backLabel="Beranda" 
+    <div className="min-h-dvh overflow-x-clip bg-surface pb-24">
+      <PublicHeader
+        storeName={settings.storeInfo.name}
+        backUrl="/"
+        backLabel="Beranda"
       />
 
-      <main className="pb-12 pt-6 sm:pb-16 sm:pt-8">
-        <div className="w-full">
-          <MenuCarousel images={carouselImages} />
-        </div>
-
+      <main className="pb-10 pt-4 sm:pb-16 sm:pt-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 mt-12 text-center sm:mt-16">
-            <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-5xl">
-              Siap Antar <span className="text-yumm-pink">Hari Ini</span>
+          <MenuCarousel images={carouselImages} />
+
+          <div className="mb-6 mt-6 flex flex-col gap-1.5 sm:mb-9 sm:mt-10 sm:gap-2.5">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+              Katalog Hidangan
+            </p>
+            <h1 className="font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+              Menu Segar &amp; Siap Antar
             </h1>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-              Menu di bawah tersedia untuk pengiriman/pengambilan hari ini.
-              Tambahkan ke keranjang, lalu lanjutkan ke form pesanan.
+            <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm md:text-base">
+              Pilih hidangan yang tersedia hari ini atau jadwalkan pre-order sesuai kebutuhan acara.
             </p>
           </div>
 

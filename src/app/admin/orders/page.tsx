@@ -1,4 +1,5 @@
-import { Download } from "lucide-react";
+import Link from "next/link";
+import { Download, Trash2 } from "lucide-react";
 import { OrderViewTabs } from "@/components/admin/OrderViewTabs";
 import { OrderCalendar } from "@/components/admin/OrderCalendar";
 import { OrderSearchBar } from "@/components/admin/OrderSearchBar";
@@ -50,19 +51,28 @@ export default async function AdminOrdersPage({
   const view = params.view === "list" ? "list" : "calendar";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
             Pesanan
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
             {view === "calendar"
               ? "Klik tanggal untuk melihat pesanan di hari itu."
               : "Cari dan filter pesanan. Klik untuk detail."}
           </p>
         </div>
-        <OrderViewTabs current={view} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/orders/deleted"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-yumm border border-border-subtle bg-surface-elevated px-3 py-1.5 font-display text-xs font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:text-ink sm:py-2"
+          >
+            <Trash2 size={13} strokeWidth={2.2} />
+            Sampah
+          </Link>
+          <OrderViewTabs current={view} />
+        </div>
       </header>
 
       {view === "calendar" ? (
@@ -158,7 +168,7 @@ async function ListView({
         </p>
         <a
           href={`/api/admin/orders/export?${exportQuery.toString()}`}
-          className="inline-flex shrink-0 items-center gap-2 rounded-yumm border border-neutral-200 bg-white px-4 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+          className="inline-flex shrink-0 items-center gap-2 rounded-yumm border border-border-subtle bg-surface-elevated px-4 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
         >
           <Download size={ICON_SIZE.sm} strokeWidth={2.5} />
           Export CSV

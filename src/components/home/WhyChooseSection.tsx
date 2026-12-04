@@ -1,46 +1,70 @@
+import {
+  CalendarCheck2,
+  ChefHat,
+  Clock,
+  MessageSquare,
+  PackageCheck,
+  ShieldCheck,
+} from "lucide-react";
 import type { WhyChooseItem } from "@/features/site/types";
 
 interface WhyChooseSectionProps {
   items: WhyChooseItem[];
 }
 
+const FEATURE_ICONS = [
+  ChefHat,
+  ShieldCheck,
+  PackageCheck,
+  Clock,
+  CalendarCheck2,
+  MessageSquare,
+];
+
 export function WhyChooseSection({ items }: WhyChooseSectionProps) {
   if (items.length === 0) return null;
 
   return (
-    <section className="px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-14 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Kenapa Pilih <span className="text-yumm-pink">Kami?</span>
+    <section className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-7 max-w-2xl sm:mb-10">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+            Standar Dapur Kami
+          </p>
+          <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+            Kenapa Pelanggan Memilih Kami
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Bukan sekadar jualan, ini alasan utama mengapa pelanggan mempercayakan acaranya kepada kami.
+          <p className="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm md:text-base">
+            Bukan sekadar masak cepat, setiap porsi diracik dengan takaran konsisten dan pengantaran terencana.
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className="group relative flex flex-col items-start rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-neutral-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:ring-yumm-pink/30"
-            >
-              {/* Badge Angka */}
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yumm-pink/10 text-yumm-pink transition-all duration-300 group-hover:bg-yumm-pink group-hover:text-white">
-                <span className="font-display text-sm font-bold">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
+        <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {items.map((item, index) => {
+            const Icon = FEATURE_ICONS[index % FEATURE_ICONS.length];
+            return (
+              <div
+                key={item.title}
+                className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-yumm-pink/35 hover:shadow-md sm:p-5"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10 text-yumm-pink dark:text-[#F07A56]">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-ink-muted sm:text-xs">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
 
-              {/* Judul & Deskripsi */}
-              <h3 className="mt-5 font-display text-lg font-bold text-ink">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                {item.desc}
-              </p>
-            </div>
-          ))}
+                <h3 className="mt-3.5 break-words font-display text-sm font-bold text-ink sm:mt-4 sm:text-base">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 break-words text-xs leading-relaxed text-ink-muted sm:text-sm">
+                  {item.desc}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import {
   SETTINGS_DEFAULTS,
@@ -13,7 +14,7 @@ import {
   type OrderAccess,
 } from "./types";
 
-async function readSettings(): Promise<Record<string, unknown>> {
+const readSettings = cache(async (): Promise<Record<string, unknown>> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("site_settings")
@@ -26,7 +27,7 @@ async function readSettings(): Promise<Record<string, unknown>> {
     map[row.key] = row.value;
   }
   return map;
-}
+});
 
 function mergeSettings(raw: Record<string, unknown>): SiteSettings {
   return {
@@ -63,23 +64,16 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
   };
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const raw = await readSettings();
   return mergeSettings(raw);
-}
+});
 
 export async function getSiteSettingsRaw(): Promise<Record<string, unknown>> {
   return readSettings();
 }
 
 export async function getOrderPasswordHash(): Promise<string> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "order_access")
-    .maybeSingle();
-
-  const value = (data?.value as { passwordHash?: string } | null) ?? null;
-  return value?.passwordHash ?? "";
+  const settings = await getSiteSettings();
+  return settings.orderAccess.passwordHash ?? "";
 }

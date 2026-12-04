@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getMonthRange, toDateString } from "@/lib/calendar";
 import type { Product } from "@/types";
@@ -12,7 +13,7 @@ export interface MenuProduct extends Product {
   badge?: "terbaru" | "terlaris" | "best_seller";
 }
 
-export async function getAvailableProducts(): Promise<Product[]> {
+export const getAvailableProducts = cache(async (): Promise<Product[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("products")
@@ -23,7 +24,7 @@ export async function getAvailableProducts(): Promise<Product[]> {
 
   if (error) throw error;
   return data ?? [];
-}
+});
 
 export interface ProductCapacity {
   productId: string;
@@ -335,7 +336,7 @@ export async function getDeletedOrders({
   return (data ?? []).map((row) => mapRow(row));
 }
 
-export async function getMenuProducts(): Promise<MenuProduct[]> {
+export const getMenuProducts = cache(async (): Promise<MenuProduct[]> => {
   const supabase = await createClient();
 
   const [productsRes, pinsRes, salesRes] = await Promise.all([
@@ -347,15 +348,19 @@ export async function getMenuProducts(): Promise<MenuProduct[]> {
   if (productsRes.error) throw productsRes.error;
 
   const pinsMap = new Map<string, "terbaru" | "terlaris" | "best_seller">();
-  
-  // PERBAIKAN: Gunakan Record<string, number>
-  const priority: Record<string, number> = { terlaris: 3, best_seller: 2, terbaru: 1 };
-  
+  const priority: Record<"terbaru" | "terlaris" | "best_seller", number> = {
+    terlaris: 3,
+    best_seller: 2,
+    terbaru: 1,
+  };
+
   for (const pin of pinsRes.data ?? []) {
     const current = pinsMap.get(pin.product_id);
-    const pinType = pin.category === "latest" ? "terbaru" : pin.category;
+    const pinType = (
+      pin.category === "latest" ? "terbaru" : pin.category
+    ) as "terbaru" | "terlaris" | "best_seller";
     if (!current || priority[pinType] > priority[current]) {
-      pinsMap.set(pin.product_id, pinType as any);
+      pinsMap.set(pin.product_id, pinType);
     }
   }
 
@@ -369,4 +374,4 @@ export async function getMenuProducts(): Promise<MenuProduct[]> {
     totalSold: salesMap.get(p.id) ?? 0,
     badge: pinsMap.get(p.id),
   }));
-}
+});

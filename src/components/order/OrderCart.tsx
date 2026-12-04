@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
@@ -27,30 +27,32 @@ export function DesktopCart({
   onRemove,
 }: CartProps) {
   return (
-    <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ShoppingCart
+    <div className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+      <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <ShoppingBag
             size={ICON_SIZE.md}
-            className="text-yumm-pink"
-            strokeWidth={2.5}
+            className="shrink-0 text-yumm-pink dark:text-[#F07A56]"
+            strokeWidth={2.2}
           />
-          <h2 className="font-display text-base font-bold text-ink">
-            Keranjang
+          <h2 className="truncate font-display text-sm font-bold text-ink sm:text-base">
+            Keranjang Pesanan
           </h2>
         </div>
         {itemCount > 0 && (
-          <span className="rounded-full bg-yumm-pink/10 px-2.5 py-0.5 font-display text-xs font-bold text-yumm-pink">
+          <span className="shrink-0 rounded-lg bg-yumm-pink/12 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-yumm-pink sm:text-xs dark:text-[#F07A56]">
             {itemCount}
           </span>
         )}
       </div>
 
       {items.length === 0 ? (
-        <div className="py-6 text-center">
-          <p className="text-sm text-ink-muted">Keranjang masih kosong.</p>
-          <p className="mt-1 text-xs text-ink-muted/70">
-            Klik produk di sebelah kiri.
+        <div className="py-5 text-center sm:py-6">
+          <p className="text-xs text-ink-muted sm:text-sm">
+            Keranjang masih kosong.
+          </p>
+          <p className="mt-1 text-[11px] text-ink-muted/75 sm:text-xs">
+            Klik hidangan di sebelah kiri untuk menambahkan.
           </p>
         </div>
       ) : (
@@ -62,22 +64,22 @@ export function DesktopCart({
             onRemove={onRemove}
           />
 
-          <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-4">
-            <span className="font-display text-sm font-semibold text-ink-muted">
+          <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3.5 sm:pt-4">
+            <span className="font-display text-xs font-semibold text-ink-muted sm:text-sm">
               Total
             </span>
-            <span className="font-display text-xl font-bold text-yumm-pink">
+            <span className="font-mono text-lg font-bold tabular-nums text-yumm-pink sm:text-xl dark:text-[#F07A56]">
               Rp{total.toLocaleString("id-ID")}
             </span>
           </div>
 
           {error && (
-            <div className="mt-4 rounded-yumm border border-yumm-coral/30 bg-yumm-coral/10 px-4 py-3 text-xs text-yumm-coral">
+            <div className="mt-3.5 break-words rounded-xl border border-yumm-coral/35 bg-yumm-coral/10 px-3.5 py-2.5 text-xs text-yumm-coral sm:mt-4 sm:px-4 sm:py-3">
               {error}
             </div>
           )}
 
-          <div className="mt-4">
+          <div className="mt-3.5 sm:mt-4">
             <SubmitButton />
           </div>
         </>
@@ -106,47 +108,39 @@ export function MobileCart({
     <>
       {expanded && (
         <div
-          className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={onToggle}
         />
       )}
 
-      <div
-        className={cn(
-          "fixed bottom-0 left-0 right-0 z-50 lg:hidden",
-          "transition-transform duration-300",
-          expanded ? "pointer-events-auto" : "pointer-events-auto"
-        )}
-      >
-        <div className="mx-3 mb-3 rounded-2xl border border-neutral-200 bg-white shadow-2xl">
+      <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
+        <div className="mx-3 mb-2.5 rounded-2xl border border-border-subtle bg-surface-elevated shadow-2xl">
           <button
             type="button"
             onClick={onToggle}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3"
+            className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5"
             aria-expanded={expanded}
             aria-label={expanded ? "Tutup keranjang" : "Buka keranjang"}
           >
-            <div className="flex items-center gap-2.5">
-              <div className="relative">
-                <ShoppingCart
-                  size={ICON_SIZE.lg}
-                  className="text-yumm-pink"
-                  strokeWidth={2.5}
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="relative shrink-0">
+                <ShoppingBag
+                  size={18}
+                  className="text-yumm-pink dark:text-[#F07A56]"
+                  strokeWidth={2.2}
                 />
-                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-yumm-pink px-1 font-display text-[10px] font-bold text-white">
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-yumm-pink px-1 font-mono text-[10px] font-bold tabular-nums text-white">
                   {itemCount}
                 </span>
               </div>
-              <span className="font-display text-sm font-semibold text-ink">
-                {itemCount} item
+              <span className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
+                {itemCount} porsi
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="font-display text-base font-bold text-yumm-pink">
-                Rp{total.toLocaleString("id-ID")}
-              </span>
-            </div>
+            <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-yumm-pink sm:text-base dark:text-[#F07A56]">
+              Rp{total.toLocaleString("id-ID")}
+            </span>
           </button>
 
           <div
@@ -155,25 +149,25 @@ export function MobileCart({
               expanded ? "max-h-[70vh]" : "max-h-0"
             )}
           >
-            <div className="scrollbar-yumm max-h-[60vh] space-y-2 overflow-y-auto border-t border-neutral-100 px-4 py-4">
+            <div className="scrollbar-yumm max-h-[60vh] space-y-2 overflow-y-auto border-t border-border-subtle px-3.5 py-3">
               <CartItemList
                 items={items}
                 products={products}
                 onUpdateQty={onUpdateQty}
-                onRemove={onRemove}
+                onRemove={removeHandler(onRemove)}
               />
 
-              <div className="flex items-center justify-between border-t border-neutral-100 pt-3">
-                <span className="font-display text-sm font-semibold text-ink-muted">
+              <div className="flex items-center justify-between border-t border-border-subtle pt-2.5">
+                <span className="font-display text-xs font-semibold text-ink-muted">
                   Total
                 </span>
-                <span className="font-display text-xl font-bold text-yumm-pink">
+                <span className="font-mono text-base font-bold tabular-nums text-yumm-pink sm:text-lg dark:text-[#F07A56]">
                   Rp{total.toLocaleString("id-ID")}
                 </span>
               </div>
 
               {error && (
-                <div className="rounded-yumm border border-yumm-coral/30 bg-yumm-coral/10 px-4 py-3 text-xs text-yumm-coral">
+                <div className="break-words rounded-xl border border-yumm-coral/35 bg-yumm-coral/10 px-3 py-2 text-xs text-yumm-coral">
                   {error}
                 </div>
               )}
@@ -191,6 +185,10 @@ export function MobileCart({
   );
 }
 
+function removeHandler(fn: (id: string) => void) {
+  return fn;
+}
+
 interface CartItemListProps {
   items: OrderItemInput[];
   products: Product[];
@@ -205,7 +203,7 @@ function CartItemList({
   onRemove,
 }: CartItemListProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5 sm:space-y-2">
       {items.map((item) => {
         const product = products.find((p) => p.id === item.productId);
         const minQty = product?.min_order_qty ?? 1;
@@ -214,56 +212,54 @@ function CartItemList({
         return (
           <div
             key={item.productId}
-            className="flex items-center justify-between gap-3 rounded-yumm border border-neutral-100 px-3 py-2.5"
+            className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-2.5 py-2 sm:gap-3 sm:px-3 sm:py-2.5"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-sm font-semibold text-ink">
+              <p className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
                 {item.name}
               </p>
-              <p className="text-xs text-ink-muted">
+              <p className="font-mono text-[11px] tabular-nums text-ink-muted sm:text-xs">
                 Rp{item.price.toLocaleString("id-ID")}
                 {minQty > 1 && (
-                  <span className="ml-1.5 text-yumm-coral">· min {minQty}</span>
+                  <span className="ml-1 font-body text-yumm-coral">
+                    · min {minQty}
+                  </span>
                 )}
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => onUpdateQty(item.productId, -1)}
                 disabled={atMinimum}
                 aria-label="Kurangi jumlah"
                 className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full bg-surface-muted text-ink",
-                  "transition-all hover:bg-neutral-200 active:scale-90",
-                  "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-muted disabled:active:scale-100"
+                  "flex h-7 w-7 items-center justify-center rounded-lg bg-surface-muted text-ink sm:h-8 sm:w-8",
+                  "transition-colors hover:bg-border-subtle active:scale-95",
+                  "disabled:cursor-not-allowed disabled:opacity-40"
                 )}
               >
-                <Minus size={14} strokeWidth={2.5} />
+                <Minus size={13} strokeWidth={2.5} />
               </button>
-              <span className="w-7 text-center font-display text-sm font-bold text-ink">
+              <span className="w-6 text-center font-mono text-xs font-bold tabular-nums text-ink sm:w-7 sm:text-sm">
                 {item.qty}
               </span>
               <button
                 type="button"
                 onClick={() => onUpdateQty(item.productId, 1)}
                 aria-label="Tambah jumlah"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-yumm-pink text-white transition-all hover:bg-yumm-coral active:scale-90"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-yumm-pink text-white transition-colors hover:bg-[#a83415] active:scale-95 sm:h-8 sm:w-8 dark:hover:bg-[#ea613b]"
               >
-                <Plus size={14} strokeWidth={2.5} />
+                <Plus size={13} strokeWidth={2.5} />
               </button>
               <button
                 type="button"
                 onClick={() => onRemove(item.productId)}
                 aria-label={`Hapus ${item.name}`}
-                className={cn(
-                  "ml-1 flex h-8 w-8 items-center justify-center rounded-full",
-                  "text-ink-muted transition-all",
-                  "hover:bg-yumm-coral/10 hover:text-yumm-coral active:scale-90"
-                )}
+                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-yumm-coral/15 hover:text-yumm-coral active:scale-95 sm:ml-1 sm:h-8 sm:w-8"
               >
-                <Trash2 size={15} strokeWidth={2.2} />
+                <Trash2 size={14} strokeWidth={2.2} />
               </button>
             </div>
           </div>
@@ -279,15 +275,9 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className={cn(
-        "w-full rounded-yumm bg-yumm-pink px-6 py-3",
-        "font-display text-sm font-semibold text-white",
-        "transition-all duration-150",
-        "hover:bg-yumm-coral active:scale-[0.98]",
-        "disabled:cursor-not-allowed disabled:opacity-60"
-      )}
+      className="w-full whitespace-nowrap rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-3 sm:text-sm dark:hover:bg-[#ea613b]"
     >
-      {pending ? "Mengirim pesanan..." : "Kirim pesanan"}
+      {pending ? "Mengirim pesanan..." : "Kirim Pesanan"}
     </button>
   );
 }

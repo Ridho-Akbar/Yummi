@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   HomepageProduct,
@@ -23,39 +24,53 @@ export function FeaturedProductsSection({
     terlaris: data.terlaris,
   };
 
-  const hasAny = DESKTOP_ORDER.some((cat) => categoryMap[cat].length > 0);
-
-  if (!hasAny) return null;
+  const activeCategories = DESKTOP_ORDER.filter(
+    (cat) => categoryMap[cat].length > 0
+  );
+  if (activeCategories.length === 0) return null;
 
   return (
-    <section className="px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-14 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Pilihan <span className="text-yumm-pink">Favorit</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Koleksi makanan yang paling sering dipesan pelanggan kami.
-          </p>
+    <section className="overflow-x-clip bg-surface px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-7 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+              Kurasi Dapur
+            </p>
+            <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+              Pilihan Menu Favorit
+            </h2>
+            <p className="mt-2 max-w-xl text-xs leading-relaxed text-ink-muted sm:text-sm md:text-base">
+              Hidangan yang paling sering diulang pesan untuk makan siang tim, syukuran, dan santap keluarga.
+            </p>
+          </div>
+
+          <Link
+            href="/menu"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start font-display text-xs font-semibold text-yumm-pink transition-colors hover:text-[#a83415] dark:text-[#F07A56] dark:hover:text-[#f79476] sm:self-auto sm:text-sm"
+          >
+            Lihat semua menu
+            <ArrowRight size={15} strokeWidth={2.2} />
+          </Link>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {DESKTOP_ORDER.map((category) => (
+        <div
+          className={cn(
+            "grid items-start gap-4 sm:gap-5",
+            activeCategories.length === 1
+              ? "grid-cols-1"
+              : activeCategories.length === 2
+              ? "md:grid-cols-2"
+              : "md:grid-cols-3"
+          )}
+        >
+          {activeCategories.map((category) => (
             <CategoryColumn
               key={category}
               category={category}
               products={categoryMap[category]}
             />
           ))}
-        </div>
-
-        <div className="mt-14 text-center">
-          <Link
-            href="/menu"
-            className="inline-flex items-center justify-center rounded-full bg-yumm-pink px-8 py-3.5 font-display text-sm font-semibold text-white shadow-lg shadow-yumm-pink/25 transition-all hover:-translate-y-0.5 hover:bg-yumm-coral"
-          >
-            Lihat semua menu
-          </Link>
         </div>
       </div>
     </section>
@@ -69,83 +84,81 @@ interface CategoryColumnProps {
 
 function CategoryColumn({ category, products }: CategoryColumnProps) {
   const info = HOMEPAGE_CATEGORY_INFO[category];
-  const isCenter = category === "best_seller";
+  const isFeatured = category === "best_seller";
 
   return (
     <div
       className={cn(
-        "flex flex-col rounded-[2rem] p-6 transition-all",
-        isCenter
-          ? "bg-yumm-pink/10 ring-1 ring-yumm-pink/20" // Warna pink solid lembut
-          : "bg-white ring-1 ring-neutral-100 shadow-sm"
+        "min-w-0 rounded-2xl border p-4 sm:p-5",
+        isFeatured
+          ? "border-yumm-pink/35 bg-yumm-pink/[0.04] dark:bg-yumm-pink/[0.08]"
+          : "border-border-subtle bg-surface-elevated"
       )}
     >
-      <header className="mb-6 text-center">
+      <header className="mb-3.5 border-b border-border-subtle pb-3">
         <h3
           className={cn(
-            "font-display text-xl font-bold tracking-tight",
-            isCenter ? "text-yumm-pink" : "text-ink"
+            "font-display text-base font-bold tracking-tight sm:text-lg",
+            isFeatured ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink"
           )}
         >
           {info.label}
         </h3>
-        <p className="mt-1.5 text-xs text-ink-muted/80">{info.description}</p>
+        <p className="mt-0.5 text-[11px] text-ink-muted sm:text-xs">
+          {info.description}
+        </p>
       </header>
 
-      {products.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-neutral-200/60 py-10 text-center">
-          <p className="text-xs font-medium text-ink-muted/60">Belum ada produk</p>
-        </div>
-      ) : (
-        <div className="flex-1 space-y-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      )}
+      <div className="space-y-2.5">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
     </div>
   );
 }
 
-interface ProductCardProps {
-  product: HomepageProduct;
-}
-
-function ProductCard({ product }: ProductCardProps) {
+function ProductCard({ product }: { product: HomepageProduct }) {
   return (
     <Link
       href={`/order?product=${product.id}`}
-      className="group flex items-center gap-4 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-neutral-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:ring-yumm-pink/30"
+      className="group flex min-w-0 items-center gap-3 rounded-xl border border-border-subtle bg-surface-elevated p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-yumm-pink/40 hover:shadow-md sm:p-3"
     >
-      {/* Gambar Kotak di Kiri */}
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:h-[72px] sm:w-[72px]">
         {product.imageUrl ? (
           <Image
             src={product.imageUrl}
             alt={product.name}
             fill
-            sizes="(max-width: 768px) 100vw, 20vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
+            sizes="72px"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-yumm-pink/10 to-yumm-lilac/10" />
+          <div className="flex h-full w-full items-center justify-center text-ink-muted/60">
+            <UtensilsCrossed size={20} strokeWidth={1.6} />
+          </div>
         )}
       </div>
 
-      {/* Teks di Kanan */}
       <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <p className="line-clamp-2 font-display text-sm font-bold leading-snug text-ink">
+        <p className="line-clamp-2 break-words font-display text-xs font-bold leading-snug text-ink transition-colors group-hover:text-yumm-pink dark:group-hover:text-[#F07A56] sm:text-sm">
           {product.name}
         </p>
-        
-        <div className="mt-1.5 flex items-baseline gap-2">
-          <p className="font-display text-sm font-bold text-yumm-pink">
+
+        {product.description && (
+          <p className="mt-0.5 line-clamp-1 break-words text-[11px] text-ink-muted sm:text-xs">
+            {product.description}
+          </p>
+        )}
+
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <p className="font-mono text-xs font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-sm">
             Rp{product.price.toLocaleString("id-ID")}
           </p>
           {product.minOrderQty > 1 && (
-            <p className="text-[10px] font-medium text-ink-muted">
-              min. {product.minOrderQty}
-            </p>
+            <span className="text-[11px] text-ink-muted">
+              · min. {product.minOrderQty} porsi
+            </span>
           )}
         </div>
       </div>

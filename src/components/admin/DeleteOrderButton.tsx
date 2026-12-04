@@ -57,7 +57,6 @@ export function DeleteOrderButton({ orderId }: DeleteOrderButtonProps) {
 }
 
 function ConfirmSubmit() {
-  const { useFormStatus: _unused } = { useFormStatus: null };
   const { pending } = useFormStatus();
   return (
     <Button

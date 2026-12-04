@@ -18,19 +18,21 @@ export function RoleChangeLogList({ logs }: RoleChangeLogListProps) {
       {logs.map((log) => (
         <div
           key={log.id}
-          className="rounded-yumm border border-neutral-100 px-4 py-3"
+          className="min-w-0 rounded-yumm border border-border-subtle px-3.5 py-2.5 sm:px-4 sm:py-3"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-sm font-semibold text-ink">
+              <p className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
                 {log.userDisplayName ?? log.userEmail ?? "Tanpa nama"}
               </p>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                {log.newRole === "admin" ? "Dijadikan admin" : "Akses admin dicabut"}{" "}
+              <p className="mt-0.5 break-words text-[11px] text-ink-muted sm:text-xs">
+                {log.newRole === "admin"
+                  ? "Dijadikan admin"
+                  : "Akses admin dicabut"}{" "}
                 oleh {log.changedByDisplayName ?? log.changedByEmail ?? "sistem"}
               </p>
             </div>
-            <span className="shrink-0 text-[11px] text-ink-muted">
+            <span className="shrink-0 text-[10px] text-ink-muted sm:text-[11px]">
               {new Date(log.createdAt).toLocaleString("id-ID", {
                 day: "numeric",
                 month: "short",

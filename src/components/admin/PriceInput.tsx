@@ -56,7 +56,7 @@ export function PriceInput({
         onBlur={handleBlur}
         placeholder="Ketik 150 untuk Rp150.000, atau 150000"
         className={cn(
-          "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+          "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
           "font-body text-sm text-ink placeholder:text-ink-muted/50",
           "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
           error && "border-yumm-coral"

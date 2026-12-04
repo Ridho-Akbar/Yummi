@@ -44,7 +44,7 @@ export function OrderEditModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 shadow-xl"
       >
         <OrderEditForm
           key={mountKey}
@@ -217,7 +217,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
             {items.map((item) => (
               <div
                 key={item.productId}
-                className="flex items-center justify-between gap-3 rounded-yumm border border-neutral-100 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-yumm border border-border-subtle px-4 py-3"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-sm font-semibold text-ink">
@@ -263,7 +263,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
                     key={product.id}
                     type="button"
                     onClick={() => addProduct(product)}
-                    className="flex items-center justify-between gap-2 rounded-yumm border border-neutral-100 px-3 py-2 text-left text-xs transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5"
+                    className="flex items-center justify-between gap-2 rounded-yumm border border-border-subtle px-3 py-2 text-left text-xs transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5"
                   >
                     <span className="truncate font-display font-semibold text-ink">
                       {product.name}
@@ -277,7 +277,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-4">
+          <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-4">
             <span className="font-display text-sm font-semibold text-ink-muted">
               Total
             </span>
@@ -322,7 +322,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-yumm border border-neutral-100 p-4">
+    <div className="rounded-yumm border border-border-subtle p-4">
       <h3 className="mb-3 font-display text-sm font-bold text-ink">{title}</h3>
       {children}
     </div>
@@ -349,7 +349,7 @@ function Field({
   error,
 }: FieldProps) {
   const baseClass = cn(
-    "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+    "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
     "font-body text-sm text-ink placeholder:text-ink-muted/60",
     "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
     error && "border-yumm-coral"

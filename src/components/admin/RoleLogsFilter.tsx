@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { LogDaysFilter } from "@/features/users/types";
 
@@ -17,7 +17,6 @@ interface RoleLogsFilterProps {
 
 export function RoleLogsFilter({ current }: RoleLogsFilterProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   function buildHref(value: LogDaysFilter): string {
     const params = new URLSearchParams();
@@ -38,7 +37,7 @@ export function RoleLogsFilter({ current }: RoleLogsFilterProps) {
               "rounded-full px-4 py-1.5 font-display text-xs font-semibold transition-colors",
               active
                 ? "bg-yumm-pink text-white"
-                : "bg-white text-ink-muted hover:text-ink"
+                : "border border-border-subtle bg-surface-elevated text-ink-muted hover:text-ink"
             )}
           >
             {filter.label}

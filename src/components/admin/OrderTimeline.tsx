@@ -94,13 +94,13 @@ export function OrderTimeline({
       {!isExpanded && hiddenCount > 0 && (
         <div className="relative flex gap-3 py-2 pl-1">
           <span
-            className="absolute left-[10px] top-0 h-full w-0.5 bg-neutral-200"
+            className="absolute left-[10px] top-0 h-full w-0.5 bg-border-subtle"
             aria-hidden
           />
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="relative z-10 flex w-full items-center gap-2 rounded-yumm border border-neutral-200 bg-white py-2 pl-7 pr-3 text-left text-xs font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:text-yumm-pink"
+            className="relative z-10 flex w-full items-center gap-2 rounded-yumm border border-border-subtle bg-surface-elevated py-2 pl-7 pr-3 text-left text-xs font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:text-yumm-pink"
           >
             <ChevronDown size={ICON_SIZE.sm} strokeWidth={2.5} />
             Lihat {hiddenCount} riwayat sebelumnya
@@ -112,7 +112,7 @@ export function OrderTimeline({
       {isExpanded && hiddenCount > 0 && (
         <div className="relative flex gap-3 py-2 pl-1">
           <span
-            className="absolute left-[10px] top-0 h-full w-0.5 bg-neutral-200"
+            className="absolute left-[10px] top-0 h-full w-0.5 bg-border-subtle"
             aria-hidden
           />
           <button
@@ -161,7 +161,7 @@ function TimelineItem({
       {/* Garis vertikal yang menyambung ke item di bawahnya */}
       {!isLast && (
         <span
-          className="absolute left-[10px] top-4 h-full w-0.5 bg-neutral-200"
+          className="absolute left-[10px] top-4 h-full w-0.5 bg-border-subtle"
           aria-hidden
         />
       )}
@@ -178,9 +178,11 @@ function TimelineItem({
       
       {/* Konten Teks */}
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-ink">{title}</p>
-        <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>
-        <p className="mt-1 font-mono text-[11px] text-ink-muted/70">
+        <p className="break-words text-xs text-ink sm:text-sm">{title}</p>
+        <p className="mt-0.5 truncate text-[11px] text-ink-muted sm:text-xs">
+          {subtitle}
+        </p>
+        <p className="mt-0.5 font-mono text-[10px] text-ink-muted/70 sm:mt-1 sm:text-[11px]">
           {timestamp}
         </p>
       </div>

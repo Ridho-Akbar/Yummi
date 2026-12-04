@@ -2,19 +2,27 @@
 
 import { cn } from "@/lib/utils";
 import { isSameMonth, isPast } from "@/lib/calendar";
-import type { CalendarDayData } from "@/features/calendar/queries"; // Perbaikan import
+import type { CalendarDayData } from "@/features/calendar/queries";
 
 interface CalendarDayProps {
   date: Date;
   currentYear: number;
   currentMonth: number;
+  todayStr: string;
   data?: CalendarDayData;
   onClick: (data: CalendarDayData | null, date: Date) => void;
 }
 
-export function CalendarDay({ date, currentYear, currentMonth, data, onClick }: CalendarDayProps) {
+export function CalendarDay({
+  date,
+  currentYear,
+  currentMonth,
+  todayStr,
+  data,
+  onClick,
+}: CalendarDayProps) {
   const inMonth = isSameMonth(date, currentYear, currentMonth);
-  const past = isPast(date);
+  const past = isPast(date, todayStr);
   const orderCount = data?.orders.length ?? 0;
   const unavailable = data?.isAvailable === false;
 
@@ -27,29 +35,36 @@ export function CalendarDay({ date, currentYear, currentMonth, data, onClick }: 
       onClick={() => clickable && onClick(data ?? null, date)}
       disabled={!clickable}
       className={cn(
-        "relative flex aspect-square flex-col items-center justify-center",
-        "rounded-yumm p-1 transition-all duration-150",
-        inMonth ? "text-ink" : "text-ink-muted/40",
-        past && "opacity-50",
-        unavailable && inMonth && "bg-neutral-200 text-ink-muted",
-        orderCount > 0 && inMonth && "bg-yumm-pink/15",
-        clickable && "hover:scale-105 hover:bg-yumm-lemon/40",
+        "relative flex aspect-square flex-col items-center justify-center rounded-xl border border-transparent p-1 transition-all duration-150",
+        inMonth ? "text-ink" : "text-ink-muted/35",
+        past && "opacity-45",
+        unavailable &&
+          inMonth &&
+          "border-border-subtle bg-surface-muted text-ink-muted",
+        orderCount > 0 &&
+          inMonth &&
+          !unavailable &&
+          "border-yumm-pink/25 bg-yumm-pink/12 dark:bg-yumm-pink/18",
+        clickable &&
+          "hover:border-yumm-pink/45 hover:bg-emerald-500/10 dark:hover:bg-emerald-500/15",
         !clickable && "cursor-default"
       )}
     >
-      <span className="font-display text-sm font-semibold">{date.getDate()}</span>
+      <span className="font-mono text-sm font-semibold tabular-nums">
+        {date.getDate()}
+      </span>
 
       {orderCount > 0 && inMonth && (
-        <span className="absolute bottom-1 flex gap-0.5">
-          {data!.orders.slice(0, 3).map((order: { id: string; status: string }) => (
+        <span className="absolute bottom-1.5 flex gap-0.5">
+          {data!.orders.slice(0, 3).map((order) => (
             <span
               key={order.id}
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                order.status === "pending" && "bg-yumm-coral",
-                order.status === "confirmed" && "bg-yumm-lilac",
-                order.status === "done" && "bg-yumm-mint",
-                order.status === "cancelled" && "bg-neutral-400"
+                order.status === "pending" && "bg-amber-500",
+                order.status === "confirmed" && "bg-yumm-pink",
+                order.status === "done" && "bg-emerald-500",
+                order.status === "cancelled" && "bg-ink-muted/50"
               )}
             />
           ))}
@@ -57,7 +72,9 @@ export function CalendarDay({ date, currentYear, currentMonth, data, onClick }: 
       )}
 
       {unavailable && inMonth && orderCount === 0 && (
-        <span className="absolute bottom-1 text-[10px] font-bold text-ink-muted">×</span>
+        <span className="absolute bottom-1 font-mono text-[10px] font-bold text-ink-muted">
+          ×
+        </span>
       )}
     </button>
   );

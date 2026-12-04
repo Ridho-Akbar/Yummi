@@ -45,19 +45,19 @@ const STATUS_STYLES: Record<
 > = {
   pending: {
     active: "border-yumm-coral bg-yumm-coral/10 text-yumm-coral",
-    inactive: "border-neutral-200 bg-white text-ink-muted hover:border-yumm-coral hover:text-yumm-coral",
+    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-coral hover:text-yumm-coral",
   },
   confirmed: {
     active: "border-yumm-lilac bg-yumm-lilac/15 text-yumm-lilac",
-    inactive: "border-neutral-200 bg-white text-ink-muted hover:border-yumm-lilac hover:text-yumm-lilac",
+    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-lilac hover:text-yumm-lilac",
   },
   done: {
-    active: "border-emerald-500 bg-yumm-mint/30 text-emerald-700",
-    inactive: "border-neutral-200 bg-white text-ink-muted hover:border-emerald-500 hover:text-emerald-700",
+    active: "border-emerald-500 bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300",
+    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300",
   },
   cancelled: {
-    active: "border-neutral-400 bg-neutral-200 text-ink",
-    inactive: "border-neutral-200 bg-white text-ink-muted hover:border-neutral-400 hover:text-ink",
+    active: "border-border-subtle bg-surface-muted text-ink",
+    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-ink-muted hover:text-ink",
   },
 };
 

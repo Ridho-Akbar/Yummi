@@ -64,31 +64,34 @@ export default async function AdminRemindersPage() {
   const todayCount = reminders.h.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+        <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
           Pengingat
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
           Pengingat otomatis berdasarkan tanggal acara. Diperbarui setiap hari
           pada pukul 00:00.
         </p>
       </header>
 
       {totalCount === 0 ? (
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-yumm-mint/30">
-            <CheckCircle2 size={28} className="text-emerald-700" />
+        <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yumm-mint/30 sm:h-16 sm:w-16">
+            <CheckCircle2
+              size={24}
+              className="text-emerald-700 dark:text-emerald-300"
+            />
           </div>
-          <p className="mt-4 font-display text-base font-semibold text-ink">
+          <p className="mt-3 font-display text-sm font-semibold text-ink sm:mt-4 sm:text-base">
             Semua beres!
           </p>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             Tidak ada pengingat yang perlu ditindaklanjuti hari ini.
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
           {CATEGORY_ORDER.map((cat) => {
             const items = reminders[cat];
             if (items.length === 0) return null;
@@ -100,18 +103,15 @@ export default async function AdminRemindersPage() {
               <section
                 key={cat}
                 className={cn(
-                  "space-y-3",
+                  "space-y-2.5 sm:space-y-3",
                   isFeatured &&
-                    "rounded-yumm-lg border-2 border-yumm-pink/30 bg-yumm-pink/[0.04] p-4 sm:p-5"
+                    "rounded-yumm-lg border-2 border-yumm-pink/30 bg-yumm-pink/[0.04] p-3.5 sm:p-5"
                 )}
               >
-                <header className="flex items-center gap-3">
+                <header className="flex items-center gap-2.5 sm:gap-3">
                   {isFeatured && (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yumm-pink text-white">
-                      <CalendarClock
-                        size={ICON_SIZE.md}
-                        strokeWidth={2.5}
-                      />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yumm-pink text-white sm:h-9 sm:w-9">
+                      <CalendarClock size={16} strokeWidth={2.5} />
                     </span>
                   )}
                   {!isFeatured && (
@@ -126,20 +126,20 @@ export default async function AdminRemindersPage() {
                     <h2
                       className={cn(
                         "font-display font-bold text-ink",
-                        isFeatured ? "text-lg sm:text-xl" : "text-base"
+                        isFeatured ? "text-base sm:text-xl" : "text-sm sm:text-base"
                       )}
                     >
                       {meta.label}{" "}
                       <span
                         className={cn(
                           "font-normal",
-                          isFeatured ? "text-yumm-pink" : "text-ink-muted"
+                          isFeatured ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink-muted"
                         )}
                       >
                         · {items.length}
                       </span>
                     </h2>
-                    <p className="mt-0.5 text-xs text-ink-muted">
+                    <p className="mt-0.5 text-[11px] text-ink-muted sm:text-xs">
                       {meta.description}
                     </p>
                   </div>
@@ -153,32 +153,33 @@ export default async function AdminRemindersPage() {
                         key={r.key}
                         href={`/admin/orders/${r.orderCode}`}
                         className={cn(
-                          "group rounded-yumm-lg border bg-white p-4 shadow-sm transition-all hover:shadow-md",
+                          "group min-w-0 rounded-yumm-lg border bg-surface-elevated p-3.5 shadow-sm transition-all hover:shadow-md sm:p-4",
                           isFeatured
                             ? "border-yumm-pink/30 hover:border-yumm-pink"
-                            : "border-neutral-100 hover:border-yumm-pink"
+                            : "border-border-subtle hover:border-yumm-pink"
                         )}
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <p className="font-mono text-[10px] font-semibold text-ink-muted">
+                          <p className="truncate font-mono text-[10px] font-semibold text-ink-muted">
                             {r.orderCode}
                           </p>
                           <Icon
                             size={ICON_SIZE.sm}
                             className={cn(
+                              "shrink-0",
                               SEVERITY_COLORS[r.severity],
                               r.severity === "urgent" && "animate-pulse"
                             )}
                             strokeWidth={2.5}
                           />
                         </div>
-                        <p className="mt-2 font-display text-sm font-semibold text-ink">
+                        <p className="mt-1.5 truncate font-display text-xs font-semibold text-ink sm:mt-2 sm:text-sm">
                           {r.customerName}
                         </p>
-                        <p className="mt-1 text-xs text-ink-muted">
+                        <p className="mt-1 break-words text-[11px] text-ink-muted sm:text-xs">
                           {r.message}
                         </p>
-                        <p className="mt-2 text-[10px] text-ink-muted">
+                        <p className="mt-1.5 text-[10px] text-ink-muted sm:mt-2">
                           Acara:{" "}
                           {new Date(r.orderDate).toLocaleDateString("id-ID", {
                             weekday: "long",

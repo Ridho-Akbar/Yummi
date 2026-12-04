@@ -27,10 +27,10 @@ const CATEGORY_ORDER: ReminderCategory[] = ["h+", "h", "h-1", "h-2"];
 export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
   if (totalCount === 0) {
     return (
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yumm-mint/30">
-            <CheckCircle2 size={20} className="text-emerald-700" />
+            <CheckCircle2 size={20} className="text-emerald-700 dark:text-emerald-300" />
           </div>
           <div>
             <h2 className="font-display text-base font-bold text-ink">
@@ -46,7 +46,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
   }
 
   return (
-    <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+    <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <CalendarClock
@@ -92,7 +92,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
                   <Link
                     key={r.key}
                     href={`/admin/orders/${r.orderCode}`}
-                    className="block rounded-yumm border border-neutral-100 px-3 py-2 transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5"
+                    className="block rounded-yumm border border-border-subtle px-3 py-2 transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5"
                   >
                     <p className="truncate font-display text-sm font-semibold text-ink">
                       {r.customerName}

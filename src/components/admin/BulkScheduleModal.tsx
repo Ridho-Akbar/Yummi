@@ -35,22 +35,21 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
   const [isAvailable, setIsAvailable] = useState(false);
   const [note, setNote] = useState("");
 
-  useEffect(() => {
-    if (!open) {
-      setStage("input");
-      setConflicts([]);
-      setTotalDates(0);
-      setMessage(null);
-      setStartDate(today);
-      setEndDate(today);
-      setIsAvailable(false);
-      setNote("");
-    }
-  }, [open, today]);
+  function resetAndClose() {
+    setOpen(false);
+    setStage("input");
+    setConflicts([]);
+    setTotalDates(0);
+    setMessage(null);
+    setStartDate(today);
+    setEndDate(today);
+    setIsAvailable(false);
+    setNote("");
+  }
 
   useEffect(() => {
     function handleEsc(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") resetAndClose();
     }
     if (open) {
       document.addEventListener("keydown", handleEsc);
@@ -60,7 +59,7 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
       document.removeEventListener("keydown", handleEsc);
       document.body.style.overflow = "";
     };
-  }, [open]);
+  });
 
   function buildFormData(skipConflicts = false) {
     const fd = new FormData();
@@ -86,7 +85,7 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
         type: "success",
         text: applied.success ?? "Berhasil.",
       });
-      setTimeout(() => setOpen(false), 1200);
+      setTimeout(() => resetAndClose(), 1200);
     });
   }
 
@@ -125,11 +124,11 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 backdrop-blur-sm sm:items-center"
-      onClick={() => setOpen(false)}
+      onClick={resetAndClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 shadow-xl"
       >
         {stage === "input" ? (
           <BulkScheduleInputStage
@@ -144,7 +143,7 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
             onAvailabilityChange={setIsAvailable}
             onNoteChange={setNote}
             onSubmit={handlePreview}
-            onClose={() => setOpen(false)}
+            onClose={resetAndClose}
           />
         ) : (
           <BulkScheduleConfirmStage
@@ -159,7 +158,7 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
             onConfirmAll={() => applyAndClose(false)}
             onConfirmSkip={() => applyAndClose(true)}
             onBack={handleBack}
-            onClose={() => setOpen(false)}
+            onClose={resetAndClose}
           />
         )}
       </div>

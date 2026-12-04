@@ -82,7 +82,7 @@ export function ScheduleDayModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md space-y-5 rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-md space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -144,7 +144,7 @@ export function ScheduleDayModal({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Contoh: Libur nasional, hanya terima pesanan sebelum jam 12"
-              className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+              className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
             />
           </div>
 
@@ -159,14 +159,14 @@ export function ScheduleDayModal({
             <p className="text-xs text-yumm-coral">{error}</p>
           )}
           {success && (
-            <p className="text-xs text-emerald-600">{success}</p>
+            <p className="text-xs text-emerald-600 dark:text-emerald-400">{success}</p>
           )}
 
           <SaveSubmitButton isDefaultState={isDefaultState} />
         </form>
 
         {entry && (
-          <div className="border-t border-neutral-100 pt-4">
+          <div className="border-t border-border-subtle pt-4">
             {!confirmingDelete ? (
               <Button
                 type="button"
@@ -232,7 +232,7 @@ function StatusToggle({
         "rounded-yumm border-2 px-4 py-3 font-display text-sm font-semibold transition-all",
         active
           ? activeClass
-          : "border-neutral-200 bg-white text-ink-muted hover:border-neutral-300"
+          : "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-pink/50"
       )}
     >
       {label}

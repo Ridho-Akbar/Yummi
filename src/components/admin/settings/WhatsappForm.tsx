@@ -23,7 +23,7 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
@@ -48,7 +48,7 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
           defaultValue={initial.url}
           placeholder="https://wa.me/6281234567890"
           className={cn(
-            "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+            "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
             "font-body text-sm text-ink placeholder:text-ink-muted/50",
             "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
             fieldErrors.url && "border-yumm-coral"
@@ -63,7 +63,7 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
         )}
       </div>
 
-      <label className="flex items-start gap-3 rounded-yumm border border-neutral-100 px-4 py-3">
+      <label className="flex items-start gap-3 rounded-yumm border border-border-subtle px-4 py-3">
         <input
           type="checkbox"
           name="floatingEnabled"

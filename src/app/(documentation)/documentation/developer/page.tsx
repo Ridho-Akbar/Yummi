@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertCircle, Lock, Database, Shield } from "lucide-react";
 import { CollapsibleCode } from "../_components/CollapsibleCode";
 import { getSiteSettings } from "@/features/site/queries";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export async function generateMetadata() {
   const settings = await getSiteSettings();
@@ -402,15 +403,15 @@ const SEED_DATA_SQL = `-- 5. DATA AWAL (SITE SETTINGS)
 insert into public.site_settings (key, value) values
   ('store_info', '{
     "name": "Yumm!",
-    "tagline": "Pre-order makanan viral",
+    "tagline": "Dapur pre-order & katering rumahan",
     "address": "",
     "phone": "",
     "email": "",
     "hours": ""
   }'::jsonb),
   ('hero', '{
-    "tagline": "Pesan makanan viral buat acara spesialmu",
-    "subtitle": "Dibuat segar untuk setiap acara. Pre-order online, konfirmasi cepat lewat WhatsApp."
+    "tagline": "Hidangan rumahan & katering hangat untuk setiap acara",
+    "subtitle": "Dibuat segar setiap hari dari dapur kami. Pesan menu siap santap atau pre-order katering acara dengan konfirmasi cepat."
   }'::jsonb),
   ('why_choose', '[
     {"title": "Cepat", "desc": "Pesananmu dikonfirmasi dalam hitungan jam."},
@@ -583,33 +584,36 @@ export default async function DeveloperDocumentationPage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="min-h-dvh bg-surface">
+    <div className="min-h-dvh overflow-x-clip bg-surface">
       {/* HEADER SERAGAM */}
-      <header className="sticky top-0 z-30 border-b border-neutral-100 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3.5">
           <Link
             href="/"
-            className="max-w-[150px] truncate font-display text-2xl font-bold text-yumm-pink sm:max-w-[200px]"
+            className="max-w-[180px] truncate font-display text-lg font-bold text-yumm-pink dark:text-[#F07A56] sm:max-w-[200px] sm:text-2xl"
             title={settings.storeInfo.name}
           >
             {settings.storeInfo.name}
           </Link>
-          <nav className="flex items-center gap-1 sm:gap-2">
+          <div className="shrink-0 sm:order-3">
+            <ThemeToggle />
+          </div>
+          <nav className="no-scrollbar order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-2 sm:w-auto sm:gap-2">
             <Link
               href="/documentation/features"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4"
+              className="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4 sm:py-2 sm:text-sm"
             >
               Fitur
             </Link>
             <Link
               href="/documentation/admin-guide"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4"
+              className="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4 sm:py-2 sm:text-sm"
             >
               Panduan Admin
             </Link>
             <Link
               href="/documentation/developer"
-              className="rounded-full bg-yumm-pink/10 px-3 py-2 text-sm font-semibold text-yumm-pink sm:px-4"
+              className="whitespace-nowrap rounded-xl bg-yumm-pink/12 px-2.5 py-1.5 text-xs font-semibold text-yumm-pink dark:text-[#F07A56] sm:px-4 sm:py-2 sm:text-sm"
             >
               Developer
             </Link>
@@ -617,15 +621,15 @@ export default async function DeveloperDocumentationPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-12">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-yumm-pink">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-16">
+        <div className="mb-8 sm:mb-12">
+          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
             Untuk Developer
           </p>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+          <h1 className="mt-2 font-display text-2xl font-bold leading-tight text-ink sm:mt-3 sm:text-4xl">
             Panduan Setup dan Query Penting
           </h1>
-          <p className="mt-4 text-base text-ink-muted">
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:mt-4 sm:text-base">
             Halaman ini berisi semua langkah untuk setup {settings.storeInfo.name} dari nol,
             query SQL penting untuk operasional lanjutan, dan cara-cara
             recovery kalau ada masalah. Klik setiap judul untuk membuka
@@ -633,16 +637,16 @@ export default async function DeveloperDocumentationPage() {
           </p>
         </div>
 
-        <div className="mb-8 rounded-yumm-lg border border-yumm-lemon/40 bg-yumm-lemon/10 px-5 py-4">
-          <div className="flex items-start gap-3">
+        <div className="mb-6 rounded-yumm-lg border border-yumm-lemon/40 bg-yumm-lemon/10 px-4 py-3.5 sm:mb-8 sm:px-5 sm:py-4">
+          <div className="flex items-start gap-2.5 sm:gap-3">
             <AlertCircle
-              size={20}
+              size={18}
               strokeWidth={2.2}
               className="mt-0.5 shrink-0 text-yumm-coral"
             />
-            <div className="text-sm text-ink">
+            <div className="min-w-0 flex-1 text-xs leading-relaxed text-ink sm:text-sm">
               <p className="font-semibold">Baca dulu sebelum mulai.</p>
-              <p className="mt-1 text-ink-muted">
+              <p className="mt-1 break-words text-ink-muted">
                 Setup butuh akses ke Supabase SQL Editor dan sedikit
                 pemahaman database. Kalau kamu bukan developer, minta
                 bantuan developer untuk setup awal. Setelah setup selesai,
@@ -725,31 +729,34 @@ export default async function DeveloperDocumentationPage() {
           />
         </div>
 
-        <div className="mt-12 rounded-yumm-lg border border-neutral-100 bg-white p-6 shadow-sm">
+        <div className="mt-8 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:mt-12 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yumm-lilac/15 text-yumm-lilac">
-              <Lock size={18} strokeWidth={2.2} />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yumm-lilac/15 text-yumm-lilac sm:h-9 sm:w-9">
+              <Lock size={16} strokeWidth={2.2} />
             </span>
-            <div>
-              <h3 className="font-display text-base font-bold text-ink">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-sm font-bold text-ink sm:text-base">
                 Catatan Arsitektur (Menu & Keranjang)
               </h3>
-              <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+              <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-ink-muted sm:mt-3 sm:text-sm">
                 <li className="flex gap-2">
-                  <span className="text-yumm-pink">•</span>
-                  <span>
+                  <span className="text-yumm-pink dark:text-[#F07A56]">•</span>
+                  <span className="min-w-0 break-words">
                     Halaman <strong>Menu</strong> menggunakan fitur <em>Client Component</em> untuk mengelola keranjang belanja secara lokal (menggunakan state React) sebelum pelanggan diarahkan ke form order.
                   </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-yumm-pink">•</span>
-                  <span>
-                    Ketika pelanggan menekan tombol "Lanjut" pada keranjang melayang, sistem akan me-redirect ke URL dengan format <code>/order?items=id1:qty1,id2:qty2</code>.
+                  <span className="text-yumm-pink dark:text-[#F07A56]">•</span>
+                  <span className="min-w-0 break-words">
+                    Ketika pelanggan menekan tombol &ldquo;Lanjut&rdquo; pada keranjang melayang, sistem akan me-redirect ke URL dengan format{" "}
+                    <code className="rounded bg-surface-muted px-1 [overflow-wrap:anywhere]">
+                      /order?items=id1:qty1,id2:qty2
+                    </code>.
                   </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-yumm-pink">•</span>
-                  <span>
+                  <span className="text-yumm-pink dark:text-[#F07A56]">•</span>
+                  <span className="min-w-0 break-words">
                     Form Order di halaman berikutnya akan mem-parsing parameter URL tersebut dan memasukkannya ke dalam state keranjang form.
                   </span>
                 </li>
@@ -758,28 +765,28 @@ export default async function DeveloperDocumentationPage() {
           </div>
         </div>
 
-        <div className="mt-8 rounded-yumm-lg border border-neutral-100 bg-white p-6 shadow-sm">
+        <div className="mt-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:mt-8 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yumm-lilac/15 text-yumm-lilac">
-              <Shield size={18} strokeWidth={2.2} />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yumm-lilac/15 text-yumm-lilac sm:h-9 sm:w-9">
+              <Shield size={16} strokeWidth={2.2} />
             </span>
-            <div>
-              <h3 className="font-display text-base font-bold text-ink">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-sm font-bold text-ink sm:text-base">
                 Catatan Keamanan
               </h3>
-              <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+              <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-ink-muted sm:mt-3 sm:text-sm">
                 <li className="flex gap-2">
-                  <span className="text-yumm-pink">•</span>
-                  <span>
-                    <code className="rounded bg-surface-muted px-1">
+                  <span className="text-yumm-pink dark:text-[#F07A56]">•</span>
+                  <span className="min-w-0 break-words">
+                    <code className="rounded bg-surface-muted px-1 [overflow-wrap:anywhere]">
                       SUPABASE_SERVICE_ROLE_KEY
                     </code>{" "}
                     bypass RLS. Jangan pernah commit ke Git atau ekspos ke client.
                   </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-yumm-pink">•</span>
-                  <span>
+                  <span className="text-yumm-pink dark:text-[#F07A56]">•</span>
+                  <span className="min-w-0 break-words">
                     Rotasi service role key segera setelah serah terima ke pembeli, dan setiap 6 bulan sekali sebagai praktik keamanan.
                   </span>
                 </li>
@@ -788,16 +795,16 @@ export default async function DeveloperDocumentationPage() {
           </div>
         </div>
 
-        <div className="mt-8 rounded-yumm-lg border border-neutral-100 bg-white p-6 shadow-sm">
+        <div className="mt-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:mt-8 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yumm-mint/30 text-emerald-700">
-              <Database size={18} strokeWidth={2.2} />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300 sm:h-9 sm:w-9">
+              <Database size={16} strokeWidth={2.2} />
             </span>
-            <div>
-              <h3 className="font-display text-base font-bold text-ink">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-sm font-bold text-ink sm:text-base">
                 Perlu Bantuan?
               </h3>
-              <p className="mt-2 text-sm text-ink-muted">
+              <p className="mt-1.5 break-words text-xs leading-relaxed text-ink-muted sm:mt-2 sm:text-sm">
                 Untuk pertanyaan teknis, pemulihan data, atau perubahan
                 skema database, hubungi developer yang mengerjakan project
                 ini. Kontak bisa ditemukan di dokumen serah terima.
@@ -809,7 +816,7 @@ export default async function DeveloperDocumentationPage() {
         <div className="mt-8 text-center">
           <Link
             href="/documentation/features"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-yumm-pink/30 bg-white px-6 py-3 font-display text-sm font-semibold text-yumm-pink transition-all hover:-translate-y-0.5 hover:border-yumm-pink hover:bg-yumm-pink hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-yumm-pink/30 bg-surface-elevated px-5 py-2.5 font-display text-xs font-semibold text-yumm-pink transition-all hover:-translate-y-0.5 hover:border-yumm-pink hover:bg-yumm-pink hover:text-white dark:text-[#F07A56] sm:px-6 sm:py-3 sm:text-sm"
           >
             Lihat Fitur {settings.storeInfo.name}
           </Link>

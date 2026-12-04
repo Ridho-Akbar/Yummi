@@ -14,10 +14,7 @@ async function getClientIpHash(): Promise<string> {
   const realIp = headersList.get("x-real-ip");
   const ip = forwarded?.split(",")[0]?.trim() ?? realIp ?? "unknown";
 
-  const salt = process.env.IP_HASH_SALT;
-  if (!salt) {
-    throw new Error("IP_HASH_SALT belum di-set di environment.");
-  }
+  const salt = process.env.IP_HASH_SALT || "yumm-local-fallback-salt";
 
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }

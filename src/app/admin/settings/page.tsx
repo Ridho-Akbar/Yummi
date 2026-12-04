@@ -69,23 +69,23 @@ export default async function AdminSettingsPage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
         <Link
           href="/admin"
-          className="mb-2 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-yumm-pink hover:underline"
+          className="mb-1.5 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-yumm-pink hover:underline"
         >
           <ArrowLeft size={12} /> Kembali ke Dasbor
         </Link>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+        <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
           Pengaturan
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
           Atur profil toko, konten halaman depan, halaman menu, dan keamanan.
         </p>
       </header>
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
         <SettingsTabs current={tab} />
 
         <div className="min-w-0 flex-1">
@@ -125,9 +125,9 @@ export default async function AdminSettingsPage({
 
           {/* TAB PIN PRODUK BARU */}
           {tab === "pins" && (
-            <div className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+            <div className="space-y-4 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:space-y-5 sm:p-5">
               <header>
-                <h2 className="font-display text-base font-bold text-ink">
+                <h2 className="font-display text-sm font-bold text-ink sm:text-base">
                   Pin Produk Unggulan
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
@@ -135,7 +135,7 @@ export default async function AdminSettingsPage({
                 </p>
               </header>
               {products.length === 0 ? (
-                <p className="text-sm text-ink-muted">Belum ada produk aktif.</p>
+                <p className="text-xs text-ink-muted sm:text-sm">Belum ada produk aktif.</p>
               ) : (
                 <HomepagePinManager
                   initialPins={pins}
@@ -151,9 +151,9 @@ export default async function AdminSettingsPage({
           {tab === "footer" && <FooterForm initial={settings.footer} />}
           
           {tab === "carousel" && (
-            <div className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+            <div className="space-y-4 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:space-y-5 sm:p-5">
               <header>
-                <h2 className="font-display text-base font-bold text-ink">
+                <h2 className="font-display text-sm font-bold text-ink sm:text-base">
                   Gambar Carousel Menu
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
@@ -165,9 +165,9 @@ export default async function AdminSettingsPage({
           )}
 
           {tab === "faq" && (
-            <div className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+            <div className="space-y-4 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:space-y-5 sm:p-5">
               <header>
-                <h2 className="font-display text-base font-bold text-ink">
+                <h2 className="font-display text-sm font-bold text-ink sm:text-base">
                   Pertanyaan Umum (FAQ)
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
@@ -182,9 +182,9 @@ export default async function AdminSettingsPage({
             <OrderPasswordForm initial={settings.orderAccess} />
           )}
           {tab === "audit" && (
-            <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-              <header className="mb-4">
-                <h2 className="font-display text-base font-bold text-ink">
+            <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+              <header className="mb-3.5 sm:mb-4">
+                <h2 className="font-display text-sm font-bold text-ink sm:text-base">
                   Riwayat Perubahan
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">

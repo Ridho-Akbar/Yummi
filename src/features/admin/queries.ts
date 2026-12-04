@@ -53,28 +53,6 @@ function firstDayOfNextMonth(year: number, month: number): string {
   return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-01`;
 }
 
-async function getRevenueForRange(
-  startDate: string,
-  endDate: string
-): Promise<{ total: number; count: number }> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("orders")
-    .select("total")
-    .in("status", ["confirmed", "done"])
-    .gte("order_date", startDate)
-    .lt("order_date", endDate)
-    .is("deleted_at", null);
-
-  if (error) throw error;
-
-  const rows = data ?? [];
-  return {
-    total: rows.reduce((sum, r) => sum + Number(r.total), 0),
-    count: rows.length,
-  };
-}
-
 async function getCapacityAlerts(): Promise<CapacityAlertGroup[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_capacity_utilization");
@@ -158,58 +136,60 @@ export async function getDashboardStats(): Promise<AdminDashboardStats> {
     month === 0 ? 11 : month - 1
   );
 
-  const [
-    allResult,
-    pendingResult,
-    confirmedResult,
-    todayResult,
-    thisMonthRevenue,
-    lastMonthRevenue,
-    capacityAlerts,
-    todayOrdersList,
-  ] = await Promise.all([
+  const [ordersRes, capacityAlerts, todayOrdersList] = await Promise.all([
     supabase
       .from("orders")
-      .select("*", { count: "exact", head: true })
+      .select("status, total, order_date, created_at")
       .is("deleted_at", null),
-    supabase
-      .from("orders")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "pending")
-      .is("deleted_at", null),
-    supabase
-      .from("orders")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "confirmed")
-      .is("deleted_at", null),
-    supabase
-      .from("orders")
-      .select("*", { count: "exact", head: true })
-      .gte("created_at", `${todayStr}T00:00:00`)
-      .is("deleted_at", null),
-    getRevenueForRange(thisMonthStart, nextMonthStart),
-    getRevenueForRange(prevMonthStart, thisMonthStart),
     getCapacityAlerts(),
     getTodayOrdersList(),
   ]);
 
+  if (ordersRes.error) throw ordersRes.error;
+
+  let totalOrders = 0;
+  let pendingOrders = 0;
+  let confirmedOrders = 0;
+  let todayOrders = 0;
+  let thisMonthTotal = 0;
+  let thisMonthCount = 0;
+  let lastMonthTotal = 0;
+
+  for (const row of ordersRes.data ?? []) {
+    totalOrders++;
+    if (row.status === "pending") pendingOrders++;
+    if (row.status === "confirmed") confirmedOrders++;
+    if (row.created_at >= `${todayStr}T00:00:00`) todayOrders++;
+
+    if (row.status === "confirmed" || row.status === "done") {
+      const amount = Number(row.total);
+      if (row.order_date >= thisMonthStart && row.order_date < nextMonthStart) {
+        thisMonthTotal += amount;
+        thisMonthCount++;
+      } else if (
+        row.order_date >= prevMonthStart &&
+        row.order_date < thisMonthStart
+      ) {
+        lastMonthTotal += amount;
+      }
+    }
+  }
+
   const growthPercent =
-    lastMonthRevenue.total > 0
-      ? ((thisMonthRevenue.total - lastMonthRevenue.total) /
-          lastMonthRevenue.total) *
-        100
+    lastMonthTotal > 0
+      ? ((thisMonthTotal - lastMonthTotal) / lastMonthTotal) * 100
       : null;
 
   return {
-    totalOrders: allResult.count ?? 0,
-    pendingOrders: pendingResult.count ?? 0,
-    confirmedOrders: confirmedResult.count ?? 0,
-    todayOrders: todayResult.count ?? 0,
+    totalOrders,
+    pendingOrders,
+    confirmedOrders,
+    todayOrders,
     revenue: {
-      thisMonth: thisMonthRevenue.total,
-      lastMonth: lastMonthRevenue.total,
+      thisMonth: thisMonthTotal,
+      lastMonth: lastMonthTotal,
       growthPercent,
-      thisMonthCount: thisMonthRevenue.count,
+      thisMonthCount,
     },
     capacityAlerts,
     todayOrdersList,

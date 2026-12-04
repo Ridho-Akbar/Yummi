@@ -88,7 +88,7 @@ export function ImageUploadField({
       />
 
       {url ? (
-        <div className="group relative overflow-hidden rounded-yumm border border-neutral-200">
+        <div className="group relative overflow-hidden rounded-yumm border border-border-subtle">
           <div className="relative aspect-video w-full bg-surface-muted">
             <Image
               src={url}
@@ -126,8 +126,8 @@ export function ImageUploadField({
             "flex w-full flex-col items-center justify-center gap-2 rounded-yumm border-2 border-dashed py-8",
             "transition-colors",
             uploading
-              ? "cursor-wait border-neutral-200 bg-surface-muted"
-              : "border-neutral-200 bg-surface hover:border-yumm-pink hover:bg-yumm-pink/5",
+              ? "cursor-wait border-border-subtle bg-surface-muted"
+              : "border-border-subtle bg-surface hover:border-yumm-pink hover:bg-yumm-pink/5",
             displayError && "border-yumm-coral"
           )}
         >

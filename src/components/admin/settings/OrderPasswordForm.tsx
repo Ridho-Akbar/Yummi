@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { AlertCircle, KeyRound, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
 import {
   updateOrderPassword,
@@ -39,7 +38,7 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
     >
       <header>
         <div className="flex items-center gap-2">
@@ -110,7 +109,7 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
             autoComplete="new-password"
             placeholder="Minimal 6 karakter"
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.newPassword && "border-yumm-coral"
@@ -138,7 +137,7 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
             autoComplete="new-password"
             placeholder="Ulangi sandi baru"
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.confirmPassword && "border-yumm-coral"

@@ -77,7 +77,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
@@ -89,7 +89,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
       </header>
 
       {items.length === 0 ? (
-        <div className="rounded-yumm border border-dashed border-neutral-200 px-4 py-8 text-center">
+        <div className="rounded-yumm border border-dashed border-border-subtle px-4 py-8 text-center">
           <p className="text-sm text-ink-muted">
             Belum ada sosial media. Tambah link pertama.
           </p>
@@ -99,7 +99,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
           {items.map((item, index) => (
             <div
               key={index}
-              className="rounded-yumm border border-neutral-100 bg-surface/50 p-4"
+              className="rounded-yumm border border-border-subtle bg-surface/50 p-4"
             >
               <input
                 type="hidden"
@@ -156,7 +156,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                     onChange={(e) =>
                       updateItem(index, "platform", e.target.value)
                     }
-                    className="w-full rounded-yumm border border-neutral-200 bg-white px-3 py-2.5 font-body text-sm text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+                    className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-3 py-2.5 font-body text-sm text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   >
                     {SOCIAL_PLATFORMS.map((p) => (
                       <option key={p.value} value={p.value}>
@@ -182,7 +182,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                       updateItem(index, "url", e.target.value)
                     }
                     placeholder="https://instagram.com/yummi"
-                    className="w-full rounded-yumm border border-neutral-200 bg-white px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+                    className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
               </div>
@@ -211,7 +211,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
           type="button"
           onClick={addItem}
           className={cn(
-            "flex w-full items-center justify-center gap-2 rounded-yumm border-2 border-dashed border-neutral-200 py-3",
+            "flex w-full items-center justify-center gap-2 rounded-yumm border-2 border-dashed border-border-subtle py-3",
             "font-display text-sm font-semibold text-ink-muted transition-colors",
             "hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
           )}

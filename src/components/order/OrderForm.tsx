@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Cake, Check, Plus } from "lucide-react";
+import { Check, Plus, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DesktopCart, MobileCart } from "./OrderCart";
 import { createOrder, type CreateOrderState } from "@/features/orders/actions";
@@ -32,6 +32,44 @@ interface FormFields {
 
 const initialState: CreateOrderState = {};
 
+function buildInitialItems(
+  products: Product[],
+  urlItems?: { productId: string; qty: number }[],
+  initialProductId?: string
+): OrderItemInput[] {
+  if (urlItems && urlItems.length > 0) {
+    const validItems: OrderItemInput[] = [];
+    for (const ui of urlItems) {
+      const product = products.find((p) => p.id === ui.productId);
+      if (product) {
+        validItems.push({
+          productId: product.id,
+          name: product.name,
+          price: Number(product.price),
+          qty: Math.max(ui.qty, product.min_order_qty ?? 1),
+        });
+      }
+    }
+    if (validItems.length > 0) return validItems;
+  }
+
+  if (initialProductId) {
+    const product = products.find((p) => p.id === initialProductId);
+    if (product) {
+      return [
+        {
+          productId: product.id,
+          name: product.name,
+          price: Number(product.price),
+          qty: product.min_order_qty ?? 1,
+        },
+      ];
+    }
+  }
+
+  return [];
+}
+
 export function OrderForm({
   products,
   initialDate,
@@ -43,7 +81,9 @@ export function OrderForm({
   maxDate,
 }: OrderFormProps) {
   const [state, formAction] = useActionState(createOrder, initialState);
-  const [items, setItems] = useState<OrderItemInput[]>([]);
+  const [items, setItems] = useState<OrderItemInput[]>(() =>
+    buildInitialItems(products, urlItems, initialProductId)
+  );
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [capacities, setCapacities] = useState(initialCapacities);
@@ -51,8 +91,7 @@ export function OrderForm({
   const [dateError, setDateError] = useState(false);
 
   const addTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastFetchedDateRef = useRef(initialDate);
-  const autoAddedRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   const [fields, setFields] = useState<FormFields>({
     customerName: "",
@@ -67,79 +106,41 @@ export function OrderForm({
     setFields((prev) => ({ ...prev, [name]: value }));
   }
 
-  useEffect(() => {
-    if (autoAddedRef.current) return;
-
-    if (urlItems && urlItems.length > 0) {
-      const validItems: OrderItemInput[] = [];
-      urlItems.forEach((ui) => {
-        const product = products.find((p) => p.id === ui.productId);
-        if (product) {
-          validItems.push({
-            productId: product.id,
-            name: product.name,
-            price: Number(product.price),
-            qty: Math.max(ui.qty, product.min_order_qty ?? 1),
-          });
-        }
-      });
-
-      if (validItems.length > 0) {
-        setItems(validItems);
-        autoAddedRef.current = true;
-        return;
-      }
+  function handleDateChange(nextDate: string) {
+    setField("orderDate", nextDate);
+    if (nextDate.trim()) {
+      setDateError(false);
     }
 
-    if (initialProductId) {
-      const product = products.find((p) => p.id === initialProductId);
-      if (product) {
-        setItems([
-          {
-            productId: product.id,
-            name: product.name,
-            price: Number(product.price),
-            qty: product.min_order_qty ?? 1,
-          },
-        ]);
-      }
-    }
+    abortRef.current?.abort();
 
-    autoAddedRef.current = true;
-  }, [initialProductId, urlItems, products]);
-
-  useEffect(() => {
-    const currentDate = fields.orderDate.trim();
-    if (!currentDate) {
+    const trimmed = nextDate.trim();
+    if (!trimmed) {
       setCapacities({});
-      lastFetchedDateRef.current = "";
+      setIsLoadingCapacity(false);
       return;
     }
-    if (currentDate === lastFetchedDateRef.current) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
+    abortRef.current = controller;
     setIsLoadingCapacity(true);
 
-    fetch(`/api/capacity?date=${encodeURIComponent(currentDate)}`)
+    fetch(`/api/capacity?date=${encodeURIComponent(trimmed)}`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (cancelled || !data) return;
-        setCapacities(data.capacities ?? {});
-        lastFetchedDateRef.current = currentDate;
+        if (!controller.signal.aborted && data) {
+          setCapacities(data.capacities ?? {});
+        }
       })
       .catch(() => {})
       .finally(() => {
-        if (!cancelled) setIsLoadingCapacity(false);
+        if (!controller.signal.aborted) {
+          setIsLoadingCapacity(false);
+        }
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [fields.orderDate]);
-
-  useEffect(() => {
-    if (fields.orderDate.trim()) setDateError(false);
-  }, [fields.orderDate]);
+  }
 
   const total = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
@@ -154,6 +155,7 @@ export function OrderForm({
   useEffect(() => {
     return () => {
       if (addTimeoutRef.current) clearTimeout(addTimeoutRef.current);
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -166,6 +168,10 @@ export function OrderForm({
     const minQty = product.min_order_qty ?? 1;
     const capacity = capacities[product.id];
     const inCart = cartQtyFor(product.id);
+
+    if (capacity && inCart >= capacity.remaining) {
+      return;
+    }
 
     setItems((prev) => {
       const existing = prev.find((i) => i.productId === product.id);
@@ -223,7 +229,6 @@ export function OrderForm({
       const el = document.getElementById("orderDate");
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus();
-      return;
     }
   }
 
@@ -235,32 +240,30 @@ export function OrderForm({
 
       <div className="lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-6">
         <div className="space-y-6">
-          <Section title="1. Pilih Tanggal Dulu">
+          <Section title="1. Pilih Tanggal Pengiriman">
             <p className="mb-4 text-sm text-ink-muted">
-              Tentukan tanggal acara dulu supaya sisa kapasitas produk terlihat akurat.
+              Tentukan tanggal acara dulu supaya sisa kuota tiap hidangan terlihat akurat.
             </p>
             <div className="space-y-1.5">
               <label
                 htmlFor="orderDate"
-                className="block font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
+                className="block font-mono text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
-                Tanggal pengiriman <span className="text-yumm-coral">*</span>
+                Tanggal pengiriman <span className="text-yumm-pink">*</span>
               </label>
               <input
                 id="orderDate"
                 name="orderDate"
                 type="date"
                 value={fields.orderDate}
-                onChange={(e) => setField("orderDate", e.target.value)}
+                onChange={(e) => handleDateChange(e.target.value)}
                 min={minDate}
                 max={maxDate}
                 className={cn(
-                  "w-full rounded-yumm border bg-surface px-4 py-3",
-                  "font-body text-base text-ink",
-                  "focus:outline-hidden focus:ring-2",
+                  "w-full rounded-xl border bg-surface px-4 py-3 font-body text-base text-ink focus:outline-hidden focus:ring-2",
                   dateError || fieldErrors.orderDate
                     ? "border-yumm-coral focus:border-yumm-coral focus:ring-yumm-coral/20"
-                    : "border-neutral-200 focus:border-yumm-pink focus:ring-yumm-pink/20"
+                    : "border-border-subtle focus:border-yumm-pink focus:ring-yumm-pink/20"
                 )}
               />
               {dateError && !fields.orderDate && (
@@ -276,13 +279,13 @@ export function OrderForm({
             </div>
           </Section>
 
-          <Section title="2. Pilih Produk">
+          <Section title="2. Pilih Hidangan">
             {products.length === 0 ? (
               <p className="text-sm text-ink-muted">
-                Belum ada produk yang tersedia hari ini.
+                Belum ada menu yang tersedia hari ini.
               </p>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {products.map((product) => {
                   const capacity = capacities[product.id];
                   const inCart = cartQtyFor(product.id);
@@ -306,7 +309,7 @@ export function OrderForm({
             )}
           </Section>
 
-          <Section title="3. Data Pemesan">
+          <Section title="3. Data Pemesan &amp; Pengiriman">
             <div className="space-y-4">
               <Field
                 label="Nama lengkap"
@@ -328,7 +331,7 @@ export function OrderForm({
                 label="Alamat pengiriman"
                 name="customerAddress"
                 textarea
-                placeholder="Jalan, nomor rumah, kelurahan, kecamatan"
+                placeholder="Jalan, nomor rumah/gedung, patokan, kecamatan"
                 value={fields.customerAddress}
                 onChange={(v) => setField("customerAddress", v)}
                 error={fieldErrors.customerAddress?.[0]}
@@ -337,7 +340,7 @@ export function OrderForm({
                 label="Catatan (opsional)"
                 name="note"
                 textarea
-                placeholder="Misalnya: sambal dipisah, jangan sampai dingin"
+                placeholder="Misalnya: tiba jam 11.30 WIB, sambal dipisah, tidak pedas"
                 value={fields.note}
                 onChange={(v) => setField("note", v)}
                 error={fieldErrors.note?.[0]}
@@ -346,10 +349,10 @@ export function OrderForm({
           </Section>
 
           {!isLoggedIn && (
-            <Section title="4. Sandi Akses">
+            <Section title="4. Sandi Akses Pemesanan">
               <p className="mb-3 text-sm text-ink-muted">
-                Karena kamu belum login, masukkan sandi akses yang kamu terima
-                dari admin lewat WhatsApp. Ini untuk mencegah pesanan palsu.
+                Karena kamu memesan tanpa login, masukkan sandi akses yang kamu terima
+                dari admin lewat WhatsApp untuk menjaga antrean dapur dari pesanan palsu.
               </p>
               <Field
                 label="Sandi akses"
@@ -366,7 +369,7 @@ export function OrderForm({
           {items.length > 0 && <div className="h-28 lg:hidden" aria-hidden />}
         </div>
 
-        <aside className="mt-6 hidden lg:mt-0 lg:sticky lg:top-6 lg:block">
+        <aside className="mt-6 hidden lg:mt-0 lg:sticky lg:top-20 lg:block">
           <DesktopCart
             items={items}
             total={total}
@@ -433,24 +436,27 @@ function ProductCard({
     utilization >= 0.8;
 
   const isReadyStockEmpty = product.ready_stock <= 0;
-  const isCapacityFull = hasDate && remainingForUser !== null && remainingForUser <= 0;
+  const isCapacityFull =
+    hasDate && remainingForUser !== null && remainingForUser <= 0;
   const showOutWarning = isReadyStockEmpty || isCapacityFull;
 
   return (
     <button
       type="button"
       onClick={onAdd}
+      disabled={isCapacityFull}
       className={cn(
-        "group flex items-stretch gap-3 rounded-yumm border-2 p-2.5 text-left transition-all duration-150",
-        "active:scale-[0.98]",
+        "group flex min-w-0 items-stretch gap-2.5 rounded-2xl border p-2.5 text-left transition-all duration-150 active:scale-[0.99] sm:gap-3",
         justAdded
-          ? "border-emerald-500 bg-yumm-mint/30"
+          ? "border-emerald-500 bg-emerald-500/10"
+          : isCapacityFull
+          ? "cursor-not-allowed border-border-subtle bg-surface-muted opacity-60"
           : showOutWarning
-          ? "border-yumm-coral/30 bg-yumm-coral/5 hover:border-yumm-coral"
-          : "border-neutral-100 bg-white hover:border-yumm-pink hover:bg-yumm-pink/5"
+          ? "border-amber-500/35 bg-amber-500/5 hover:border-amber-500/60"
+          : "border-border-subtle bg-surface hover:border-yumm-pink/60 hover:bg-surface-muted/60"
       )}
     >
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-yumm bg-surface-muted">
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted sm:h-20 sm:w-20">
         {product.image_url ? (
           <Image
             src={product.image_url}
@@ -460,46 +466,48 @@ function ProductCard({
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-yumm-pink/10 via-yumm-lilac/10 to-yumm-mint/20">
-            <Cake size={28} className="text-yumm-pink/40" strokeWidth={1.5} />
+          <div className="flex h-full w-full items-center justify-center text-ink-muted/50">
+            <UtensilsCrossed size={22} strokeWidth={1.5} />
           </div>
         )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <p className="truncate font-display text-sm font-semibold text-ink">
+        <p className="truncate font-display text-xs font-bold text-ink sm:text-sm">
           {product.name}
         </p>
-        <p className="mt-0.5 text-xs text-ink-muted">
+        <p className="mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-xs">
           Rp{Number(product.price).toLocaleString("id-ID")}
           {minQty > 1 && (
-            <span className="ml-1.5 text-yumm-coral">· min {minQty}</span>
+            <span className="ml-1.5 font-body font-normal text-ink-muted">
+              · min {minQty}
+            </span>
           )}
         </p>
 
         {isCapacityFull ? (
-          <span className="mt-1.5 inline-block w-fit rounded-full bg-yumm-coral px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wide text-white">
-            Penuh untuk tanggal ini
+          <span className="mt-1 inline-block w-fit rounded-md bg-yumm-coral px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white sm:px-2 sm:text-[10px]">
+            Kuota tanggal penuh
           </span>
         ) : isReadyStockEmpty ? (
-          <span className="mt-1.5 inline-block w-fit rounded-full bg-yumm-coral/20 px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wide text-yumm-coral">
-            Stok habis (Bisa Pre-Order)
+          <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-amber-700 dark:text-amber-300 sm:px-2 sm:text-[10px]">
+            Pre-Order
           </span>
         ) : showCapacityBadge ? (
-          <span className="mt-1.5 inline-block w-fit rounded-full bg-yumm-lemon/50 px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wide text-ink">
-            Sisa {remainingForUser}
+          <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums text-ink sm:px-2 sm:text-[10px]">
+            Sisa {remainingForUser} porsi
           </span>
         ) : null}
       </div>
 
       <span
         className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full text-white transition-all duration-200",
+          "flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-xl text-white transition-colors",
           justAdded
-            ? "bg-emerald-500"
-            : showOutWarning
-            ? "bg-yumm-coral/50 group-hover:bg-yumm-coral"
-            : "bg-yumm-pink group-hover:bg-yumm-coral"
+            ? "bg-emerald-600"
+            : isCapacityFull
+            ? "bg-ink-muted/40"
+            : "bg-yumm-pink group-hover:bg-[#a83415] dark:group-hover:bg-[#ea613b]"
         )}
         aria-hidden
       >
@@ -521,8 +529,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="mb-4 font-display text-base font-bold text-ink">
+    <div className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+      <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
         {title}
       </h2>
       {children}
@@ -552,17 +560,17 @@ function Field({
   error,
 }: FieldProps) {
   const baseClass = cn(
-    "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
-    "font-body text-sm text-ink placeholder:text-ink-muted/60",
+    "w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 sm:px-4",
+    "font-body text-xs sm:text-sm text-ink placeholder:text-ink-muted/60",
     "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
     error && "border-yumm-coral"
   );
 
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <label
         htmlFor={name}
-        className="block font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
+        className="block font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs"
       >
         {label}
       </label>
@@ -587,7 +595,7 @@ function Field({
           className={baseClass}
         />
       )}
-      {error && <p className="text-xs text-yumm-coral">{error}</p>}
+      {error && <p className="break-words text-xs text-yumm-coral">{error}</p>}
     </div>
   );
 }

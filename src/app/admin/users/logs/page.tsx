@@ -35,7 +35,7 @@ export default async function AdminUsersLogsPage({
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
         <Link
           href="/admin/users"
@@ -43,10 +43,10 @@ export default async function AdminUsersLogsPage({
         >
           ← Kembali ke daftar pengguna
         </Link>
-        <h1 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+        <h1 className="mt-1.5 font-display text-xl font-bold text-ink sm:mt-2 sm:text-2xl">
           Riwayat Perubahan Role
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
           {total} entri
           {days ? ` dalam ${days} hari terakhir` : " total"}.
         </p>
@@ -55,8 +55,8 @@ export default async function AdminUsersLogsPage({
       <RoleLogsFilter current={days} />
 
       {logs.length === 0 ? (
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-8 text-center shadow-sm">
-          <p className="text-sm text-ink-muted">
+        <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
+          <p className="text-xs text-ink-muted sm:text-sm">
             Belum ada perubahan role pada periode ini.
           </p>
         </div>

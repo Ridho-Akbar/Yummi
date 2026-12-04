@@ -58,14 +58,14 @@ export interface SiteSettings {
 export const SETTINGS_DEFAULTS: SiteSettings = {
   storeInfo: {
     name: "Yumm!",
-    tagline: "Pre-order makanan viral",
+    tagline: "Pre-order masakan segar & katering pilihan",
     address: "",
     phone: "",
     email: "",
     hours: "",
   },
   hero: {
-    tagline: "Pesan kue viral buat acara spesialmu",
+    tagline: "Hidangan hangat & menu favorit untuk setiap acara",
     subtitle: "",
   },
   whyChoose: [],

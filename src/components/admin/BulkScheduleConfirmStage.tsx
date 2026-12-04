@@ -163,7 +163,7 @@ function ConflictList({ conflicts }: { conflicts: ConflictEntry[] }) {
         {conflicts.map((c) => (
           <div
             key={c.date}
-            className="rounded-yumm border border-neutral-100 px-3 py-2.5"
+            className="rounded-yumm border border-border-subtle px-3 py-2.5"
           >
             <div className="flex items-center justify-between gap-2">
               <p className="font-display text-sm font-semibold text-ink">
@@ -173,7 +173,7 @@ function ConflictList({ conflicts }: { conflicts: ConflictEntry[] }) {
                 className={cn(
                   "shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase",
                   c.isAvailable
-                    ? "bg-yumm-mint/30 text-emerald-700"
+                    ? "bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300"
                     : "bg-yumm-coral/15 text-yumm-coral"
                 )}
               >
@@ -181,7 +181,7 @@ function ConflictList({ conflicts }: { conflicts: ConflictEntry[] }) {
               </span>
             </div>
             {c.note && (
-              <p className="mt-1 text-xs italic text-ink-muted">"{c.note}"</p>
+              <p className="mt-1 text-xs italic text-ink-muted">&ldquo;{c.note}&rdquo;</p>
             )}
           </div>
         ))}

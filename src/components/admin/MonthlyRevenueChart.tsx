@@ -28,9 +28,9 @@ export function MonthlyRevenueChart({
           return (
             <div
               key={month.monthKey}
-              className="group flex flex-1 flex-col items-center gap-2"
+              className="group flex min-w-0 flex-1 flex-col items-center gap-1.5 sm:gap-2"
             >
-              <div className="relative flex h-32 w-full items-end sm:h-40">
+              <div className="relative flex h-28 w-full items-end sm:h-40">
                 <div
                   className={cn(
                     "w-full rounded-t-md transition-all duration-200",
@@ -43,14 +43,14 @@ export function MonthlyRevenueChart({
                     minHeight: "4px",
                   }}
                 />
-                <div className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-yumm bg-ink px-2 py-1 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-yumm bg-ink px-2 py-1 text-[10px] font-semibold text-surface opacity-0 transition-opacity group-hover:opacity-100">
                   Rp{month.revenue.toLocaleString("id-ID")}
                 </div>
               </div>
               <span
                 className={cn(
-                  "truncate text-[10px] font-semibold uppercase tracking-tight sm:text-[11px]",
-                  isHighlighted ? "text-yumm-pink" : "text-ink-muted"
+                  "max-w-full truncate text-[9px] font-semibold uppercase tracking-tight sm:text-[11px]",
+                  isHighlighted ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink-muted"
                 )}
               >
                 {month.monthLabel.split(" ")[0]}
@@ -60,7 +60,7 @@ export function MonthlyRevenueChart({
         })}
       </div>
 
-      <div className="flex justify-between border-t border-neutral-100 pt-3 text-xs text-ink-muted">
+      <div className="flex justify-between border-t border-border-subtle pt-3 text-xs text-ink-muted">
         <span>12 bulan terakhir</span>
         <span>
           Total:{" "}

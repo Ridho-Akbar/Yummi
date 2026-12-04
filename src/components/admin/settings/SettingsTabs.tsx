@@ -62,7 +62,7 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
   return (
     <>
       {/* MOBILE: Horizontal Scroll */}
-      <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto pb-2 lg:hidden">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
         {NAV_GROUPS.flatMap((g) => g.items).map((tab) => {
           const active = current === tab.key;
           return (
@@ -70,14 +70,14 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
               key={tab.key}
               href={`/admin/settings?tab=${tab.key}`}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2",
-                "font-display text-xs font-semibold transition-colors",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5",
+                "font-display text-[11px] font-semibold transition-colors sm:px-4 sm:py-2 sm:text-xs",
                 active
                   ? "bg-yumm-pink text-white shadow-md shadow-yumm-pink/20"
-                  : "bg-white text-ink-muted hover:bg-surface-muted hover:text-ink"
+                  : "border border-border-subtle bg-surface-elevated text-ink-muted hover:bg-surface-muted hover:text-ink"
               )}
             >
-              <tab.Icon size={14} strokeWidth={active ? 2.5 : 2} />
+              <tab.Icon size={13} strokeWidth={active ? 2.5 : 2} />
               {tab.label}
             </Link>
           );
@@ -99,7 +99,7 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
                   href={`/admin/settings?tab=${tab.key}`}
                   className={cn(
                     "group flex items-start gap-3 rounded-yumm px-3 py-2.5 transition-colors",
-                    active ? "bg-yumm-pink/10" : "hover:bg-white"
+                    active ? "bg-yumm-pink/10" : "hover:bg-surface-elevated"
                   )}
                 >
                   <div
@@ -107,7 +107,7 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
                       "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
                       active
                         ? "bg-yumm-pink text-white"
-                        : "bg-surface-muted text-ink-muted group-hover:bg-neutral-200"
+                        : "bg-surface-muted text-ink-muted group-hover:bg-border-subtle"
                     )}
                   >
                     <tab.Icon size={14} strokeWidth={2.5} />

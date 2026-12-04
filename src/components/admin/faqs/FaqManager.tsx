@@ -70,7 +70,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
   return (
     <form action={formAction} className="space-y-4">
       {items.length === 0 ? (
-        <div className="rounded-yumm-lg border border-dashed border-neutral-200 bg-white px-4 py-12 text-center">
+        <div className="rounded-yumm-lg border border-dashed border-border-subtle bg-surface-elevated px-4 py-12 text-center">
           <p className="text-sm text-ink-muted">
             Belum ada FAQ. Tambah pertanyaan pertama.
           </p>
@@ -81,8 +81,8 @@ export function FaqManager({ initial }: FaqManagerProps) {
             <div
               key={index}
               className={cn(
-                "rounded-yumm-lg border bg-white p-4 shadow-sm transition-opacity",
-                item.isActive ? "border-neutral-100" : "border-neutral-100 opacity-60"
+                "rounded-yumm-lg border bg-surface-elevated p-4 shadow-sm transition-opacity",
+                item.isActive ? "border-border-subtle" : "border-border-subtle opacity-60"
               )}
             >
               <input type="hidden" name={`items[${index}].id`} value={item.id ?? ""} />
@@ -143,7 +143,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                       updateItem(index, "question", e.target.value)
                     }
                     placeholder="Contoh: Bagaimana cara pesan?"
-                    className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+                    className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
 
@@ -163,7 +163,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                       updateItem(index, "answer", e.target.value)
                     }
                     placeholder="Jawaban singkat dan jelas"
-                    className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+                    className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
 
@@ -191,14 +191,14 @@ export function FaqManager({ initial }: FaqManagerProps) {
         <button
           type="button"
           onClick={addItem}
-          className="flex w-full items-center justify-center gap-2 rounded-yumm border-2 border-dashed border-neutral-200 bg-white py-3 font-display text-sm font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+          className="flex w-full items-center justify-center gap-2 rounded-yumm border-2 border-dashed border-border-subtle bg-surface-elevated py-3 font-display text-sm font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
         >
           <Plus size={ICON_SIZE.sm} strokeWidth={2.5} />
           Tambah FAQ
         </button>
       )}
 
-      <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-yumm-lg border border-neutral-100 bg-white/95 p-4 shadow-lg backdrop-blur-sm">
+      <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-yumm-lg border border-border-subtle bg-surface-elevated/95 p-4 shadow-lg backdrop-blur-sm">
         <p className="text-xs text-ink-muted">
           {items.length} FAQ · {items.filter((i) => i.isActive).length} aktif
         </p>

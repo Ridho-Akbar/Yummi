@@ -50,12 +50,13 @@ export function isSameMonth(date: Date, year: number, month: number): boolean {
   return date.getFullYear() === year && date.getMonth() === month;
 }
 
-export function isPast(date: Date): boolean {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const compare = new Date(date);
-  compare.setHours(0, 0, 0, 0);
-  return compare < today;
+export function getTodayString(): string {
+  return toDateString(new Date());
+}
+
+export function isPast(date: Date, todayStr?: string): boolean {
+  const ref = todayStr ?? getTodayString();
+  return toDateString(date) < ref;
 }
 
 const MONTH_NAMES = [

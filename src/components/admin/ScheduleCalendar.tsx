@@ -31,8 +31,8 @@ export function ScheduleCalendar({
 
   return (
     <>
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="mb-4 text-center font-display text-xl font-bold text-ink">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3 shadow-sm sm:p-6">
+        <h2 className="mb-3 text-center font-display text-base font-bold text-ink sm:mb-4 sm:text-xl">
           {getMonthName(month)} {year}
         </h2>
 
@@ -40,7 +40,7 @@ export function ScheduleCalendar({
           {getDayNames().map((name) => (
             <div
               key={name}
-              className="py-2 text-center text-xs font-semibold uppercase tracking-wide text-ink-muted"
+              className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:py-2 sm:text-xs"
             >
               {name}
             </div>

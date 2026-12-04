@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isPast } from "@/lib/calendar";
+import { isPast, toDateString } from "@/lib/calendar";
 import type { CalendarDayData } from "@/features/calendar/queries";
 
 interface DayDetailModalProps {
@@ -21,10 +22,12 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-yumm-coral/15 text-yumm-coral",
-  confirmed: "bg-yumm-lilac/15 text-yumm-lilac",
-  done: "bg-yumm-mint/30 text-emerald-700",
-  cancelled: "bg-neutral-200 text-ink-muted",
+  pending:
+    "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+  confirmed:
+    "bg-yumm-pink/15 text-yumm-pink dark:bg-yumm-pink/20 dark:text-[#F07A56]",
+  done: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+  cancelled: "bg-surface-muted text-ink-muted",
 };
 
 export function DayDetailModal({
@@ -52,60 +55,60 @@ export function DayDetailModal({
     year: "numeric",
   });
 
+  const dateStr = data?.date ?? toDateString(date);
   const orderCount = data?.orders.length ?? 0;
   const unavailable = data?.isAvailable === false;
 
-  // LOGIKA BATAS TANGGAL (Maksimal 2 bulan ke depan)
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  
+
   const maxDate = new Date(today);
   maxDate.setMonth(today.getMonth() + 2);
-  
+
   const compareDate = new Date(date);
   compareDate.setHours(0, 0, 0, 0);
 
   const past = isPast(date);
   const isTooFar = compareDate > maxDate;
-  
-  // Tombol hanya muncul jika: (Bukan tanggal lampau DAN tidak lebih dari 2 bulan) ATAU user adalah Admin
-  const canOrder = isAdmin || (!past && !isTooFar);
+
+  const canOrder = isAdmin || (!past && !isTooFar && !unavailable);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md space-y-4 rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-md space-y-3.5 rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-2xl sm:space-y-4 sm:p-6"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
               Detail Tanggal
             </p>
-            <h2 className="mt-1 font-display text-xl font-bold text-ink">
+            <h2 className="mt-1 break-words font-display text-lg font-bold text-ink sm:text-xl">
               {formatted}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
           >
-            ×
+            <X size={18} />
           </button>
         </div>
 
         {unavailable && (
-          <div className="rounded-yumm bg-neutral-100 px-4 py-3 text-sm text-ink-muted">
+          <div className="rounded-xl border border-border-subtle bg-surface-muted px-3.5 py-2.5 text-xs text-ink-muted sm:px-4 sm:py-3 sm:text-sm">
             Admin menandai tanggal ini tidak tersedia untuk pesanan.
           </div>
         )}
 
         {data?.scheduleNote && (
-          <div className="rounded-yumm bg-yumm-lemon/30 px-4 py-3 text-sm text-ink">
+          <div className="break-words rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-ink sm:px-4 sm:py-3 sm:text-sm">
             <span className="font-semibold">Catatan: </span>
             {data.scheduleNote}
           </div>
@@ -113,20 +116,20 @@ export function DayDetailModal({
 
         {orderCount > 0 ? (
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              {orderCount} pesanan
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
+              {orderCount} pesanan tercatat
             </p>
             {data!.orders.map((order) => (
               <div
                 key={order.id}
-                className="flex items-center justify-between gap-3 rounded-yumm border border-neutral-100 px-4 py-3"
+                className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 sm:px-4 sm:py-3"
               >
-                <p className="truncate font-display text-sm font-semibold text-ink">
+                <p className="min-w-0 truncate font-display text-xs font-semibold text-ink sm:text-sm">
                   {order.customerName}
                 </p>
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
+                    "shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-semibold sm:px-2.5 sm:py-1 sm:text-xs",
                     STATUS_COLORS[order.status]
                   )}
                 >
@@ -137,17 +140,16 @@ export function DayDetailModal({
           </div>
         ) : (
           !unavailable && (
-            <p className="text-sm text-ink-muted">
-              Belum ada pesanan di tanggal ini. Masih kosong!
+            <p className="text-xs text-ink-muted sm:text-sm">
+              Belum ada pesanan di tanggal ini. Slot masak masih terbuka lebar!
             </p>
           )
         )}
 
-        {/* Hanya render tombol jika diizinkan */}
         {canOrder && (
           <Link
-            href={`/order?date=${data?.date ?? ""}`}
-            className="block rounded-yumm bg-yumm-pink px-5 py-2.5 text-center font-display text-sm font-semibold text-white transition-colors hover:bg-yumm-coral"
+            href={`/order?date=${encodeURIComponent(dateStr)}`}
+            className="block rounded-xl bg-yumm-pink px-5 py-2.5 text-center font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:py-3 sm:text-sm"
           >
             Pesan di tanggal ini
           </Link>

@@ -1,152 +1,131 @@
 import Link from "next/link";
 import {
-  ArrowLeft,
   Calendar,
   MessageCircle,
   Package,
   RefreshCw,
   Shield,
 } from "lucide-react";
+import { getSiteSettings } from "@/features/site/queries";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 
-export const metadata = {
-  title: "Ketentuan Layanan",
-  description:
-    "Ketentuan pemesanan, kebijakan privasi, dan kebijakan pengembalian dana Yumm!.",
-};
+export async function generateMetadata() {
+  const settings = await getSiteSettings();
+  return {
+    title: `Ketentuan Layanan — ${settings.storeInfo.name}`,
+    description: `Ketentuan pemesanan, kebijakan privasi, dan pengembalian dana ${settings.storeInfo.name}.`,
+  };
+}
 
-const SECTIONS = [
-  {
-    id: "pemesanan",
-    Icon: Calendar,
-    title: "Ketentuan Pemesanan",
-    items: [
-      "Pesanan minimal dilakukan 2 hari sebelum tanggal acara untuk produk standar, dan 7 hari untuk produk custom.",
-      "Pesanan akan dikonfirmasi admin melalui WhatsApp dalam 1×24 jam setelah form dikirim.",
-      "Tanggal pesanan dapat diubah maksimal 3 hari sebelum tanggal acara, dengan konfirmasi admin.",
-      "Yumm! berhak menolak pesanan apabila kapasitas produksi untuk tanggal tersebut sudah penuh.",
-      "Detail pesanan (produk, jumlah, alamat) wajib diperiksa ulang sebelum submit. Perubahan setelah konfirmasi dapat dikenakan biaya tambahan.",
-    ],
-  },
-  {
-    id: "pembayaran",
-    Icon: Package,
-    title: "Pembayaran dan Pengembalian Dana",
-    items: [
-      "Pembayaran dapat dilakukan secara DP (uang muka) atau lunas, sesuai kesepakatan dengan admin.",
-      "Pelunasan wajib dilakukan sebelum tanggal pengiriman, kecuali disepakati lain secara tertulis.",
-      "Pembatalan oleh pelanggan lebih dari 7 hari sebelum tanggal acara: DP dikembalikan penuh.",
-      "Pembatalan 3–7 hari sebelum tanggal acara: DP dikembalikan 50%.",
-      "Pembatalan kurang dari 3 hari sebelum tanggal acara: DP tidak dapat dikembalikan karena bahan dan jadwal produksi sudah dipesan.",
-      "Pembatalan dari pihak Yumm! (force majeure, kondisi tidak terduga): seluruh pembayaran dikembalikan penuh.",
-    ],
-  },
-  {
-    id: "privasi",
-    Icon: Shield,
-    title: "Kebijakan Privasi",
-    items: [
-      "Kami mengumpulkan data pelanggan (nama, nomor HP, alamat, dan catatan pesanan) hanya untuk keperluan pemrosesan dan pengiriman pesanan.",
-      "Data pelanggan tidak dibagikan ke pihak ketiga tanpa izin, kecuali diwajibkan oleh hukum.",
-      "Data pelanggan hanya dapat diakses oleh admin Yumm! yang berwenang.",
-      "Di kalender publik, hanya nama pemesan yang ditampilkan. Nomor HP dan alamat tidak pernah ditampilkan ke pelanggan lain.",
-      "Kami dapat menghubungi pelanggan melalui WhatsApp untuk konfirmasi, pengingat, dan koordinasi pesanan.",
-      "Pelanggan dapat meminta penghapusan data dengan menghubungi admin melalui WhatsApp.",
-    ],
-  },
-  {
-    id: "kualitas",
-    Icon: RefreshCw,
-    title: "Kualitas dan Komplain",
-    items: [
-      "Yumm! menjamin semua produk dibuat segar sesuai pesanan pada hari pengiriman.",
-      "Jika produk yang diterima tidak sesuai dengan pesanan, hubungi admin dalam 1×24 jam dengan bukti foto.",
-      "Komplain yang valid akan ditindaklanjuti dengan penggantian produk atau pengembalian dana sebagian, sesuai kesepakatan.",
-      "Keluhan lebih dari 24 jam setelah penerimaan tidak dapat diproses karena produk sudah tidak dapat diverifikasi.",
-    ],
-  },
-  {
-    id: "kontak",
-    Icon: MessageCircle,
-    title: "Hubungi Kami",
-    items: [
-      "Untuk pertanyaan tentang pesanan, ketentuan, atau privasi, hubungi admin melalui WhatsApp.",
-      "Nomor WhatsApp admin dapat ditemukan di halaman depan website atau melalui tombol chat di pojok kanan bawah.",
-      "Jam operasional admin: Senin – Sabtu, 08.00 – 20.00 WIB.",
-    ],
-  },
-];
+export default async function TermsPage() {
+  const settings = await getSiteSettings();
+  const storeName = settings.storeInfo.name;
 
-export default function TermsPage() {
+  const sections = [
+    {
+      id: "pemesanan",
+      Icon: Calendar,
+      title: "Ketentuan Pemesanan",
+      items: [
+        "Pesanan pre-order disarankan minimal H-1 hingga H-2 sebelum tanggal pengantaran, dan H-5 untuk paket prasmanan atau boks skala besar.",
+        "Pesanan dikonfirmasi admin melalui WhatsApp dalam 1×24 jam setelah formulir dikirim.",
+        "Perubahan tanggal atau rincian menu dapat diajukan maksimal 2 hari sebelum pengiriman selama kuota dapur masih tersedia.",
+        `${storeName} berhak menutup atau menolak pesanan apabila kapasitas masak harian untuk tanggal tersebut sudah penuh.`,
+        "Mohon periksa kembali menu, jumlah porsi, dan alamat pengantaran sebelum mengirim pesanan.",
+      ],
+    },
+    {
+      id: "pembayaran",
+      Icon: Package,
+      title: "Pembayaran dan Pengembalian Dana",
+      items: [
+        "Pembayaran dapat dilakukan secara DP (uang muka) atau lunas sesuai kesepakatan dengan admin.",
+        "Pelunasan wajib diselesaikan sebelum kurir dapur berangkat mengantar pesanan.",
+        "Pembatalan lebih dari 5 hari sebelum tanggal pengiriman: dana dikembalikan 100%.",
+        "Pembatalan 2–5 hari sebelum tanggal pengiriman: dana dikembalikan 50%.",
+        "Pembatalan kurang dari 48 jam sebelum pengiriman: DP tidak dapat dikembalikan karena bahan segar telah disiapkan.",
+        `Pembatalan dari pihak ${storeName} akibat kondisi mendesak akan dikembalikan penuh 100%.`,
+      ],
+    },
+    {
+      id: "privasi",
+      Icon: Shield,
+      title: "Kebijakan Privasi",
+      items: [
+        "Kami mengumpulkan nama, nomor WhatsApp, alamat kirim, dan catatan pesanan semata-mata untuk pemrosesan serta pengiriman makanan.",
+        "Data pelanggan tidak pernah dijual atau dibagikan ke pihak ketiga tanpa izin.",
+        `Data lengkap hanya dapat diakses oleh tim pengelola ${storeName} yang berwenang.`,
+        "Pada kalender ketersediaan publik, hanya nama pemesan yang tampil untuk transparansi jadwal. Nomor telepon dan alamat selalu dirahasiakan.",
+        "Pelanggan dapat mengajukan penghapusan riwayat data pribadi kapan saja melalui admin WhatsApp.",
+      ],
+    },
+    {
+      id: "kualitas",
+      Icon: RefreshCw,
+      title: "Kualitas Masakan & Komplain",
+      items: [
+        `${storeName} menjamin seluruh hidangan dimasak segar pada hari pengantaran menggunakan bahan bermutu.`,
+        "Apabila terdapat kekurangan porsi atau kendala kemasan saat tiba, laporkan maksimal 1×24 jam disertai foto bukti.",
+        "Keluhan yang terverifikasi akan ditindaklanjuti dengan pengiriman ulang porsi pengganti atau kompensasi yang disepakati.",
+      ],
+    },
+    {
+      id: "kontak",
+      Icon: MessageCircle,
+      title: "Hubungi Kami",
+      items: [
+        "Untuk pertanyaan seputar menu, katering kantor, atau perubahan jadwal, hubungi tim dapur melalui WhatsApp.",
+        `Jam layanan admin: ${settings.storeInfo.hours || "Senin – Sabtu, 08.00 – 20.00 WIB"}.`,
+      ],
+    },
+  ];
+
   return (
-    <div className="min-h-dvh bg-surface">
-      <header className="sticky top-0 z-30 border-b border-neutral-100 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link
-            href="/"
-            className="font-display text-2xl font-bold text-yumm-pink"
-          >
-            Yumm!
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-          >
-            <ArrowLeft size={16} strokeWidth={2.5} />
-            Beranda
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-dvh overflow-x-clip bg-surface">
+      <PublicHeader storeName={storeName} backUrl="/" backLabel="Beranda" />
 
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-10">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-yumm-pink">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-16">
+        <div className="mb-7 sm:mb-10">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
             Ketentuan Layanan
           </p>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+          <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight text-ink sm:mt-2 sm:text-4xl">
             Syarat dan Ketentuan
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">
-            Dengan melakukan pemesanan di Yumm!, kamu dianggap telah membaca
-            dan menyetujui ketentuan berikut. Bacalah dengan saksama sebelum
-            memesan.
-          </p>
-          <p className="mt-3 text-xs text-ink-muted">
-            Terakhir diperbarui:{" "}
-            {new Date().toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
+          <p className="mt-2.5 break-words text-sm leading-relaxed text-ink-muted sm:mt-4 sm:text-base">
+            Dengan melakukan pemesanan di {storeName}, kamu menyetujui rincian
+            layanan di bawah ini agar proses masak dan pengantaran berjalan
+            lancar.
           </p>
         </div>
 
-        <div className="space-y-6">
-          {SECTIONS.map((section) => {
+        <div className="space-y-4 sm:space-y-5">
+          {sections.map((section) => {
             const Icon = section.Icon;
             return (
               <section
                 key={section.id}
                 id={section.id}
-                className="scroll-mt-24 rounded-yumm-lg border border-neutral-100 bg-white p-6 shadow-sm sm:p-8"
+                className="scroll-mt-24 rounded-2xl border border-border-subtle bg-surface-elevated p-4 sm:p-8"
               >
-                <header className="mb-4 flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10">
+                <header className="mb-3 flex items-center gap-3 sm:mb-4 sm:gap-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10 sm:h-10 sm:w-10">
                     <Icon
-                      size={20}
+                      size={18}
                       strokeWidth={2.2}
-                      className="text-yumm-pink"
+                      className="text-yumm-pink dark:text-[#F07A56]"
                     />
                   </div>
-                  <h2 className="mt-1 font-display text-lg font-bold text-ink sm:text-xl">
+                  <h2 className="min-w-0 font-display text-base font-bold text-ink sm:text-xl">
                     {section.title}
                   </h2>
                 </header>
 
-                <ul className="space-y-3">
-                  {section.items.map((item, index) => (
-                    <li key={index} className="flex gap-3 text-sm">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yumm-pink" />
-                      <span className="flex-1 leading-relaxed text-ink-muted">
+                <ul className="space-y-2 sm:space-y-2.5">
+                  {section.items.map((item) => (
+                    <li key={item} className="flex gap-2.5 text-xs sm:gap-3 sm:text-sm">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-yumm-pink dark:bg-[#F07A56] sm:mt-2" />
+                      <span className="min-w-0 flex-1 break-words leading-relaxed text-ink-muted">
                         {item}
                       </span>
                     </li>
@@ -157,35 +136,34 @@ export default function TermsPage() {
           })}
         </div>
 
-        <div className="mt-10 rounded-yumm-lg border border-yumm-lemon/40 bg-yumm-lemon/10 p-6">
-          <p className="text-sm text-ink">
-            <strong>Catatan:</strong> Ketentuan ini dapat berubah tanpa
-            pemberitahuan sebelumnya. Versi terbaru selalu tersedia di
-            halaman ini. Untuk pertanyaan spesifik, hubungi admin sebelum
-            memesan.
+        <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:mt-8 sm:p-5">
+          <p className="break-words text-xs leading-relaxed text-ink sm:text-sm">
+            <strong>Catatan:</strong> Ketentuan dapat disesuaikan sewaktu-waktu
+            mengikuti kebijakan operasional dapur. Hubungi admin bila memerlukan
+            penyesuaian khusus untuk acara besar.
           </p>
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-6 text-center sm:mt-8">
           <Link
             href="/order"
-            className="inline-flex items-center gap-2 rounded-full bg-yumm-pink px-6 py-3 font-display text-sm font-semibold text-white shadow-lg shadow-yumm-pink/25 transition-all hover:-translate-y-0.5 hover:bg-yumm-coral"
+            className="inline-flex items-center gap-2 rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:px-6 sm:py-3 sm:text-sm"
           >
-            Mulai pesan
+            Mulai Pesan Sekarang
           </Link>
         </div>
       </main>
 
-      <footer className="border-t border-neutral-100 bg-white px-4 py-8 sm:px-6">
+      <footer className="border-t border-border-subtle bg-surface-elevated px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto max-w-3xl text-center">
           <Link
             href="/"
-            className="font-display text-2xl font-bold text-yumm-pink"
+            className="font-display text-lg font-bold text-yumm-pink dark:text-[#F07A56] sm:text-xl"
           >
-            Yumm!
+            {storeName}
           </Link>
-          <p className="mt-2 text-xs text-ink-muted">
-            &copy; {new Date().getFullYear()} Yumm! All rights reserved.
+          <p className="mt-1.5 text-[11px] text-ink-muted sm:mt-2 sm:text-xs">
+            &copy; {new Date().getFullYear()} {storeName}. All rights reserved.
           </p>
         </div>
       </footer>

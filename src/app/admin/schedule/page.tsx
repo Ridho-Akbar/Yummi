@@ -34,13 +34,13 @@ export default async function AdminSchedulePage({
   const nextYear = month === 11 ? year + 1 : year;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
             Jadwal
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
             Klik tanggal untuk menandai tersedia atau tidak tersedia.
           </p>
         </div>
@@ -49,7 +49,7 @@ export default async function AdminSchedulePage({
           trigger={
             <button
               type="button"
-              className="rounded-yumm border border-neutral-200 px-5 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+              className="whitespace-nowrap rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-5 sm:py-2.5 sm:text-sm"
             >
               Atur rentang tanggal
             </button>
@@ -60,18 +60,18 @@ export default async function AdminSchedulePage({
       <div className="flex items-center justify-between gap-2">
         <Link
           href={`/admin/schedule?year=${prevYear}&month=${prevMonth}`}
-          className="rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          ← Sebelumnya
+          ← <span className="hidden sm:inline">Sebelumnya</span>
         </Link>
-        <p className="font-display text-sm font-semibold text-ink-muted">
+        <p className="truncate font-display text-sm font-bold text-ink sm:text-base">
           {getMonthName(month)} {year}
         </p>
         <Link
           href={`/admin/schedule?year=${nextYear}&month=${nextMonth}`}
-          className="rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          Berikutnya →
+          <span className="hidden sm:inline">Berikutnya</span> →
         </Link>
       </div>
 

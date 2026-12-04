@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Faq } from "./types";
 
-export async function getActiveFaqs(): Promise<Faq[]> {
+export const getActiveFaqs = cache(async (): Promise<Faq[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("faqs")
@@ -21,7 +22,7 @@ export async function getActiveFaqs(): Promise<Faq[]> {
     isActive: row.is_active,
     createdAt: row.created_at,
   }));
-}
+});
 
 export async function getAllFaqs(): Promise<Faq[]> {
   const supabase = await createClient();

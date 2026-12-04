@@ -23,7 +23,7 @@ export function HeroForm({ initial }: HeroFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-2xl border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
@@ -47,9 +47,9 @@ export function HeroForm({ initial }: HeroFormProps) {
             name="tagline"
             type="text"
             defaultValue={initial.tagline}
-            placeholder="Pesan kue viral buat acara spesialmu"
+            placeholder="Hidangan hangat & menu favorit untuk setiap acara"
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.tagline && "border-yumm-coral"
@@ -77,9 +77,9 @@ export function HeroForm({ initial }: HeroFormProps) {
             name="subtitle"
             rows={3}
             defaultValue={initial.subtitle}
-            placeholder="Kue buatan tangan, dibuat segar untuk setiap acara."
+            placeholder="Dimasak segar sesuai pesanan untuk makan harian maupun acara spesial."
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.subtitle && "border-yumm-coral"

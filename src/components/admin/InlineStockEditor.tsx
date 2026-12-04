@@ -20,10 +20,6 @@ export function InlineStockEditor({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!isEditing) setValue(String(currentStock));
-  }, [currentStock, isEditing]);
-
-  useEffect(() => {
     if (isEditing) {
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -51,7 +47,6 @@ export function InlineStockEditor({
       const res = await updateReadyStock(productId, num);
       if (res.error) {
         setValue(String(currentStock));
-        alert(res.error);
       }
     });
   }
@@ -66,14 +61,14 @@ export function InlineStockEditor({
 
   if (isPending) {
     return (
-      <div className="flex h-8 w-[104px] items-center justify-center rounded-yumm border border-neutral-100 bg-surface-muted">
+      <div className="flex h-8 w-[104px] items-center justify-center rounded-yumm border border-border-subtle bg-surface-muted">
         <Loader2 size={14} className="animate-spin text-yumm-pink" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-8 w-[104px] items-center justify-between rounded-yumm border border-neutral-200 bg-white p-0.5">
+    <div className="flex h-8 w-[104px] items-center justify-between rounded-yumm border border-border-subtle bg-surface-elevated p-0.5">
       <button
         type="button"
         onClick={() => handleAdjust(-1)}
@@ -97,7 +92,10 @@ export function InlineStockEditor({
       ) : (
         <button
           type="button"
-          onClick={() => setIsEditing(true)}
+          onClick={() => {
+            setValue(String(currentStock));
+            setIsEditing(true);
+          }}
           className={cn(
             "h-7 w-9 rounded-md font-display text-sm font-bold transition-colors hover:bg-surface-muted",
             currentStock < 3 ? "text-yumm-coral" : "text-ink"

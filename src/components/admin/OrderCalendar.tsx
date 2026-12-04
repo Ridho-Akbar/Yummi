@@ -49,7 +49,7 @@ function dayBackground(status: OrderStatus | null): string {
     case "done":
       return "bg-yumm-mint/30";
     case "cancelled":
-      return "bg-neutral-200";
+      return "bg-surface-muted opacity-70";
     default:
       return "bg-surface-muted";
   }
@@ -81,18 +81,18 @@ export function OrderCalendar({
       <div className="flex items-center justify-between gap-2">
         <Link
           href={`/admin/orders?year=${prevYear}&month=${prevMonth}`}
-          className="rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          ← Sebelumnya
+          ← <span className="hidden sm:inline">Sebelumnya</span>
         </Link>
-        <div className="text-center">
-          <p className="font-display text-sm font-semibold text-ink-muted">
+        <div className="min-w-0 text-center">
+          <p className="truncate font-display text-sm font-bold text-ink sm:text-base">
             {getMonthName(month)} {year}
           </p>
           {totalCount > 0 && (
-            <p className="mt-0.5 text-xs text-ink-muted">
+            <p className="mt-0.5 truncate text-[11px] text-ink-muted sm:text-xs">
               {totalCount} pesanan ·{" "}
-              <span className="font-semibold text-yumm-pink">
+              <span className="font-mono font-semibold text-yumm-pink dark:text-[#F07A56]">
                 Rp{totalRevenue.toLocaleString("id-ID")}
               </span>
             </p>
@@ -100,18 +100,18 @@ export function OrderCalendar({
         </div>
         <Link
           href={`/admin/orders?year=${nextYear}&month=${nextMonth}`}
-          className="rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          Berikutnya →
+          <span className="hidden sm:inline">Berikutnya</span> →
         </Link>
       </div>
 
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-4 shadow-sm sm:p-6">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3 shadow-sm sm:p-6">
         <div className="mb-2 grid grid-cols-7 gap-1">
           {getDayNames().map((name) => (
             <div
               key={name}
-              className="py-2 text-center text-xs font-semibold uppercase tracking-wide text-ink-muted"
+              className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:py-2 sm:text-xs"
             >
               {name}
             </div>
@@ -158,7 +158,7 @@ export function OrderCalendar({
           <Legend color="bg-yumm-pink/30" label="Ada pending" />
           <Legend color="bg-yumm-lilac/25" label="Dikonfirmasi" />
           <Legend color="bg-yumm-mint/50" label="Selesai" />
-          <Legend color="bg-neutral-300" label="Dibatalkan" />
+          <Legend color="bg-surface-muted border border-border-subtle" label="Dibatalkan" />
         </div>
       </div>
 

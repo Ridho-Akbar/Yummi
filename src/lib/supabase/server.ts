@@ -1,28 +1,43 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { createMockSupabaseClient } from "./mock";
 
-export async function createClient() {
-  const cookieStore = await cookies();
-
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // Dipanggil dari Server Component; cookie tidak bisa di-set.
-            // Proxy akan menangani refresh session.
-          }
-        },
+function createRealServerClient(
+  url: string,
+  key: string,
+  cookieStore: Awaited<ReturnType<typeof cookies>>
+) {
+  return createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
       },
-    }
-  );
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options)
+          );
+        } catch {
+          // Dipanggil dari Server Component; cookie tidak bisa di-set.
+          // Proxy akan menangani refresh session.
+        }
+      },
+    },
+  });
+}
+
+export async function createClient(): Promise<
+  ReturnType<typeof createRealServerClient>
+> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!url || !key) {
+    return createMockSupabaseClient() as unknown as ReturnType<
+      typeof createRealServerClient
+    >;
+  }
+
+  const cookieStore = await cookies();
+  return createRealServerClient(url, key, cookieStore);
 }

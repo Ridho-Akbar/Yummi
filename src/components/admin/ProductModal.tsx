@@ -33,12 +33,12 @@ export function ProductModal({ product, trigger }: ProductModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={() => setOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="scrollbar-yumm max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="scrollbar-yumm max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-xl sm:p-6"
       >
         <ProductForm
           key={mountKey}
@@ -64,14 +64,14 @@ function ProductForm({ product, onClose }: ProductFormProps) {
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <h2 className="font-display text-xl font-bold text-ink">
+      <div className="mb-4 flex items-start justify-between gap-3 sm:mb-6">
+        <h2 className="font-display text-lg font-bold text-ink sm:text-xl">
           {product ? "Edit Produk" : "Tambah Produk"}
         </h2>
         <button
           onClick={onClose}
           aria-label="Tutup"
-          className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
+          className="rounded-full p-1.5 text-ink-muted transition-colors hover:bg-surface-muted sm:p-2"
         >
           ×
         </button>
@@ -86,7 +86,7 @@ function ProductForm({ product, onClose }: ProductFormProps) {
           label="Nama produk"
           name="name"
           defaultValue={product?.name ?? ""}
-          placeholder="Contoh: Kue Tart Cokelat"
+          placeholder="Contoh: Nasi Box Ayam Sambal Matah"
           error={fieldErrors.name?.[0]}
         />
 
@@ -204,7 +204,7 @@ function Field({
   error,
 }: FieldProps) {
   const baseClass = cn(
-    "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+    "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
     "font-body text-sm text-ink placeholder:text-ink-muted/50",
     "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
     error && "border-yumm-coral"

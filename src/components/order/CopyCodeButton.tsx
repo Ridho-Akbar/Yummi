@@ -29,7 +29,7 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        // Diamkan; user bisa salin manual
+        // Ignore; user can copy manually
       }
       document.body.removeChild(textarea);
     }
@@ -40,11 +40,11 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
       type="button"
       onClick={handleCopy}
       className={cn(
-        "inline-flex items-center gap-2 rounded-yumm border px-4 py-2",
-        "font-display text-xs font-semibold transition-all duration-200",
+        "inline-flex items-center gap-2 rounded-xl border px-4 py-2",
+        "font-display text-xs font-semibold transition-colors duration-200",
         copied
-          ? "border-emerald-500 bg-yumm-mint/30 text-emerald-700"
-          : "border-yumm-pink/40 bg-white text-yumm-pink hover:bg-yumm-pink/5"
+          ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+          : "border-yumm-pink/40 bg-surface-elevated text-yumm-pink hover:bg-yumm-pink/10 dark:text-[#F07A56]"
       )}
       aria-live="polite"
     >

@@ -223,3 +223,32 @@ export async function updateReadyStock(
 
   return { newStock };
 }
+
+export async function toggleProductAvailability(
+  productId: string,
+  isAvailable: boolean
+): Promise<{ error?: string; isAvailable?: boolean }> {
+  try {
+    await requireAdmin();
+  } catch {
+    return { error: "Akses ditolak." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("products")
+    .update({ is_available: isAvailable })
+    .eq("id", productId);
+
+  if (error) {
+    return { error: "Gagal mengubah status produk." };
+  }
+
+  revalidatePath("/admin/products");
+  revalidatePath("/admin");
+  revalidatePath("/menu");
+  revalidatePath("/order");
+  revalidatePath("/");
+
+  return { isAvailable };
+}

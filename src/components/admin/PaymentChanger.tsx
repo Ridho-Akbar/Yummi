@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<PaymentStatus, string> = {
 const STATUS_STYLES: Record<PaymentStatus, string> = {
   unpaid: "bg-yumm-coral/15 text-yumm-coral",
   dp: "bg-yumm-lemon/40 text-ink",
-  paid: "bg-yumm-mint/30 text-emerald-700",
+  paid: "bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300",
 };
 
 const DP_PRESETS = [50_000, 100_000, 200_000];
@@ -87,7 +87,7 @@ export function PaymentChanger({
           type="button"
           variant="ghost"
           onClick={handleOpen}
-          className="w-full border border-neutral-200"
+          className="w-full border border-border-subtle"
         >
           Ubah status pembayaran
         </Button>
@@ -180,7 +180,7 @@ function PaymentModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md space-y-5 rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-md space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -267,7 +267,7 @@ function PaymentModal({
                     "focus:outline-hidden focus:ring-2",
                     isDpTooLow || isDpTooHigh
                       ? "border-yumm-coral focus:border-yumm-coral focus:ring-yumm-coral/20"
-                      : "border-neutral-200 focus:border-yumm-pink focus:ring-yumm-pink/20"
+                      : "border-border-subtle focus:border-yumm-pink focus:ring-yumm-pink/20"
                   )}
                 />
               </div>
@@ -293,7 +293,7 @@ function PaymentModal({
                           "disabled:cursor-not-allowed disabled:opacity-40",
                           isActive
                             ? "border-yumm-pink bg-yumm-pink/10 text-yumm-pink"
-                            : "border-neutral-200 bg-white text-ink-muted hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+                            : "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
                         )}
                       >
                         Rp{(preset / 1000).toLocaleString("id-ID")}rb
@@ -386,7 +386,7 @@ function StatusOption({
         "rounded-yumm border-2 px-3 py-3 font-display text-xs font-semibold transition-all",
         active
           ? activeClass
-          : "border-neutral-200 bg-white text-ink-muted hover:border-neutral-300"
+          : "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-pink/50"
       )}
     >
       {label}

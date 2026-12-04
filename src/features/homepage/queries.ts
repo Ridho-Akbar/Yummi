@@ -1,5 +1,7 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteSettings } from "@/features/site/queries";
 import type { Product } from "@/types";
 import type {
   HomepageCategory,
@@ -61,162 +63,96 @@ function mapToHomepageProduct(
   };
 }
 
-async function fetchProductsByIds(
-  ids: string[],
-  category: HomepageCategory
-): Promise<HomepageProduct[]> {
-  if (ids.length === 0) return [];
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .in("id", ids)
-    .eq("is_available", true);
-
-  if (error) throw error;
-
-  // preserve original order
-  const map = new Map((data ?? []).map((p) => [p.id, p]));
-  const ordered: HomepageProduct[] = [];
-  for (const id of ids) {
-    const product = map.get(id);
-    if (product) ordered.push(mapToHomepageProduct(product, category));
-  }
-  return ordered;
-}
-
-async function getTopSellingProducts(
-  category: HomepageCategory,
-  days: number | null,
-  limit: number,
-  excludeIds: Set<string> = new Set()
-): Promise<HomepageProduct[]> {
-  if (limit <= 0) return [];
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_top_selling_products", {
-    p_days: days,
-    p_limit: limit + excludeIds.size + 5,
-  });
-
-  if (error) {
-    console.error("[getTopSellingProducts] rpc error:", error);
-    return [];
-  }
-
-  const ids = (data ?? [])
-    .map((row: { product_id: string }) => row.product_id)
-    .filter((id: string) => !excludeIds.has(id))
-    .slice(0, limit);
-
-  return fetchProductsByIds(ids, category);
-}
-
-async function getLatestProducts(
-  limit: number,
-  excludeIds: Set<string> = new Set()
-): Promise<HomepageProduct[]> {
-  if (limit <= 0) return [];
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_available", true)
-    .order("created_at", { ascending: false })
-    .limit(limit + excludeIds.size + 5);
-
-  if (error) throw error;
-
-  return (data ?? [])
-    .filter((p) => !excludeIds.has(p.id))
-    .slice(0, limit)
-    .map((p) => mapToHomepageProduct(p, "latest"));
-}
-
-async function resolveCategory(
-  category: HomepageCategory,
-  pinnedIds: string[],
-  totalCount: number,
-  fallback: (
-    needed: number,
-    exclude: Set<string>
-  ) => Promise<HomepageProduct[]>
-): Promise<HomepageProduct[]> {
-  if (totalCount <= 0) return [];
-
-  const pinnedSlice = pinnedIds.slice(0, totalCount);
-  const pinnedProducts = await fetchProductsByIds(pinnedSlice, category);
-
-  if (pinnedProducts.length >= totalCount) {
-    return pinnedProducts.slice(0, totalCount);
-  }
-
-  const excludeSet = new Set(pinnedProducts.map((p) => p.id));
-  const needed = totalCount - pinnedProducts.length;
-  const fallbackProducts = await fallback(needed, excludeSet);
-
-  return [...pinnedProducts, ...fallbackProducts].slice(0, totalCount);
-}
-
 // ============================================
-// PUBLIC QUERY
+// PUBLIC QUERY (PARALLEL + CACHED)
 // ============================================
 
-export async function getHomepageData(): Promise<HomepageData> {
+export const getHomepageData = cache(async (): Promise<HomepageData> => {
   const supabase = await createClient();
 
-  const { data: configRow } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "homepage_config")
-    .maybeSingle();
+  const [settings, productsRes, pinsRes, top30Res, topAllRes] =
+    await Promise.all([
+      getSiteSettings(),
+      supabase
+        .from("products")
+        .select("*")
+        .eq("is_available", true)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("homepage_pins")
+        .select("category, product_id, sort_order")
+        .order("sort_order"),
+      supabase.rpc("get_top_selling_products", {
+        p_days: 30,
+        p_limit: 20,
+      }),
+      supabase.rpc("get_top_selling_products", {
+        p_days: null,
+        p_limit: 20,
+      }),
+    ]);
 
-  const config = (configRow?.value as Record<string, number> | null) ?? {};
-  const latestCount = config.latestCount ?? 2;
-  const terlarisCount = config.terlarisCount ?? 2;
-  const bestSellerCount = config.bestSellerCount ?? 2;
+  if (productsRes.error) throw productsRes.error;
+  if (pinsRes.error) throw pinsRes.error;
 
-  const pins = await getAllPins();
+  const products = productsRes.data ?? [];
+  const productMap = new Map<string, Product>(products.map((p) => [p.id, p]));
 
-  const pinnedLatest = pins
-    .filter((p) => p.category === "latest")
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((p) => p.productId);
+  const latestCount = settings.homepageConfig.latestCount ?? 3;
+  const terlarisCount = settings.homepageConfig.terlarisCount ?? 3;
+  const bestSellerCount = settings.homepageConfig.bestSellerCount ?? 3;
 
-  const pinnedTerlaris = pins
-    .filter((p) => p.category === "terlaris")
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((p) => p.productId);
+  const pinsByCategory: Record<HomepageCategory, string[]> = {
+    latest: [],
+    terlaris: [],
+    best_seller: [],
+  };
 
-  const pinnedBestSeller = pins
-    .filter((p) => p.category === "best_seller")
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((p) => p.productId);
+  for (const row of pinsRes.data ?? []) {
+    const cat = row.category as HomepageCategory;
+    if (cat in pinsByCategory) {
+      pinsByCategory[cat].push(row.product_id);
+    }
+  }
 
-  const [latest, terlaris, bestSeller] = await Promise.all([
-    resolveCategory(
-      "latest",
-      pinnedLatest,
-      latestCount,
-      (needed, exclude) => getLatestProducts(needed, exclude)
-    ),
-    resolveCategory(
-      "terlaris",
-      pinnedTerlaris,
-      terlarisCount,
-      (needed, exclude) =>
-        getTopSellingProducts("terlaris", 30, needed, exclude)
-    ),
-    resolveCategory(
-      "best_seller",
-      pinnedBestSeller,
-      bestSellerCount,
-      (needed, exclude) =>
-        getTopSellingProducts("best_seller", null, needed, exclude)
-    ),
-  ]);
+  function resolveFromPool(
+    category: HomepageCategory,
+    count: number,
+    fallbackIds: string[]
+  ): HomepageProduct[] {
+    if (count <= 0) return [];
+    const seen = new Set<string>();
+    const result: HomepageProduct[] = [];
 
-  return { latest, terlaris, bestSeller };
-}
+    for (const id of [...pinsByCategory[category], ...fallbackIds]) {
+      if (result.length >= count) break;
+      if (seen.has(id)) continue;
+      const product = productMap.get(id);
+      if (product) {
+        seen.add(id);
+        result.push(mapToHomepageProduct(product, category));
+      }
+    }
+    return result;
+  }
+
+  const latestFallbackIds = products.map((p) => p.id);
+  const top30Ids = (
+    (top30Res.data as { product_id: string }[] | null) ?? []
+  ).map((r) => r.product_id);
+  const topAllIds = (
+    (topAllRes.data as { product_id: string }[] | null) ?? []
+  ).map((r) => r.product_id);
+
+  return {
+    latest: resolveFromPool("latest", latestCount, latestFallbackIds),
+    terlaris: resolveFromPool("terlaris", terlarisCount, [
+      ...top30Ids,
+      ...latestFallbackIds,
+    ]),
+    bestSeller: resolveFromPool("best_seller", bestSellerCount, [
+      ...topAllIds,
+      ...latestFallbackIds,
+    ]),
+  };
+});

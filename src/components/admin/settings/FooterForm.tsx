@@ -23,7 +23,7 @@ export function FooterForm({ initial }: FooterFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-2xl border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
@@ -47,9 +47,9 @@ export function FooterForm({ initial }: FooterFormProps) {
             name="tagline"
             type="text"
             defaultValue={initial.tagline}
-            placeholder="Kue buatan tangan, dibuat segar untuk setiap acara."
+            placeholder="Masakan segar rumahan & katering untuk setiap momen spesial."
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.tagline && "border-yumm-coral"
@@ -76,7 +76,7 @@ export function FooterForm({ initial }: FooterFormProps) {
             defaultValue={initial.copyright}
             placeholder="©Copyright 2026"
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.copyright && "border-yumm-coral"

@@ -84,7 +84,7 @@ export function BulkScheduleInputStage({
             />
             <StatusButton
               active={isAvailable}
-              activeClass="border-emerald-500 bg-yumm-mint/30 text-emerald-700"
+              activeClass="border-emerald-500 bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300"
               label="Buka"
               onClick={() => onAvailabilityChange(true)}
             />
@@ -104,7 +104,7 @@ export function BulkScheduleInputStage({
             value={note}
             onChange={(e) => onNoteChange(e.target.value)}
             placeholder="Contoh: Libur Lebaran"
-            className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+            className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
           />
         </div>
 
@@ -160,7 +160,7 @@ function DateInput({ id, label, value, onChange }: DateInputProps) {
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+        className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
       />
     </div>
   );
@@ -187,7 +187,7 @@ function StatusButton({
         "rounded-yumm border-2 px-4 py-3 font-display text-sm font-semibold transition-all",
         active
           ? activeClass
-          : "border-neutral-200 bg-white text-ink-muted hover:border-neutral-300"
+          : "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-pink/50"
       )}
     >
       {label}

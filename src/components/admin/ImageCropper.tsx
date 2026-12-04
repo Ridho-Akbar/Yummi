@@ -38,7 +38,7 @@ export function ImageCropper({ imageSrc, onCropComplete, onCancel }: ImageCroppe
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-ink/90 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-[#121110]/90 backdrop-blur-md">
       <div className="flex items-center justify-between px-6 py-4 text-white">
         <h2 className="font-display text-lg font-bold">Potong Gambar (21:9)</h2>
         <Button variant="ghost" onClick={onCancel} className="text-white hover:bg-white/20">Batal</Button>

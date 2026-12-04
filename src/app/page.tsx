@@ -1,9 +1,14 @@
+import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getCalendarData } from "@/features/calendar/queries";
 import { getSiteSettings } from "@/features/site/queries";
 import { getActiveFaqs } from "@/features/faqs/queries";
 import { getActiveSocialLinks } from "@/features/social-links/queries";
 import { getHomepageData } from "@/features/homepage/queries";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/types";
+import type { SiteSettings } from "@/features/site/types";
 
 import { Navbar } from "@/components/home/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
@@ -21,21 +26,17 @@ interface HomePageProps {
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const params = await searchParams;
+  const [params, user, settings, locale] = await Promise.all([
+    searchParams,
+    getCurrentUser(),
+    getSiteSettings(),
+    getLocale(),
+  ]);
+  const dict = getDictionary(locale);
+
   const now = new Date();
   const year = params.year ? Number(params.year) : now.getFullYear();
   const month = params.month ? Number(params.month) : now.getMonth();
-
-  const [user, settings, faqs, socialLinks, homepageData, calendarDays] =
-    await Promise.all([
-      getCurrentUser(),
-      getSiteSettings(),
-      getActiveFaqs(),
-      getActiveSocialLinks(),
-      getHomepageData(),
-      getCalendarData(year, month),
-    ]);
-
   const isAdmin = user?.role === "admin" || user?.role === "superadmin";
 
   const whatsappUrl = settings.whatsapp.url || null;
@@ -44,31 +45,101 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="min-h-dvh bg-surface">
-      <Navbar user={user} storeName={settings.storeInfo.name} />
+      <Navbar
+        user={user}
+        storeName={settings.storeInfo.name}
+        logoUrl={settings.storeInfo.logoUrl}
+      />
 
       <main>
-        <HeroSection hero={settings.hero} whatsappUrl={whatsappUrl} />
-        <FeaturedProductsSection data={homepageData} />
-        <WhyChooseSection items={settings.whyChoose} />
-        <TestimonialsSection />
-        <HowToOrderSection items={settings.howToOrder} />
-        <CalendarSection
-          year={year}
-          month={month}
-          days={calendarDays}
-          isAdmin={isAdmin}
+        <HeroSection
+          hero={settings.hero}
+          whatsappUrl={whatsappUrl}
+          dict={dict}
+          locale={locale}
         />
-        <FaqSection faqs={faqs} />
+
+        <Suspense fallback={<HomeBodySkeleton />}>
+          <HomeBodyContent
+            year={year}
+            month={month}
+            isAdmin={isAdmin}
+            settings={settings}
+            dict={dict}
+            locale={locale}
+          />
+        </Suspense>
       </main>
 
+      {showFloating && whatsappUrl && (
+        <FloatingButton whatsappUrl={whatsappUrl} />
+      )}
+    </div>
+  );
+}
+
+async function HomeBodyContent({
+  year,
+  month,
+  isAdmin,
+  settings,
+  dict,
+  locale,
+}: {
+  year: number;
+  month: number;
+  isAdmin: boolean;
+  settings: SiteSettings;
+  dict: Dictionary;
+  locale: Locale;
+}) {
+  const [homepageData, calendarDays, faqs, socialLinks] = await Promise.all([
+    getHomepageData(),
+    getCalendarData(year, month),
+    getActiveFaqs(),
+    getActiveSocialLinks(),
+  ]);
+
+  const effectiveTestimonials =
+    locale === "en" && settings.testimonials.length === 0
+      ? []
+      : settings.testimonials;
+
+  return (
+    <>
+      <FeaturedProductsSection data={homepageData} dict={dict} />
+      <WhyChooseSection items={settings.whyChoose} dict={dict} />
+      <TestimonialsSection items={effectiveTestimonials} dict={dict} />
+      <HowToOrderSection items={settings.howToOrder} dict={dict} />
+      <CalendarSection
+        year={year}
+        month={month}
+        days={calendarDays}
+        isAdmin={isAdmin}
+      />
+      <FaqSection faqs={faqs} />
       <SiteFooter
         store={settings.storeInfo}
         footer={settings.footer}
         socialLinks={socialLinks}
+        dict={dict}
       />
-      {showFloating && whatsappUrl && (
-        <FloatingButton whatsappUrl={whatsappUrl} />
-      )}
+    </>
+  );
+}
+
+function HomeBodySkeleton() {
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
+      <div className="grid gap-4 md:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-56 animate-pulse rounded-2xl bg-surface-muted/80"
+          />
+        ))}
+      </div>
+      <div className="h-44 animate-pulse rounded-2xl bg-surface-muted/70" />
     </div>
   );
 }

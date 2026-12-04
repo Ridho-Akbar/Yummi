@@ -23,6 +23,9 @@ import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { signOut } from "@/features/auth/actions";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { BrandLogoMark } from "@/components/brand/BrandLogo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { CurrentUser } from "@/lib/auth";
 
 const COLLAPSE_STORAGE_KEY = "admin-sidebar-collapsed";
@@ -52,6 +55,7 @@ interface AdminSidebarProps {
   user: CurrentUser;
   reminderCount: number;
   storeName: string;
+  logoUrl?: string | null;
 }
 
 interface NavItem {
@@ -65,9 +69,11 @@ export function AdminSidebar({
   user,
   reminderCount,
   storeName,
+  logoUrl,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { dict } = useLanguage();
   const collapsed = useSyncExternalStore(
     subscribeCollapsed,
     getCollapsedSnapshot,
@@ -95,50 +101,55 @@ export function AdminSidebar({
   };
 
   const navItems: NavItem[] = [
-    { href: "/admin", label: "Dasbor", Icon: LayoutDashboard },
-    { href: "/admin/orders", label: "Pesanan", Icon: Receipt },
-    { href: "/admin/products", label: "Produk", Icon: Package },
-    { href: "/admin/schedule", label: "Jadwal", Icon: CalendarDays },
-    { href: "/admin/reports", label: "Laporan", Icon: BarChart3 },
-    { href: "/admin/users", label: "Pengguna", Icon: Users },
+    { href: "/admin", label: dict.admin.nav.dashboard, Icon: LayoutDashboard },
+    { href: "/admin/orders", label: dict.admin.nav.orders, Icon: Receipt },
+    { href: "/admin/products", label: dict.admin.nav.products, Icon: Package },
+    { href: "/admin/schedule", label: dict.admin.nav.schedule, Icon: CalendarDays },
+    { href: "/admin/reports", label: dict.admin.nav.reports, Icon: BarChart3 },
+    { href: "/admin/users", label: dict.admin.nav.users, Icon: Users },
     {
       href: "/admin/reminders",
-      label: "Pengingat",
+      label: dict.admin.nav.reminders,
       Icon: CalendarClock,
       badge: reminderCount,
     },
-    { href: "/admin/settings", label: "Pengaturan", Icon: Settings },
+    { href: "/admin/settings", label: dict.admin.nav.settings, Icon: Settings },
   ];
 
   return (
     <>
-      {/* Sticky mobile top bar */}
       <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-surface-elevated/95 px-3 pr-14 backdrop-blur-md lg:hidden">
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={openMobileDrawer}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink transition-transform duration-200 ease-out active:scale-95"
-            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-label={open ? dict.admin.closeMenu : dict.admin.openMenu}
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
           <Link
             href="/admin"
-            className="truncate font-display text-base font-bold text-yumm-pink dark:text-[#F07A56]"
+            className="inline-flex min-w-0 items-center gap-2 truncate font-display text-base font-bold text-ink"
             title={storeName}
           >
-            {storeName}
+            <BrandLogoMark
+              storeName={storeName}
+              logoUrl={logoUrl}
+              sizeClassName="h-6 w-6"
+            />
+            <span className="truncate">{storeName}</span>
           </Link>
         </div>
-        <div className="shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
+          <LanguageToggle compact />
           <ThemeToggle />
         </div>
       </header>
 
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#1B1917]/55 backdrop-blur-sm dark:bg-[#0D0C0B]/75 lg:hidden"
           onClick={() => setOpen(false)}
         />
       )}
@@ -152,11 +163,10 @@ export function AdminSidebar({
           collapsed ? "w-[72px]" : "w-64"
         )}
       >
-        {/* HEADER */}
         <div
           className={cn(
             "flex items-center overflow-hidden border-b border-border-subtle transition-[padding] duration-300 ease-in-out",
-            collapsed ? "px-2 py-5" : "px-6 py-5"
+            collapsed ? "px-2 py-5" : "px-5 py-5"
           )}
         >
           <div
@@ -170,14 +180,15 @@ export function AdminSidebar({
             <div className="overflow-hidden">
               <Link
                 href="/"
-                className="block truncate font-display text-2xl font-bold text-yumm-pink dark:text-[#F07A56]"
+                className="flex items-center gap-2 truncate font-display text-xl font-bold text-ink"
                 title={storeName}
                 onClick={() => setOpen(false)}
               >
-                {storeName}
+                <BrandLogoMark storeName={storeName} logoUrl={logoUrl} />
+                <span className="truncate">{storeName}</span>
               </Link>
               <p className="mt-1 whitespace-nowrap text-xs text-ink-muted">
-                Dashboard Admin
+                {dict.admin.panelSubtitle}
               </p>
             </div>
           </div>
@@ -189,8 +200,8 @@ export function AdminSidebar({
               "transition-colors duration-200",
               "text-ink-muted hover:bg-surface-muted hover:text-yumm-pink dark:hover:text-[#F07A56]"
             )}
-            aria-label={collapsed ? "Perbesar sidebar" : "Perkecil sidebar"}
-            title={collapsed ? "Perbesar sidebar" : "Perkecil sidebar"}
+            aria-label={collapsed ? dict.admin.expand : dict.admin.collapse}
+            title={collapsed ? dict.admin.expand : dict.admin.collapse}
           >
             <span className="block transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-90">
               {collapsed ? (
@@ -202,7 +213,6 @@ export function AdminSidebar({
           </button>
         </div>
 
-        {/* NAV */}
         <nav className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 py-4">
           {navItems.map((item) => {
             const active =
@@ -221,7 +231,6 @@ export function AdminSidebar({
           })}
         </nav>
 
-        {/* FOOTER */}
         <div
           className={cn(
             "overflow-hidden border-t border-border-subtle transition-[padding] duration-300 ease-in-out",
@@ -230,14 +239,15 @@ export function AdminSidebar({
         >
           {collapsed ? (
             <div className="flex flex-col items-center gap-2">
+              <LanguageToggle compact />
               <ThemeToggle />
               <UserAvatar user={user} title={user.displayName ?? "Admin"} />
               <form action={signOut}>
                 <button
                   type="submit"
                   className="group rounded-xl p-1.5 text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
-                  aria-label="Keluar"
-                  title="Keluar"
+                  aria-label={dict.admin.signOut}
+                  title={dict.admin.signOut}
                 >
                   <LogOut
                     size={ICON_SIZE.md}
@@ -249,7 +259,7 @@ export function AdminSidebar({
           ) : (
             <>
               <div className="mb-3 flex items-center justify-between gap-2 px-1">
-                <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex min-w-0 items-center gap-2">
                   <UserAvatar user={user} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-display text-sm font-semibold text-ink">
@@ -262,12 +272,18 @@ export function AdminSidebar({
                 </div>
                 <ThemeToggle />
               </div>
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <span className="text-[11px] font-medium text-ink-muted">
+                  Language
+                </span>
+                <LanguageToggle compact />
+              </div>
               <form action={signOut}>
                 <button
                   type="submit"
                   className="w-full rounded-xl px-4 py-2 text-left text-sm font-medium text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
                 >
-                  Keluar
+                  {dict.admin.signOut}
                 </button>
               </form>
             </>

@@ -127,7 +127,7 @@ export function NotificationBell({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-[#1B1917]/55 backdrop-blur-md dark:bg-[#0D0C0B]/75"
           onClick={() => setOpen(false)}
         >
           <aside

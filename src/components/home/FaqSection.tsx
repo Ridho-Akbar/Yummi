@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Faq } from "@/features/faqs/types";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface FaqSectionProps {
   faqs: Faq[];
@@ -11,21 +12,22 @@ interface FaqSectionProps {
 
 export function FaqSection({ faqs }: FaqSectionProps) {
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
+  const { dict } = useLanguage();
 
   if (faqs.length === 0) return null;
 
   return (
-    <section className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+    <section className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-8 sm:px-6 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-7 text-center sm:mb-10">
+        <div className="mb-5 text-center sm:mb-10">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
-            Informasi &amp; Ketentuan
+            {dict.faq.kicker}
           </p>
-          <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
-            Pertanyaan yang Sering Diajukan
+          <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+            {dict.faq.title}
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-ink-muted sm:text-sm md:text-base">
-            Temukan detail waktu pre-order, pengiriman, dan penyesuaian menu sebelum memesan.
+          <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-ink-muted sm:mt-2 sm:text-sm md:text-base">
+            {dict.faq.subtitle}
           </p>
         </div>
 
@@ -41,7 +43,7 @@ export function FaqSection({ faqs }: FaqSectionProps) {
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : faq.id)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-muted/60 sm:gap-4 sm:px-5 sm:py-4"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted/60 sm:gap-4 sm:px-5 sm:py-4"
                 >
                   <div className="flex min-w-0 flex-1 items-baseline gap-2.5 sm:gap-3">
                     <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-xs">
@@ -62,7 +64,7 @@ export function FaqSection({ faqs }: FaqSectionProps) {
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-border-subtle px-4 py-3.5 pl-9 sm:px-5 sm:py-4 sm:pl-11">
+                  <div className="border-t border-border-subtle px-4 py-3 pl-9 sm:px-5 sm:py-4 sm:pl-11">
                     <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-muted sm:text-sm">
                       {faq.answer}
                     </p>

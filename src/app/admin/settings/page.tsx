@@ -6,11 +6,13 @@ import { getAllSocialLinks } from "@/features/social-links/queries";
 import { getActiveCarouselImages } from "@/features/carousel/queries";
 import { getRecentSettingsAuditLogs } from "@/features/site/audit-queries";
 import { getAllFaqs } from "@/features/faqs/queries";
-import { getAllPins, getAllProductsForPin } from "@/features/homepage/queries"; // Import Pin queries
+import { getAllPins, getAllProductsForPin } from "@/features/homepage/queries";
+import { getLocale } from "@/lib/i18n/server";
 import { SettingsTabs } from "@/components/admin/settings/SettingsTabs";
 import { StoreInfoForm } from "@/components/admin/settings/StoreInfoForm";
 import { HeroForm } from "@/components/admin/settings/HeroForm";
 import { RepeaterForm } from "@/components/admin/settings/RepeaterForm";
+import { TestimonialsForm } from "@/components/admin/settings/TestimonialsForm";
 import { WhatsappForm } from "@/components/admin/settings/WhatsappForm";
 import { FooterForm } from "@/components/admin/settings/FooterForm";
 import { HomepageConfigForm } from "@/components/admin/settings/HomepageConfigForm";
@@ -19,19 +21,31 @@ import { OrderPasswordForm } from "@/components/admin/settings/OrderPasswordForm
 import { AuditLogList } from "@/components/admin/settings/AuditLogList";
 import { CarouselManager } from "@/components/admin/CarouselManager";
 import { FaqManager } from "@/components/admin/faqs/FaqManager";
-import { HomepagePinManager } from "@/components/admin/homepage/HomepagePinManager"; // Import Pin Manager
+import { HomepagePinManager } from "@/components/admin/homepage/HomepagePinManager";
 import { updateWhyChoose, updateHowToOrder } from "@/features/site/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
   return {
-    title: `Pengaturan — ${settings.storeInfo.name}`,
+    title: `${locale === "id" ? "Pengaturan" : "Settings"} — ${settings.storeInfo.name}`,
   };
 }
 
 const VALID_TABS = [
-  "store", "hero", "why", "how", "whatsapp", "social",
-  "footer", "homepage", "pins", "carousel", "faq", "security", "audit",
+  "store",
+  "hero",
+  "why",
+  "testimonials",
+  "how",
+  "whatsapp",
+  "social",
+  "footer",
+  "homepage",
+  "pins",
+  "carousel",
+  "faq",
+  "security",
+  "audit",
 ];
 
 interface SettingsPageProps {
@@ -41,7 +55,8 @@ interface SettingsPageProps {
 export default async function AdminSettingsPage({
   searchParams,
 }: SettingsPageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const isId = locale === "id";
   const tab = params.tab && VALID_TABS.includes(params.tab) ? params.tab : "store";
 
   const [
@@ -61,7 +76,7 @@ export default async function AdminSettingsPage({
   ]);
 
   const auditLogs = tab === "audit" ? await getRecentSettingsAuditLogs(30) : [];
-  
+
   const categoryCounts = {
     latest: settings.homepageConfig.latestCount,
     terlaris: settings.homepageConfig.terlarisCount,
@@ -75,13 +90,16 @@ export default async function AdminSettingsPage({
           href="/admin"
           className="mb-1.5 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-yumm-pink hover:underline"
         >
-          <ArrowLeft size={12} /> Kembali ke Dasbor
+          <ArrowLeft size={12} />{" "}
+          {isId ? "Kembali ke Dasbor" : "Back to Dashboard"}
         </Link>
         <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-          Pengaturan
+          {isId ? "Pengaturan" : "Settings"}
         </h1>
         <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-          Atur profil toko, konten halaman depan, halaman menu, dan keamanan.
+          {isId
+            ? "Atur profil toko, logo, konten halaman depan, menu, dan keamanan."
+            : "Configure store branding, logo, storefront content, menu banners, and security."}
         </p>
       </header>
 
@@ -91,51 +109,85 @@ export default async function AdminSettingsPage({
         <div className="min-w-0 flex-1">
           {tab === "store" && <StoreInfoForm initial={settings.storeInfo} />}
           {tab === "hero" && <HeroForm initial={settings.hero} />}
-          
+          {tab === "testimonials" && (
+            <TestimonialsForm initialItems={settings.testimonials} />
+          )}
+
           {tab === "why" && (
             <RepeaterForm
               action={updateWhyChoose}
               initialItems={settings.whyChoose}
-              sectionTitle={`Kenapa Pilih ${settings.storeInfo.name}`}
-              description={`Tiga sampai enam alasan singkat kenapa pelanggan harus pilih ${settings.storeInfo.name}.`}
+              sectionTitle={
+                isId
+                  ? `Kenapa Pilih ${settings.storeInfo.name}`
+                  : `Why Choose ${settings.storeInfo.name}`
+              }
+              description={
+                isId
+                  ? `Tiga sampai enam alasan singkat kenapa pelanggan memilih ${settings.storeInfo.name}.`
+                  : `Three to six highlights explaining why customers trust ${settings.storeInfo.name}.`
+              }
               minItems={1}
               maxItems={6}
-              titlePlaceholder="Contoh: Cepat"
-              descPlaceholder="Penjelasan singkat dalam 1 kalimat"
-              emptyMessage="Belum ada item. Tambah minimal 1 item untuk ditampilkan di halaman depan."
+              titlePlaceholder={isId ? "Contoh: Konfirmasi Cepat" : "e.g. Fast Confirmation"}
+              descPlaceholder={
+                isId
+                  ? "Penjelasan singkat dalam 1 kalimat"
+                  : "Short 1-sentence explanation"
+              }
+              emptyMessage={
+                isId
+                  ? "Belum ada item. Tambah minimal 1 item untuk ditampilkan."
+                  : "No items yet. Add at least 1 highlight card."
+              }
             />
           )}
           {tab === "how" && (
             <RepeaterForm
               action={updateHowToOrder}
               initialItems={settings.howToOrder}
-              sectionTitle="Cara Pesan"
-              description="Langkah-langkah yang harus dilakukan pelanggan untuk memesan."
+              sectionTitle={isId ? "Cara Pesan" : "How to Order"}
+              description={
+                isId
+                  ? "Langkah-langkah yang dilakukan pelanggan untuk memesan."
+                  : "Step-by-step instructions shown on the homepage."
+              }
               minItems={2}
               maxItems={6}
-              titlePlaceholder="Contoh: Pilih Produk"
-              descPlaceholder="Penjelasan singkat dalam 1 kalimat"
-              emptyMessage="Belum ada langkah. Tambah minimal 2 langkah untuk ditampilkan."
+              titlePlaceholder={isId ? "Contoh: Pilih Hidangan" : "e.g. Pick Your Dishes"}
+              descPlaceholder={
+                isId
+                  ? "Penjelasan singkat dalam 1 kalimat"
+                  : "Short 1-sentence explanation"
+              }
+              emptyMessage={
+                isId
+                  ? "Belum ada langkah. Tambah minimal 2 langkah."
+                  : "No steps yet. Add at least 2 ordering steps."
+              }
             />
           )}
-          
+
           {tab === "homepage" && (
             <HomepageConfigForm initial={settings.homepageConfig} />
           )}
 
-          {/* TAB PIN PRODUK BARU */}
           {tab === "pins" && (
             <div className="space-y-4 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:space-y-5 sm:p-5">
               <header>
                 <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-                  Pin Produk Unggulan
+                  {isId ? "Pin Produk Unggulan" : "Featured Pinned Dishes"}
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Tentukan produk spesifik yang tampil di halaman depan. Slot yang dikosongkan akan diisi otomatis.
+                  {isId
+                    ? "Tentukan produk spesifik yang tampil di halaman depan."
+                    : "Choose specific dishes pinned on the homepage. Empty slots fill automatically."}
                 </p>
               </header>
               {products.length === 0 ? (
-                <p className="text-xs text-ink-muted sm:text-sm">Belum ada produk aktif.</p>
+                <p className="text-xs text-ink-muted sm:text-sm">
+                  {isId ? "Belum ada produk aktif." : "No active products yet."}
+                </p>
               ) : (
                 <HomepagePinManager
                   initialPins={pins}
@@ -149,15 +201,17 @@ export default async function AdminSettingsPage({
           {tab === "whatsapp" && <WhatsappForm initial={settings.whatsapp} />}
           {tab === "social" && <SocialLinksForm initial={socialLinks} />}
           {tab === "footer" && <FooterForm initial={settings.footer} />}
-          
+
           {tab === "carousel" && (
             <div className="space-y-4 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:space-y-5 sm:p-5">
               <header>
                 <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-                  Gambar Carousel Menu
+                  {isId ? "Gambar Carousel Menu" : "Menu Promo Carousel"}
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Gambar promosi di bagian atas halaman Menu. Rasio gambar otomatis dipotong menjadi 21:9.
+                  {isId
+                    ? "Banner promo di bagian atas halaman Menu."
+                    : "Promotional banners displayed at the top of the Menu page (21:9 aspect)."}
                 </p>
               </header>
               <CarouselManager initialImages={carouselImages} />
@@ -168,10 +222,12 @@ export default async function AdminSettingsPage({
             <div className="space-y-4 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:space-y-5 sm:p-5">
               <header>
                 <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-                  Pertanyaan Umum (FAQ)
+                  {isId ? "Pertanyaan Umum (FAQ)" : "Frequently Asked Questions"}
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Daftar pertanyaan yang sering ditanyakan pelanggan.
+                  {isId
+                    ? "Daftar pertanyaan yang sering ditanyakan pelanggan."
+                    : "Manage questions and answers displayed on the homepage."}
                 </p>
               </header>
               <FaqManager initial={faqs} />
@@ -185,10 +241,12 @@ export default async function AdminSettingsPage({
             <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
               <header className="mb-3.5 sm:mb-4">
                 <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-                  Riwayat Perubahan
+                  {isId ? "Riwayat Perubahan" : "Settings Change History"}
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
-                  30 perubahan terakhir pada pengaturan toko.
+                  {isId
+                    ? "30 perubahan terakhir pada pengaturan toko."
+                    : "Last 30 updates to store settings."}
                 </p>
               </header>
               <AuditLogList logs={auditLogs} />

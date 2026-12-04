@@ -1,13 +1,18 @@
+import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { getReportData } from "@/features/reports/queries";
 import { ReportsPeriodFilter } from "@/components/admin/ReportsPeriodFilter";
 import { MonthlyRevenueChart } from "@/components/admin/MonthlyRevenueChart";
 import { ICON_SIZE } from "@/lib/icons";
+import { getLocale } from "@/lib/i18n/server";
 import type { TopProduct, TopCustomer } from "@/features/reports/types";
 
-export const metadata = {
-  title: "Laporan — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Laporan — Admin" : "Reports — Admin",
+  };
+}
 
 interface ReportsPageProps {
   searchParams: Promise<{ year?: string; month?: string }>;
@@ -16,7 +21,8 @@ interface ReportsPageProps {
 export default async function AdminReportsPage({
   searchParams,
 }: ReportsPageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const isId = locale === "id";
   const now = new Date();
   const year = params.year ? Number(params.year) : now.getFullYear();
   const month =
@@ -32,10 +38,12 @@ export default async function AdminReportsPage({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-            Laporan
+            {isId ? "Laporan" : "Reports"}
           </h1>
           <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-            Ringkasan performa bisnis periode {data.periodLabel}.
+            {isId
+              ? `Ringkasan performa bisnis periode ${data.periodLabel}.`
+              : `Business performance overview for ${data.periodLabel}.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -53,19 +61,21 @@ export default async function AdminReportsPage({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-            Pendapatan {data.periodLabel}
+            {isId ? `Pendapatan ${data.periodLabel}` : `Revenue · ${data.periodLabel}`}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-[#F07A56]">
             Rp{data.periodRevenue.toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Dari pesanan yang dikonfirmasi atau selesai.
+            {isId
+              ? "Dari pesanan yang dikonfirmasi atau selesai."
+              : "From confirmed or completed orders."}
           </p>
         </div>
 
         <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-            Produk terjual
+            {isId ? "Produk terjual" : "Items sold"}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-lilac sm:mt-2 sm:text-3xl">
             {data.topProducts
@@ -73,14 +83,16 @@ export default async function AdminReportsPage({
               .toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Total kuantitas dari {data.topProducts.length} produk teratas.
+            {isId
+              ? `Total kuantitas dari ${data.topProducts.length} produk teratas.`
+              : `Total quantity across top ${data.topProducts.length} dishes.`}
           </p>
         </div>
       </div>
 
       <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
         <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
-          Tren Pendapatan
+          {isId ? "Tren Pendapatan" : "Revenue Trend"}
         </h2>
         <MonthlyRevenueChart
           data={data.monthlyRevenue}
@@ -91,27 +103,35 @@ export default async function AdminReportsPage({
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
           <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
-            Produk Terlaris — {data.periodLabel}
+            {isId ? "Produk Terlaris" : "Top Dishes"} — {data.periodLabel}
           </h2>
-          <TopProductsTable products={data.topProducts} />
+          <TopProductsTable products={data.topProducts} isId={isId} />
         </div>
 
         <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
           <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
-            Pelanggan Teratas — {data.periodLabel}
+            {isId ? "Pelanggan Teratas" : "Top Customers"} — {data.periodLabel}
           </h2>
-          <TopCustomersTable customers={data.topCustomers} />
+          <TopCustomersTable customers={data.topCustomers} isId={isId} />
         </div>
       </div>
     </div>
   );
 }
 
-function TopProductsTable({ products }: { products: TopProduct[] }) {
+function TopProductsTable({
+  products,
+  isId,
+}: {
+  products: TopProduct[];
+  isId: boolean;
+}) {
   if (products.length === 0) {
     return (
       <p className="text-sm text-ink-muted">
-        Belum ada produk terjual di periode ini.
+        {isId
+          ? "Belum ada produk terjual di periode ini."
+          : "No dishes sold during this period."}
       </p>
     );
   }
@@ -155,11 +175,19 @@ function TopProductsTable({ products }: { products: TopProduct[] }) {
   );
 }
 
-function TopCustomersTable({ customers }: { customers: TopCustomer[] }) {
+function TopCustomersTable({
+  customers,
+  isId,
+}: {
+  customers: TopCustomer[];
+  isId: boolean;
+}) {
   if (customers.length === 0) {
     return (
       <p className="text-sm text-ink-muted">
-        Belum ada pelanggan di periode ini.
+        {isId
+          ? "Belum ada pelanggan di periode ini."
+          : "No customers in this period yet."}
       </p>
     );
   }
@@ -180,7 +208,8 @@ function TopCustomersTable({ customers }: { customers: TopCustomer[] }) {
                 {customer.customerName}
               </p>
               <p className="truncate text-xs text-ink-muted">
-                {customer.customerPhone} · {customer.orderCount} pesanan
+                {customer.customerPhone} · {customer.orderCount}{" "}
+                {isId ? "pesanan" : "orders"}
               </p>
             </div>
           </div>

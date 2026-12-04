@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, CalendarClock, CheckCircle2, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { getLocale } from "@/lib/i18n/server";
 import {
   getAdminReminders,
   countReminders,
@@ -11,37 +13,64 @@ import type {
   ReminderSeverity,
 } from "@/features/reminders/types";
 
-export const metadata = {
-  title: "Pengingat — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Pengingat — Admin" : "Reminders — Admin",
+  };
+}
 
-const CATEGORY_META: Record<
-  ReminderCategory,
-  { label: string; description: string; dotColor: string }
-> = {
-  "h+": {
-    label: "Sudah lewat",
-    description: "Pesanan yang tanggalnya sudah terlewat dan perlu tindak lanjut",
-    dotColor: "bg-yumm-coral",
+const CATEGORY_META_BY_LOCALE = {
+  en: {
+    "h+": {
+      label: "Overdue",
+      description: "Orders past their scheduled event date needing follow-up",
+      dotColor: "bg-yumm-coral",
+    },
+    h: {
+      label: "Today",
+      description: "Orders scheduled for delivery today",
+      dotColor: "bg-yumm-pink",
+    },
+    "h-1": {
+      label: "Tomorrow",
+      description: "Orders scheduled for tomorrow",
+      dotColor: "bg-yumm-lilac",
+    },
+    "h-2": {
+      label: "In 2 days",
+      description: "Orders coming up in 2 days",
+      dotColor: "bg-neutral-300",
+    },
   },
-  h: {
-    label: "Hari ini",
-    description: "Pesanan yang acaranya hari ini",
-    dotColor: "bg-yumm-pink",
+  id: {
+    "h+": {
+      label: "Sudah lewat",
+      description:
+        "Pesanan yang tanggalnya sudah terlewat dan perlu tindak lanjut",
+      dotColor: "bg-yumm-coral",
+    },
+    h: {
+      label: "Hari ini",
+      description: "Pesanan yang acaranya hari ini",
+      dotColor: "bg-yumm-pink",
+    },
+    "h-1": {
+      label: "Besok",
+      description: "Pesanan yang acaranya besok",
+      dotColor: "bg-yumm-lilac",
+    },
+    "h-2": {
+      label: "2 hari lagi",
+      description: "Pesanan yang acaranya 2 hari lagi",
+      dotColor: "bg-neutral-300",
+    },
   },
-  "h-1": {
-    label: "Besok",
-    description: "Pesanan yang acaranya besok",
-    dotColor: "bg-yumm-lilac",
-  },
-  "h-2": {
-    label: "2 hari lagi",
-    description: "Pesanan yang acaranya 2 hari lagi",
-    dotColor: "bg-neutral-300",
-  },
-};
+} satisfies Record<
+  "en" | "id",
+  Record<ReminderCategory, { label: string; description: string; dotColor: string }>
+>;
 
-// Hari ini di paling atas supaya langsung terlihat.
 const CATEGORY_ORDER: ReminderCategory[] = ["h", "h+", "h-1", "h-2"];
 
 const FEATURED_CATEGORY: ReminderCategory = "h";
@@ -59,7 +88,12 @@ const SEVERITY_COLORS: Record<ReminderSeverity, string> = {
 };
 
 export default async function AdminRemindersPage() {
-  const reminders = await getAdminReminders();
+  const [locale, reminders] = await Promise.all([
+    getLocale(),
+    getAdminReminders(),
+  ]);
+  const isId = locale === "id";
+  const categoryMeta = CATEGORY_META_BY_LOCALE[locale];
   const totalCount = countReminders(reminders);
   const todayCount = reminders.h.length;
 
@@ -67,11 +101,12 @@ export default async function AdminRemindersPage() {
     <div className="space-y-4 sm:space-y-6">
       <header>
         <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-          Pengingat
+          {isId ? "Pengingat" : "Reminders"}
         </h1>
         <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-          Pengingat otomatis berdasarkan tanggal acara. Diperbarui setiap hari
-          pada pukul 00:00.
+          {isId
+            ? "Pengingat otomatis berdasarkan tanggal acara. Diperbarui setiap hari pada pukul 00:00."
+            : "Automated reminders grouped by event date. Refreshes daily at midnight."}
         </p>
       </header>
 
@@ -84,10 +119,12 @@ export default async function AdminRemindersPage() {
             />
           </div>
           <p className="mt-3 font-display text-sm font-semibold text-ink sm:mt-4 sm:text-base">
-            Semua beres!
+            {isId ? "Semua beres!" : "All caught up!"}
           </p>
           <p className="mt-1 text-xs text-ink-muted sm:text-sm">
-            Tidak ada pengingat yang perlu ditindaklanjuti hari ini.
+            {isId
+              ? "Tidak ada pengingat yang perlu ditindaklanjuti hari ini."
+              : "No pending reminders require action today."}
           </p>
         </div>
       ) : (
@@ -96,7 +133,7 @@ export default async function AdminRemindersPage() {
             const items = reminders[cat];
             if (items.length === 0) return null;
 
-            const meta = CATEGORY_META[cat];
+            const meta = categoryMeta[cat];
             const isFeatured = cat === FEATURED_CATEGORY;
 
             return (
@@ -133,7 +170,9 @@ export default async function AdminRemindersPage() {
                       <span
                         className={cn(
                           "font-normal",
-                          isFeatured ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink-muted"
+                          isFeatured
+                            ? "text-yumm-pink dark:text-[#F07A56]"
+                            : "text-ink-muted"
                         )}
                       >
                         · {items.length}
@@ -180,12 +219,15 @@ export default async function AdminRemindersPage() {
                           {r.message}
                         </p>
                         <p className="mt-1.5 text-[10px] text-ink-muted sm:mt-2">
-                          Acara:{" "}
-                          {new Date(r.orderDate).toLocaleDateString("id-ID", {
-                            weekday: "long",
-                            day: "numeric",
-                            month: "long",
-                          })}
+                          {isId ? "Acara" : "Event"}:{" "}
+                          {new Date(r.orderDate).toLocaleDateString(
+                            isId ? "id-ID" : "en-US",
+                            {
+                              weekday: "long",
+                              day: "numeric",
+                              month: "long",
+                            }
+                          )}
                         </p>
                       </Link>
                     );
@@ -199,7 +241,9 @@ export default async function AdminRemindersPage() {
 
       {todayCount > 0 && (
         <p className="text-center text-xs text-ink-muted">
-          Ada {todayCount} pesanan yang perlu ditangani hari ini.
+          {isId
+            ? `Ada ${todayCount} pesanan yang perlu ditangani hari ini.`
+            : `${todayCount} order(s) scheduled for handling today.`}
         </p>
       )}
     </div>

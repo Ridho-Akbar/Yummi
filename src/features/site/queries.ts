@@ -8,6 +8,7 @@ import {
   type HeroContent,
   type WhyChooseItem,
   type HowToOrderItem,
+  type TestimonialItem,
   type WhatsappConfig,
   type FooterContent,
   type HomepageConfig,
@@ -30,6 +31,7 @@ const readSettings = cache(async (): Promise<Record<string, unknown>> => {
 });
 
 function mergeSettings(raw: Record<string, unknown>): SiteSettings {
+  const rawHero = (raw.hero as Partial<HeroContent> | undefined) ?? {};
   return {
     storeInfo: {
       ...SETTINGS_DEFAULTS.storeInfo,
@@ -37,7 +39,9 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
     },
     hero: {
       ...SETTINGS_DEFAULTS.hero,
-      ...(raw.hero as Partial<HeroContent> | undefined),
+      ...rawHero,
+      metrics: Array.isArray(rawHero.metrics) ? rawHero.metrics : [],
+      promises: Array.isArray(rawHero.promises) ? rawHero.promises : [],
     },
     whyChoose: Array.isArray(raw.why_choose)
       ? (raw.why_choose as WhyChooseItem[])
@@ -45,6 +49,9 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
     howToOrder: Array.isArray(raw.how_to_order)
       ? (raw.how_to_order as HowToOrderItem[])
       : SETTINGS_DEFAULTS.howToOrder,
+    testimonials: Array.isArray(raw.testimonials)
+      ? (raw.testimonials as TestimonialItem[])
+      : SETTINGS_DEFAULTS.testimonials,
     whatsapp: {
       ...SETTINGS_DEFAULTS.whatsapp,
       ...(raw.whatsapp as Partial<WhatsappConfig> | undefined),

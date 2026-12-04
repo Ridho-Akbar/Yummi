@@ -9,6 +9,7 @@ import { createOrder, type CreateOrderState } from "@/features/orders/actions";
 import type { OrderItemInput } from "@/features/orders/schema";
 import type { Product } from "@/types";
 import type { ProductCapacity } from "@/features/orders/queries";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface OrderFormProps {
   products: Product[];
@@ -80,6 +81,8 @@ export function OrderForm({
   minDate,
   maxDate,
 }: OrderFormProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [state, formAction] = useActionState(createOrder, initialState);
   const [items, setItems] = useState<OrderItemInput[]>(() =>
     buildInitialItems(products, urlItems, initialProductId)
@@ -240,16 +243,23 @@ export function OrderForm({
 
       <div className="lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-6">
         <div className="space-y-6">
-          <Section title="1. Pilih Tanggal Pengiriman">
+          <Section
+            title={
+              isId ? "1. Pilih Tanggal Pengiriman" : "1. Pick Delivery Date"
+            }
+          >
             <p className="mb-4 text-sm text-ink-muted">
-              Tentukan tanggal acara dulu supaya sisa kuota tiap hidangan terlihat akurat.
+              {isId
+                ? "Tentukan tanggal acara dulu supaya sisa kuota tiap hidangan terlihat akurat."
+                : "Select your target delivery date first to check live kitchen quota for each dish."}
             </p>
             <div className="space-y-1.5">
               <label
                 htmlFor="orderDate"
                 className="block font-mono text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
-                Tanggal pengiriman <span className="text-yumm-pink">*</span>
+                {isId ? "Tanggal pengiriman" : "Delivery Date"}{" "}
+                <span className="text-yumm-pink">*</span>
               </label>
               <input
                 id="orderDate"
@@ -268,7 +278,9 @@ export function OrderForm({
               />
               {dateError && !fields.orderDate && (
                 <p className="text-xs text-yumm-coral">
-                  Tanggal wajib dipilih sebelum mengirim pesanan.
+                  {isId
+                    ? "Tanggal wajib dipilih sebelum mengirim pesanan."
+                    : "Please select a delivery date before submitting."}
                 </p>
               )}
               {fieldErrors.orderDate && (
@@ -279,10 +291,12 @@ export function OrderForm({
             </div>
           </Section>
 
-          <Section title="2. Pilih Hidangan">
+          <Section title={isId ? "2. Pilih Hidangan" : "2. Select Dishes"}>
             {products.length === 0 ? (
               <p className="text-sm text-ink-muted">
-                Belum ada menu yang tersedia hari ini.
+                {isId
+                  ? "Belum ada menu yang tersedia hari ini."
+                  : "No dishes are currently available."}
               </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -301,6 +315,7 @@ export function OrderForm({
                       remainingForUser={remainingForUser}
                       hasDate={Boolean(fields.orderDate.trim())}
                       isLoadingCapacity={isLoadingCapacity}
+                      isId={isId}
                       onAdd={() => addProduct(product)}
                     />
                   );
@@ -309,17 +324,23 @@ export function OrderForm({
             )}
           </Section>
 
-          <Section title="3. Data Pemesan &amp; Pengiriman">
+          <Section
+            title={
+              isId
+                ? "3. Data Pemesan & Pengiriman"
+                : "3. Recipient & Delivery Details"
+            }
+          >
             <div className="space-y-4">
               <Field
-                label="Nama lengkap"
+                label={isId ? "Nama lengkap" : "Recipient Name"}
                 name="customerName"
                 value={fields.customerName}
                 onChange={(v) => setField("customerName", v)}
                 error={fieldErrors.customerName?.[0]}
               />
               <Field
-                label="Nomor HP / WhatsApp"
+                label={isId ? "Nomor HP / WhatsApp" : "WhatsApp / Phone Number"}
                 name="customerPhone"
                 type="tel"
                 placeholder="08123456789"
@@ -328,19 +349,27 @@ export function OrderForm({
                 error={fieldErrors.customerPhone?.[0]}
               />
               <Field
-                label="Alamat pengiriman"
+                label={isId ? "Alamat pengiriman" : "Delivery Address"}
                 name="customerAddress"
                 textarea
-                placeholder="Jalan, nomor rumah/gedung, patokan, kecamatan"
+                placeholder={
+                  isId
+                    ? "Jalan, nomor rumah/gedung, patokan, kecamatan"
+                    : "Street address, building/unit number, district, landmark"
+                }
                 value={fields.customerAddress}
                 onChange={(v) => setField("customerAddress", v)}
                 error={fieldErrors.customerAddress?.[0]}
               />
               <Field
-                label="Catatan (opsional)"
+                label={isId ? "Catatan (opsional)" : "Order Notes (optional)"}
                 name="note"
                 textarea
-                placeholder="Misalnya: tiba jam 11.30 WIB, sambal dipisah, tidak pedas"
+                placeholder={
+                  isId
+                    ? "Misalnya: tiba jam 11.30 WIB, sambal dipisah, tidak pedas"
+                    : "e.g., arrive at 11:30 AM, separate sauce, mild spice"
+                }
                 value={fields.note}
                 onChange={(v) => setField("note", v)}
                 error={fieldErrors.note?.[0]}
@@ -349,16 +378,21 @@ export function OrderForm({
           </Section>
 
           {!isLoggedIn && (
-            <Section title="4. Sandi Akses Pemesanan">
+            <Section
+              title={
+                isId ? "4. Sandi Akses Pemesanan" : "4. Guest Access Passcode"
+              }
+            >
               <p className="mb-3 text-sm text-ink-muted">
-                Karena kamu memesan tanpa login, masukkan sandi akses yang kamu terima
-                dari admin lewat WhatsApp untuk menjaga antrean dapur dari pesanan palsu.
+                {isId
+                  ? "Karena kamu memesan tanpa login, masukkan sandi akses yang kamu terima dari admin lewat WhatsApp untuk menjaga antrean dapur dari pesanan palsu."
+                  : "Since you are ordering without an account, enter the guest access passcode from our admin via WhatsApp to submit your order."}
               </p>
               <Field
-                label="Sandi akses"
+                label={isId ? "Sandi akses" : "Access Passcode"}
                 name="accessPassword"
                 type="password"
-                placeholder="Sandi dari admin"
+                placeholder={isId ? "Sandi dari admin" : "Passcode from admin"}
                 value={fields.accessPassword}
                 onChange={(v) => setField("accessPassword", v)}
                 error={fieldErrors.accessPassword?.[0]}
@@ -407,6 +441,7 @@ interface ProductCardProps {
   remainingForUser: number | null;
   hasDate: boolean;
   isLoadingCapacity: boolean;
+  isId: boolean;
   onAdd: () => void;
 }
 
@@ -416,6 +451,7 @@ function ProductCard({
   remainingForUser,
   hasDate,
   isLoadingCapacity,
+  isId,
   onAdd,
 }: ProductCardProps) {
   const minQty = product.min_order_qty ?? 1;
@@ -487,7 +523,7 @@ function ProductCard({
 
         {isCapacityFull ? (
           <span className="mt-1 inline-block w-fit rounded-md bg-yumm-coral px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white sm:px-2 sm:text-[10px]">
-            Kuota tanggal penuh
+            {isId ? "Kuota tanggal penuh" : "Date quota full"}
           </span>
         ) : isReadyStockEmpty ? (
           <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-amber-700 dark:text-amber-300 sm:px-2 sm:text-[10px]">
@@ -495,7 +531,9 @@ function ProductCard({
           </span>
         ) : showCapacityBadge ? (
           <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums text-ink sm:px-2 sm:text-[10px]">
-            Sisa {remainingForUser} porsi
+            {isId
+              ? `Sisa ${remainingForUser} porsi`
+              : `${remainingForUser} left`}
           </span>
         ) : null}
       </div>

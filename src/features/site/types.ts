@@ -1,5 +1,6 @@
 export interface StoreInfo {
   name: string;
+  logoUrl: string;
   tagline: string;
   address: string;
   phone: string;
@@ -7,9 +8,25 @@ export interface StoreInfo {
   hours: string;
 }
 
+export interface HeroMetric {
+  label: string;
+  value: string;
+}
+
+export interface HeroPromise {
+  title: string;
+  detail: string;
+}
+
 export interface HeroContent {
+  kicker: string;
   tagline: string;
   subtitle: string;
+  imageUrl: string;
+  imageBadge: string;
+  imageCaption: string;
+  metrics: HeroMetric[];
+  promises: HeroPromise[];
 }
 
 export interface WhyChooseItem {
@@ -20,6 +37,13 @@ export interface WhyChooseItem {
 export interface HowToOrderItem {
   title: string;
   desc: string;
+}
+
+export interface TestimonialItem {
+  quote: string;
+  author: string;
+  context: string;
+  menu: string;
 }
 
 export interface WhatsappConfig {
@@ -49,6 +73,7 @@ export interface SiteSettings {
   hero: HeroContent;
   whyChoose: WhyChooseItem[];
   howToOrder: HowToOrderItem[];
+  testimonials: TestimonialItem[];
   whatsapp: WhatsappConfig;
   footer: FooterContent;
   homepageConfig: HomepageConfig;
@@ -58,18 +83,26 @@ export interface SiteSettings {
 export const SETTINGS_DEFAULTS: SiteSettings = {
   storeInfo: {
     name: "Yumm!",
-    tagline: "Pre-order masakan segar & katering pilihan",
+    logoUrl: "",
+    tagline: "",
     address: "",
     phone: "",
     email: "",
     hours: "",
   },
   hero: {
-    tagline: "Hidangan hangat & menu favorit untuk setiap acara",
+    kicker: "",
+    tagline: "",
     subtitle: "",
+    imageUrl: "",
+    imageBadge: "",
+    imageCaption: "",
+    metrics: [],
+    promises: [],
   },
   whyChoose: [],
   howToOrder: [],
+  testimonials: [],
   whatsapp: {
     url: "",
     floatingEnabled: false,

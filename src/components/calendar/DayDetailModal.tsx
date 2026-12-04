@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isPast, toDateString } from "@/lib/calendar";
 import type { CalendarDayData } from "@/features/calendar/queries";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface DayDetailModalProps {
   date: Date;
@@ -13,13 +14,6 @@ interface DayDetailModalProps {
   isAdmin?: boolean;
   onClose: () => void;
 }
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  confirmed: "Dikonfirmasi",
-  done: "Selesai",
-  cancelled: "Dibatalkan",
-};
 
 const STATUS_COLORS: Record<string, string> = {
   pending:
@@ -36,6 +30,9 @@ export function DayDetailModal({
   isAdmin = false,
   onClose,
 }: DayDetailModalProps) {
+  const { locale, dict } = useLanguage();
+  const isId = locale === "id";
+
   useEffect(() => {
     function handleEsc(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -48,7 +45,21 @@ export function DayDetailModal({
     };
   }, [onClose]);
 
-  const formatted = date.toLocaleDateString("id-ID", {
+  const statusLabels: Record<string, string> = isId
+    ? {
+        pending: "Pending",
+        confirmed: "Dikonfirmasi",
+        done: "Selesai",
+        cancelled: "Dibatalkan",
+      }
+    : {
+        pending: "Pending",
+        confirmed: "Confirmed",
+        done: "Completed",
+        cancelled: "Cancelled",
+      };
+
+  const formatted = date.toLocaleDateString(isId ? "id-ID" : "en-US", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -75,7 +86,7 @@ export function DayDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1917]/55 p-3 backdrop-blur-md dark:bg-[#0D0C0B]/75 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -85,7 +96,7 @@ export function DayDetailModal({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-              Detail Tanggal
+              {isId ? "Detail Tanggal" : "Schedule Details"}
             </p>
             <h2 className="mt-1 break-words font-display text-lg font-bold text-ink sm:text-xl">
               {formatted}
@@ -94,7 +105,7 @@ export function DayDetailModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={dict.calendar.closeModal}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
           >
             <X size={18} />
@@ -103,13 +114,15 @@ export function DayDetailModal({
 
         {unavailable && (
           <div className="rounded-xl border border-border-subtle bg-surface-muted px-3.5 py-2.5 text-xs text-ink-muted sm:px-4 sm:py-3 sm:text-sm">
-            Admin menandai tanggal ini tidak tersedia untuk pesanan.
+            {isId
+              ? "Admin menandai tanggal ini tidak tersedia untuk pesanan."
+              : "Kitchen is closed for pre-orders on this date."}
           </div>
         )}
 
         {data?.scheduleNote && (
           <div className="break-words rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-ink sm:px-4 sm:py-3 sm:text-sm">
-            <span className="font-semibold">Catatan: </span>
+            <span className="font-semibold">{isId ? "Catatan: " : "Note: "}</span>
             {data.scheduleNote}
           </div>
         )}
@@ -117,7 +130,7 @@ export function DayDetailModal({
         {orderCount > 0 ? (
           <div className="space-y-2">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-              {orderCount} pesanan tercatat
+              {orderCount} {dict.calendar.ordersQueued}
             </p>
             {data!.orders.map((order) => (
               <div
@@ -133,7 +146,7 @@ export function DayDetailModal({
                     STATUS_COLORS[order.status]
                   )}
                 >
-                  {STATUS_LABELS[order.status]}
+                  {statusLabels[order.status]}
                 </span>
               </div>
             ))}
@@ -141,7 +154,7 @@ export function DayDetailModal({
         ) : (
           !unavailable && (
             <p className="text-xs text-ink-muted sm:text-sm">
-              Belum ada pesanan di tanggal ini. Slot masak masih terbuka lebar!
+              {dict.calendar.emptySlot}
             </p>
           )
         )}
@@ -151,7 +164,7 @@ export function DayDetailModal({
             href={`/order?date=${encodeURIComponent(dateStr)}`}
             className="block rounded-xl bg-yumm-pink px-5 py-2.5 text-center font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:py-3 sm:text-sm"
           >
-            Pesan di tanggal ini
+            {dict.calendar.orderForDate}
           </Link>
         )}
       </div>

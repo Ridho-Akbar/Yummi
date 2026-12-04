@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import { getLocale } from "@/lib/i18n/server";
 import {
   getAllUsers,
   getRecentRoleChanges,
@@ -9,9 +11,12 @@ import { UserSearchBar } from "@/components/admin/UserSearchBar";
 import { RoleChangeLogList } from "@/components/admin/RoleChangeLogList";
 import type { UserRole } from "@/features/users/types";
 
-export const metadata = {
-  title: "Pengguna — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Pengguna — Admin" : "Users — Admin",
+  };
+}
 
 const VALID_ROLES: UserRole[] = ["user", "admin", "superadmin"];
 
@@ -22,7 +27,8 @@ interface UsersPageProps {
 export default async function AdminUsersPage({
   searchParams,
 }: UsersPageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const isId = locale === "id";
   const query = params.q ?? "";
   const role = VALID_ROLES.includes(params.role as UserRole)
     ? (params.role as UserRole)
@@ -41,17 +47,22 @@ export default async function AdminUsersPage({
     (u) => u.role === "superadmin"
   ).length;
   const adminCount = users.filter((u) => u.role === "admin").length;
+  const dateFmt = isId ? "id-ID" : "en-US";
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <header>
         <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-          Pengguna
+          {isId ? "Pengguna" : "Users"}
         </h1>
         <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
           {isFiltered
-            ? `${users.length} pengguna cocok dengan filter`
-            : `${users.length} pengguna terdaftar · ${superadminCount} superadmin · ${adminCount} admin`}
+            ? isId
+              ? `${users.length} pengguna cocok dengan filter`
+              : `${users.length} matching user(s)`
+            : isId
+              ? `${users.length} pengguna terdaftar · ${superadminCount} superadmin · ${adminCount} admin`
+              : `${users.length} registered users · ${superadminCount} superadmin · ${adminCount} admin`}
         </p>
       </header>
 
@@ -61,8 +72,12 @@ export default async function AdminUsersPage({
         <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
           <p className="text-xs text-ink-muted sm:text-sm">
             {isFiltered
-              ? "Tidak ada pengguna yang cocok dengan pencarian."
-              : "Belum ada pengguna terdaftar."}
+              ? isId
+                ? "Tidak ada pengguna yang cocok dengan pencarian."
+                : "No users match your search."
+              : isId
+                ? "Belum ada pengguna terdaftar."
+                : "No registered users yet."}
           </p>
         </div>
       ) : (
@@ -72,11 +87,13 @@ export default async function AdminUsersPage({
               <table className="w-full text-sm">
                 <thead className="bg-surface-muted">
                   <tr className="text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    <th className="px-4 py-3">Nama</th>
+                    <th className="px-4 py-3">{isId ? "Nama" : "Name"}</th>
                     <th className="px-4 py-3">Email</th>
-                    <th className="px-4 py-3">Daftar</th>
+                    <th className="px-4 py-3">{isId ? "Daftar" : "Joined"}</th>
                     <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3 text-right">Aksi</th>
+                    <th className="px-4 py-3 text-right">
+                      {isId ? "Aksi" : "Actions"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -89,10 +106,10 @@ export default async function AdminUsersPage({
                       >
                         <td className="px-4 py-3">
                           <p className="font-display font-semibold text-ink">
-                            {user.displayName ?? "Tanpa nama"}
+                            {user.displayName ?? (isId ? "Tanpa nama" : "Unnamed")}
                             {isSelf && (
                               <span className="ml-2 rounded-full bg-yumm-pink/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-yumm-pink">
-                                Kamu
+                                {isId ? "Kamu" : "You"}
                               </span>
                             )}
                           </p>
@@ -101,14 +118,11 @@ export default async function AdminUsersPage({
                           {user.email}
                         </td>
                         <td className="px-4 py-3 text-ink-muted">
-                          {new Date(user.createdAt).toLocaleDateString(
-                            "id-ID",
-                            {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            }
-                          )}
+                          {new Date(user.createdAt).toLocaleDateString(dateFmt, {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
                         </td>
                         <td className="px-4 py-3">
                           <RoleBadge role={user.role} />
@@ -140,10 +154,10 @@ export default async function AdminUsersPage({
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
-                        {user.displayName ?? "Tanpa nama"}
+                        {user.displayName ?? (isId ? "Tanpa nama" : "Unnamed")}
                         {isSelf && (
                           <span className="ml-1.5 rounded-full bg-yumm-pink/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-yumm-pink">
-                            Kamu
+                            {isId ? "Kamu" : "You"}
                           </span>
                         )}
                       </p>
@@ -151,15 +165,12 @@ export default async function AdminUsersPage({
                         {user.email}
                       </p>
                       <p className="mt-1 text-[10px] text-ink-muted">
-                        Daftar{" "}
-                        {new Date(user.createdAt).toLocaleDateString(
-                          "id-ID",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          }
-                        )}
+                        {isId ? "Daftar" : "Joined"}{" "}
+                        {new Date(user.createdAt).toLocaleDateString(dateFmt, {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
                       </p>
                     </div>
                     <RoleBadge role={user.role} />
@@ -182,13 +193,13 @@ export default async function AdminUsersPage({
       <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
           <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-            Riwayat perubahan role
+            {isId ? "Riwayat perubahan role" : "Role change history"}
           </h2>
           <Link
             href="/admin/users/logs"
             className="shrink-0 whitespace-nowrap text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
           >
-            Lihat semua →
+            {isId ? "Lihat semua →" : "View all →"}
           </Link>
         </div>
         <RoleChangeLogList logs={recentChanges} />

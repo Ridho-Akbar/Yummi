@@ -1,14 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getDeletedOrders } from "@/features/orders/queries";
 import { RestoreOrderButton } from "@/components/admin/RestoreOrderButton";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata = {
-  title: "Pesanan Dihapus — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Pesanan Dihapus — Admin" : "Deleted Orders — Admin",
+  };
+}
 
 export default async function DeletedOrdersPage() {
-  const orders = await getDeletedOrders();
+  const [locale, orders] = await Promise.all([
+    getLocale(),
+    getDeletedOrders(),
+  ]);
+  const isId = locale === "id";
+  const dateFmt = isId ? "id-ID" : "en-US";
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -17,20 +26,22 @@ export default async function DeletedOrdersPage() {
           href="/admin/orders"
           className="mb-1.5 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-yumm-pink hover:underline"
         >
-          <ArrowLeft size={12} /> Kembali ke Pesanan
+          {isId ? "← Daftar Pesanan" : "← Orders List"}
         </Link>
         <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-          Sampah Pesanan
+          {isId ? "Sampah Pesanan" : "Deleted Orders"}
         </h1>
         <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-          Daftar pesanan yang telah dihapus. Kamu bisa memulihkannya kembali.
+          {isId
+            ? "Daftar pesanan yang telah dihapus. Kamu bisa memulihkannya kembali."
+            : "Orders moved to trash. You can restore them at any time."}
         </p>
       </header>
 
       {orders.length === 0 ? (
         <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
           <p className="text-xs text-ink-muted sm:text-sm">
-            Tidak ada pesanan yang dihapus.
+            {isId ? "Tidak ada pesanan yang dihapus." : "Trash is empty."}
           </p>
         </div>
       ) : (
@@ -50,7 +61,7 @@ export default async function DeletedOrdersPage() {
                   </p>
                   <p className="truncate text-[11px] text-ink-muted">
                     {order.customerPhone} ·{" "}
-                    {new Date(order.orderDate).toLocaleDateString("id-ID")}
+                    {new Date(order.orderDate).toLocaleDateString(dateFmt)}
                   </p>
                 </div>
                 <div className="shrink-0">
@@ -65,10 +76,16 @@ export default async function DeletedOrdersPage() {
               <table className="w-full text-sm">
                 <thead className="bg-surface-muted">
                   <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                    <th className="px-4 py-3">Kode</th>
-                    <th className="px-4 py-3">Pelanggan</th>
-                    <th className="px-4 py-3">Tanggal Acara</th>
-                    <th className="px-4 py-3 text-right">Aksi</th>
+                    <th className="px-4 py-3">{isId ? "Kode" : "Code"}</th>
+                    <th className="px-4 py-3">
+                      {isId ? "Pelanggan" : "Customer"}
+                    </th>
+                    <th className="px-4 py-3">
+                      {isId ? "Tanggal Acara" : "Event Date"}
+                    </th>
+                    <th className="px-4 py-3 text-right">
+                      {isId ? "Aksi" : "Actions"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -88,7 +105,7 @@ export default async function DeletedOrdersPage() {
                         </p>
                       </td>
                       <td className="px-4 py-3 text-ink-muted">
-                        {new Date(order.orderDate).toLocaleDateString("id-ID")}
+                        {new Date(order.orderDate).toLocaleDateString(dateFmt)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <RestoreOrderButton orderId={order.id} />

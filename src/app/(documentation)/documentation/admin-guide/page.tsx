@@ -16,7 +16,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { getSiteSettings } from "@/features/site/queries";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { DocsHeader } from "@/components/layout/DocsHeader";
 
 export async function generateMetadata() {
   const settings = await getSiteSettings();
@@ -68,41 +68,11 @@ export default async function AdminGuidePage() {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-surface">
-      {/* HEADER SERAGAM */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3.5">
-          <Link
-            href="/"
-            className="max-w-[180px] truncate font-display text-lg font-bold text-yumm-pink dark:text-[#F07A56] sm:max-w-[200px] sm:text-2xl"
-            title={settings.storeInfo.name}
-          >
-            {settings.storeInfo.name}
-          </Link>
-          <div className="shrink-0 sm:order-3">
-            <ThemeToggle />
-          </div>
-          <nav className="no-scrollbar order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-2 sm:w-auto sm:gap-2">
-            <Link
-              href="/documentation/features"
-              className="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4 sm:py-2 sm:text-sm"
-            >
-              Fitur
-            </Link>
-            <Link
-              href="/documentation/admin-guide"
-              className="whitespace-nowrap rounded-xl bg-yumm-pink/12 px-2.5 py-1.5 text-xs font-semibold text-yumm-pink dark:text-[#F07A56] sm:px-4 sm:py-2 sm:text-sm"
-            >
-              Panduan Admin
-            </Link>
-            <Link
-              href="/documentation/developer"
-              className="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:px-4 sm:py-2 sm:text-sm"
-            >
-              Developer
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DocsHeader
+        storeName={settings.storeInfo.name}
+        logoUrl={settings.storeInfo.logoUrl}
+        active="admin-guide"
+      />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-16">
         {/* HERO */}

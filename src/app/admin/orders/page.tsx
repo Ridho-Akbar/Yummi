@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Trash2 } from "lucide-react";
 import { OrderViewTabs } from "@/components/admin/OrderViewTabs";
@@ -6,6 +7,8 @@ import { OrderSearchBar } from "@/components/admin/OrderSearchBar";
 import { OrderList } from "@/components/admin/OrderList";
 import { Pagination } from "@/components/ui/Pagination";
 import { ICON_SIZE } from "@/lib/icons";
+import { getLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/types";
 import {
   getMonthOrders,
   searchAdminOrders,
@@ -14,9 +17,12 @@ import {
   type DateFilter,
 } from "@/features/orders/queries";
 
-export const metadata = {
-  title: "Pesanan — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Pesanan — Admin" : "Orders — Admin",
+  };
+}
 
 const VALID_STATUSES: OrderStatus[] = [
   "pending",
@@ -47,7 +53,8 @@ interface OrdersPageProps {
 export default async function AdminOrdersPage({
   searchParams,
 }: OrdersPageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const isId = locale === "id";
   const view = params.view === "list" ? "list" : "calendar";
 
   return (
@@ -55,12 +62,16 @@ export default async function AdminOrdersPage({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-            Pesanan
+            {isId ? "Pesanan" : "Orders"}
           </h1>
           <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
             {view === "calendar"
-              ? "Klik tanggal untuk melihat pesanan di hari itu."
-              : "Cari dan filter pesanan. Klik untuk detail."}
+              ? isId
+                ? "Klik tanggal untuk melihat pesanan di hari itu."
+                : "Click a date to inspect orders scheduled for that day."
+              : isId
+                ? "Cari dan filter pesanan. Klik untuk detail."
+                : "Search and filter orders. Select any order for full details."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -69,7 +80,7 @@ export default async function AdminOrdersPage({
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-yumm border border-border-subtle bg-surface-elevated px-3 py-1.5 font-display text-xs font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:text-ink sm:py-2"
           >
             <Trash2 size={13} strokeWidth={2.2} />
-            Sampah
+            {isId ? "Sampah" : "Trash"}
           </Link>
           <OrderViewTabs current={view} />
         </div>
@@ -78,7 +89,7 @@ export default async function AdminOrdersPage({
       {view === "calendar" ? (
         <CalendarView params={params} />
       ) : (
-        <ListView params={params} />
+        <ListView params={params} locale={locale} />
       )}
     </div>
   );
@@ -110,6 +121,7 @@ async function CalendarView({
 
 async function ListView({
   params,
+  locale,
 }: {
   params: {
     q?: string;
@@ -118,7 +130,9 @@ async function ListView({
     date?: string;
     page?: string;
   };
+  locale: Locale;
 }) {
+  const isId = locale === "id";
   const query = params.q ?? "";
   const status = VALID_STATUSES.includes(params.status as OrderStatus)
     ? (params.status as OrderStatus)
@@ -160,11 +174,15 @@ async function ListView({
         initialDateFilter={dateFilter}
       />
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-muted">
           {total === 0
-            ? "Tidak ada pesanan untuk filter ini."
-            : `${total} pesanan sesuai filter. Export akan mengunduh semua ${total} pesanan, bukan hanya halaman ini.`}
+            ? isId
+              ? "Tidak ada pesanan untuk filter ini."
+              : "No orders match this filter."
+            : isId
+              ? `${total} pesanan sesuai filter. Export akan mengunduh semua ${total} pesanan, bukan hanya halaman ini.`
+              : `${total} matching orders. Export downloads all ${total} matching records across pages.`}
         </p>
         <a
           href={`/api/admin/orders/export?${exportQuery.toString()}`}

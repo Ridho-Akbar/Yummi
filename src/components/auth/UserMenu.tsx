@@ -2,8 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { signOut } from "@/features/auth/actions";
 import type { CurrentUser } from "@/lib/auth";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface UserMenuProps {
   user: CurrentUser;
@@ -12,6 +14,7 @@ interface UserMenuProps {
 export function UserMenu({ user }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { dict } = useLanguage();
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -36,7 +39,7 @@ export function UserMenu({ user }: UserMenuProps) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-surface-elevated transition-colors hover:bg-surface-muted"
-        aria-label="Menu pengguna"
+        aria-label={dict.nav.userMenu}
         aria-expanded={open}
       >
         {user.avatarUrl ? (
@@ -59,7 +62,7 @@ export function UserMenu({ user }: UserMenuProps) {
           <div className="px-3 py-2">
             <div className="flex items-center gap-2">
               <p className="truncate font-display text-sm font-semibold text-ink">
-                {user.displayName ?? "Tanpa nama"}
+                {user.displayName ?? dict.nav.unnamed}
               </p>
               {isSuperadmin && (
                 <span className="shrink-0 rounded-md bg-yumm-pink/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-yumm-pink dark:text-[#F07A56]">
@@ -71,19 +74,19 @@ export function UserMenu({ user }: UserMenuProps) {
           </div>
           <hr className="my-1 border-border-subtle" />
           {isAdmin && (
-            <a
+            <Link
               href="/admin"
               className="block rounded-xl px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-muted"
             >
-              Dashboard Admin
-            </a>
+              {dict.nav.adminDashboard}
+            </Link>
           )}
           <form action={signOut}>
             <button
               type="submit"
               className="w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-yumm-pink transition-colors hover:bg-surface-muted dark:text-[#F07A56]"
             >
-              Keluar
+              {dict.common.signOut}
             </button>
           </form>
         </div>

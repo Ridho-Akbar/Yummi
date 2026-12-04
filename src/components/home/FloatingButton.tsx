@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { ArrowUp, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface FloatingButtonProps {
   whatsappUrl: string;
 }
 
 export function FloatingButton({ whatsappUrl }: FloatingButtonProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [mode, setMode] = useState<"whatsapp" | "top">("whatsapp");
   const [visible, setVisible] = useState(false);
 
@@ -61,9 +64,15 @@ export function FloatingButton({ whatsappUrl }: FloatingButtonProps) {
     <button
       type="button"
       onClick={handleClick}
-      aria-label={isTop ? "Kembali ke atas" : "Chat WhatsApp"}
+      aria-label={
+        isTop
+          ? isId
+            ? "Kembali ke atas"
+            : "Back to top"
+          : "WhatsApp Chat"
+      }
       className={cn(
-        "fixed bottom-5 right-5 z-40 flex h-13 w-13 items-center justify-center rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6",
+        "fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 sm:h-13 sm:w-13",
         isTop
           ? "bg-ink text-surface"
           : "bg-emerald-600 text-white shadow-emerald-600/25",

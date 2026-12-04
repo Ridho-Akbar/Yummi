@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail, Clock, UtensilsCrossed } from "lucide-react";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -11,13 +11,16 @@ import {
   YoutubeIcon,
   GlobeIcon,
 } from "./SocialIcon";
+import { BrandLogoMark } from "@/components/brand/BrandLogo";
 import type { StoreInfo, FooterContent } from "@/features/site/types";
 import type { SocialLink } from "@/features/social-links/types";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 interface SiteFooterProps {
   store: StoreInfo;
   footer: FooterContent;
   socialLinks: SocialLink[];
+  dict: Dictionary;
 }
 
 type IconComponent = (props: {
@@ -44,6 +47,7 @@ export function SiteFooter({
   store,
   footer,
   socialLinks,
+  dict,
 }: SiteFooterProps) {
   const hasContact =
     store.address || store.phone || store.email || store.hours;
@@ -51,24 +55,19 @@ export function SiteFooter({
 
   return (
     <footer className="overflow-x-clip border-t border-border-subtle bg-surface-elevated">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
-          {/* Column 1: Brand */}
+      <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-14">
+        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
           <div className="min-w-0 lg:pr-4">
             <Link
               href="/"
               className="inline-flex max-w-full items-center gap-2 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-yumm-pink text-white sm:h-8 sm:w-8">
-                <UtensilsCrossed className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.2} />
-              </span>
+              <BrandLogoMark storeName={store.name} logoUrl={store.logoUrl} />
               <span className="truncate">{store.name}</span>
             </Link>
-            {store.tagline && (
-              <p className="mt-2.5 break-words text-xs font-semibold text-ink sm:text-sm">
-                {store.tagline}
-              </p>
-            )}
+            <p className="mt-2.5 break-words text-xs font-semibold text-ink sm:text-sm">
+              {store.tagline || dict.footer.defaultTagline}
+            </p>
             {footer.tagline && (
               <p className="mt-1.5 max-w-sm break-words text-xs leading-relaxed text-ink-muted sm:text-sm">
                 {footer.tagline}
@@ -76,7 +75,7 @@ export function SiteFooter({
             )}
 
             {hasSocial && (
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
                 {socialLinks.map((link) => {
                   const meta = PLATFORM_META[link.platform];
                   if (!meta) return null;
@@ -98,11 +97,10 @@ export function SiteFooter({
             )}
           </div>
 
-          {/* Column 2: Contact */}
           {hasContact && (
             <div className="min-w-0">
               <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink sm:text-sm sm:normal-case">
-                Hubungi Dapur
+                {dict.footer.contactTitle}
               </h3>
               <ul className="mt-3 space-y-2.5 text-xs sm:mt-4 sm:space-y-3 sm:text-sm">
                 {store.address && (
@@ -156,10 +154,9 @@ export function SiteFooter({
             </div>
           )}
 
-          {/* Column 3: Navigation */}
           <div className="min-w-0">
             <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink sm:text-sm sm:normal-case">
-              Jelajahi
+              {dict.footer.exploreTitle}
             </h3>
             <ul className="mt-3 space-y-2 text-xs sm:mt-4 sm:space-y-2.5 sm:text-sm">
               <li>
@@ -167,7 +164,7 @@ export function SiteFooter({
                   href="/"
                   className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
                 >
-                  Beranda
+                  {dict.footer.home}
                 </Link>
               </li>
               <li>
@@ -175,7 +172,7 @@ export function SiteFooter({
                   href="/menu"
                   className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
                 >
-                  Menu Hari Ini
+                  {dict.footer.menuToday}
                 </Link>
               </li>
               <li>
@@ -183,7 +180,7 @@ export function SiteFooter({
                   href="/order"
                   className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
                 >
-                  Pesan Pre-Order
+                  {dict.footer.preOrder}
                 </Link>
               </li>
               <li>
@@ -191,7 +188,7 @@ export function SiteFooter({
                   href="/documentation/features"
                   className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
                 >
-                  Panduan Aplikasi
+                  {dict.footer.appGuide}
                 </Link>
               </li>
             </ul>
@@ -208,13 +205,13 @@ export function SiteFooter({
               href="/terms"
               className="text-[11px] font-semibold text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56] sm:text-xs"
             >
-              Ketentuan Layanan
+              {dict.footer.terms}
             </Link>
             <Link
               href="/terms#privasi"
               className="text-[11px] font-semibold text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56] sm:text-xs"
             >
-              Kebijakan Privasi
+              {dict.footer.privacy}
             </Link>
           </div>
         </div>

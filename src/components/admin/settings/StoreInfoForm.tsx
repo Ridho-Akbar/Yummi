@@ -4,6 +4,8 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateStoreInfo,
   type SettingsState,
@@ -18,40 +20,67 @@ const initialState: SettingsState = {};
 
 export function StoreInfoForm({ initial }: StoreInfoFormProps) {
   const [state, formAction] = useActionState(updateStoreInfo, initialState);
+  const { locale } = useLanguage();
   const fieldErrors = state.fieldErrors ?? {};
+  const isId = locale === "id";
 
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
-          Info Toko
+          {isId ? "Info & Branding Toko" : "Store Info & Branding"}
         </h2>
         <p className="mt-1 text-xs text-ink-muted">
-          Data ini tampil di footer dan halaman kontak.
+          {isId
+            ? "Nama, logo, dan kontak ini tampil di navbar, header publik, dan footer."
+            : "Store name, custom logo, and contact info displayed across the navbar and footer."}
         </p>
       </header>
 
+      <div className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface p-3.5 sm:flex-row sm:items-start sm:gap-6 sm:p-4">
+        <div className="shrink-0">
+          <ImageUploadField
+            name="logoUrl"
+            initialUrl={initial.logoUrl}
+            label={isId ? "Logo Brand (Opsional)" : "Brand Logo (Optional)"}
+            previewAspect="square"
+            error={fieldErrors.logoUrl?.[0]}
+          />
+        </div>
+        <div className="flex-1 space-y-3">
+          <Field
+            label={isId ? "Nama Brand / Toko" : "Brand / Store Name"}
+            name="name"
+            defaultValue={initial.name}
+            placeholder="Yumm!"
+            error={fieldErrors.name?.[0]}
+            required
+          />
+          <p className="text-[11px] leading-relaxed text-ink-muted">
+            {isId
+              ? "Kosongkan logo jika ingin memakai ikon emblem bawaan. Jika diisi, logo akan otomatis tampil di samping nama brand."
+              : "Leave the logo blank to use the built-in emblem icon. When uploaded, your custom logo replaces it beside the brand name."}
+          </p>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Nama toko"
-          name="name"
-          defaultValue={initial.name}
-          placeholder="Yumm!"
-          error={fieldErrors.name?.[0]}
-          required
-        />
-        <Field
-          label="Tagline singkat"
+          label={isId ? "Tagline singkat" : "Short Tagline"}
           name="tagline"
           defaultValue={initial.tagline}
-          placeholder="Dapur pre-order & katering rumahan"
+          placeholder={
+            isId
+              ? "Dapur pre-order & katering rumahan"
+              : "Fresh pre-order kitchen & catering"
+          }
           error={fieldErrors.tagline?.[0]}
         />
         <Field
-          label="Nomor telepon"
+          label={isId ? "Nomor telepon" : "Phone Number"}
           name="phone"
           defaultValue={initial.phone}
           placeholder="0812-3456-7890"
@@ -62,26 +91,31 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
           name="email"
           type="email"
           defaultValue={initial.email}
-          placeholder="hello@yummi.id"
+          placeholder="hello@yummkitchen.com"
           error={fieldErrors.email?.[0]}
+        />
+        <Field
+          label={isId ? "Jam operasional" : "Operating Hours"}
+          name="hours"
+          defaultValue={initial.hours}
+          placeholder={
+            isId ? "Senin - Sabtu, 08.00 - 20.00" : "Mon - Sat, 08:00 - 20:00"
+          }
+          error={fieldErrors.hours?.[0]}
         />
       </div>
 
       <Field
-        label="Alamat lengkap"
+        label={isId ? "Alamat lengkap" : "Full Address"}
         name="address"
         textarea
         defaultValue={initial.address}
-        placeholder="Jalan, nomor, kelurahan, kecamatan, kota"
+        placeholder={
+          isId
+            ? "Jalan, nomor, kelurahan, kecamatan, kota"
+            : "Street address, district, city"
+        }
         error={fieldErrors.address?.[0]}
-      />
-
-      <Field
-        label="Jam operasional"
-        name="hours"
-        defaultValue={initial.hours}
-        placeholder="Senin - Sabtu, 08.00 - 20.00"
-        error={fieldErrors.hours?.[0]}
       />
 
       {state.error && (
@@ -90,13 +124,13 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
         </div>
       )}
       {state.success && (
-        <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {state.success}
         </div>
       )}
 
       <div className="flex justify-end">
-        <SubmitButton />
+        <SubmitButton savingLabel={isId ? "Menyimpan..." : "Saving..."} label={isId ? "Simpan" : "Save"} />
       </div>
     </form>
   );
@@ -163,11 +197,11 @@ function Field({
   );
 }
 
-function SubmitButton() {
+function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

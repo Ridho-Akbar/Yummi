@@ -33,7 +33,7 @@ export function ProductModal({ product, trigger }: ProductModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1917]/55 p-3 backdrop-blur-md dark:bg-[#0D0C0B]/75 sm:items-center sm:p-4"
       onClick={() => setOpen(false)}
     >
       <div

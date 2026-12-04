@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import type { OrderItemInput } from "@/features/orders/schema";
 import type { Product } from "@/types";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface CartProps {
   items: OrderItemInput[];
@@ -26,6 +27,9 @@ export function DesktopCart({
   onUpdateQty,
   onRemove,
 }: CartProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
   return (
     <div className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
       <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
@@ -36,7 +40,7 @@ export function DesktopCart({
             strokeWidth={2.2}
           />
           <h2 className="truncate font-display text-sm font-bold text-ink sm:text-base">
-            Keranjang Pesanan
+            {isId ? "Keranjang Pesanan" : "Order Cart"}
           </h2>
         </div>
         {itemCount > 0 && (
@@ -49,10 +53,12 @@ export function DesktopCart({
       {items.length === 0 ? (
         <div className="py-5 text-center sm:py-6">
           <p className="text-xs text-ink-muted sm:text-sm">
-            Keranjang masih kosong.
+            {isId ? "Keranjang masih kosong." : "Your cart is empty."}
           </p>
           <p className="mt-1 text-[11px] text-ink-muted/75 sm:text-xs">
-            Klik hidangan di sebelah kiri untuk menambahkan.
+            {isId
+              ? "Klik hidangan di sebelah kiri untuk menambahkan."
+              : "Tap dishes on the left to add them to your order."}
           </p>
         </div>
       ) : (
@@ -104,11 +110,14 @@ export function MobileCart({
   onUpdateQty,
   onRemove,
 }: MobileCartProps) {
+  const { locale, dict } = useLanguage();
+  const isId = locale === "id";
+
   return (
     <>
       {expanded && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#1B1917]/55 backdrop-blur-md dark:bg-[#0D0C0B]/75 lg:hidden"
           onClick={onToggle}
         />
       )}
@@ -120,7 +129,15 @@ export function MobileCart({
             onClick={onToggle}
             className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5"
             aria-expanded={expanded}
-            aria-label={expanded ? "Tutup keranjang" : "Buka keranjang"}
+            aria-label={
+              expanded
+                ? isId
+                  ? "Tutup keranjang"
+                  : "Close cart"
+                : isId
+                ? "Buka keranjang"
+                : "Open cart"
+            }
           >
             <div className="flex min-w-0 items-center gap-2">
               <div className="relative shrink-0">
@@ -134,7 +151,7 @@ export function MobileCart({
                 </span>
               </div>
               <span className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
-                {itemCount} porsi
+                {itemCount} {dict.common.portions}
               </span>
             </div>
 
@@ -233,7 +250,7 @@ function CartItemList({
                 type="button"
                 onClick={() => onUpdateQty(item.productId, -1)}
                 disabled={atMinimum}
-                aria-label="Kurangi jumlah"
+                aria-label="Decrease quantity"
                 className={cn(
                   "flex h-7 w-7 items-center justify-center rounded-lg bg-surface-muted text-ink sm:h-8 sm:w-8",
                   "transition-colors hover:bg-border-subtle active:scale-95",
@@ -248,7 +265,7 @@ function CartItemList({
               <button
                 type="button"
                 onClick={() => onUpdateQty(item.productId, 1)}
-                aria-label="Tambah jumlah"
+                aria-label="Increase quantity"
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-yumm-pink text-white transition-colors hover:bg-[#a83415] active:scale-95 sm:h-8 sm:w-8 dark:hover:bg-[#ea613b]"
               >
                 <Plus size={13} strokeWidth={2.5} />
@@ -256,7 +273,7 @@ function CartItemList({
               <button
                 type="button"
                 onClick={() => onRemove(item.productId)}
-                aria-label={`Hapus ${item.name}`}
+                aria-label={`Remove ${item.name}`}
                 className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-yumm-coral/15 hover:text-yumm-coral active:scale-95 sm:ml-1 sm:h-8 sm:w-8"
               >
                 <Trash2 size={14} strokeWidth={2.2} />
@@ -271,13 +288,14 @@ function CartItemList({
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+  const { dict } = useLanguage();
   return (
     <button
       type="submit"
       disabled={pending}
       className="w-full whitespace-nowrap rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-3 sm:text-sm dark:hover:bg-[#ea613b]"
     >
-      {pending ? "Mengirim pesanan..." : "Kirim Pesanan"}
+      {pending ? dict.order.submitting : dict.order.submitOrder}
     </button>
   );
 }

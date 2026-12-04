@@ -1,34 +1,22 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Home, ShoppingBag } from "lucide-react";
 import { ICON_SIZE } from "@/lib/icons";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata = {
-  title: "Halaman Tidak Ditemukan",
-  description: "Halaman yang kamu cari tidak ada atau sudah dipindahkan.",
-};
+const QUICK_ICONS = [Home, ShoppingBag, CalendarDays];
 
-const QUICK_LINKS = [
-  {
-    href: "/",
-    Icon: Home,
-    label: "Beranda",
-    desc: "Kembali ke halaman utama",
-  },
-  {
-    href: "/order",
-    Icon: ShoppingBag,
-    label: "Pesan Sekarang",
-    desc: "Langsung isi form pesanan",
-  },
-  {
-    href: "/#kalender",
-    Icon: CalendarDays,
-    label: "Lihat Kalender",
-    desc: "Cek jadwal dapur yang masih kosong",
-  },
-];
+export async function generateMetadata() {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Halaman Tidak Ditemukan" : "Page Not Found",
+  };
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+
   return (
     <main className="flex min-h-dvh items-center justify-center overflow-x-clip bg-surface px-4 py-10 sm:px-6 sm:py-12">
       <div className="w-full max-w-2xl">
@@ -37,16 +25,16 @@ export default function NotFound() {
             404
           </p>
           <h1 className="mt-2 font-display text-2xl font-bold leading-tight text-ink sm:text-4xl">
-            Halaman tidak ditemukan
+            {dict.notFound.title}
           </h1>
           <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink-muted sm:mt-4 sm:text-base">
-            Halaman yang kamu cari tidak tersedia atau tautannya sudah berubah.
+            {dict.notFound.subtitle}
           </p>
         </div>
 
         <div className="mt-7 grid items-start gap-2.5 sm:mt-10 sm:grid-cols-3 sm:gap-3">
-          {QUICK_LINKS.map((link) => {
-            const Icon = link.Icon;
+          {dict.notFound.quickLinks.map((link, idx) => {
+            const Icon = QUICK_ICONS[idx % QUICK_ICONS.length];
             return (
               <Link
                 key={link.href}
@@ -67,7 +55,7 @@ export default function NotFound() {
                   {link.desc}
                 </p>
                 <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-yumm-pink dark:text-[#F07A56] sm:mt-3 sm:text-xs">
-                  Buka
+                  {dict.notFound.openLabel}
                   <ArrowRight
                     size={12}
                     strokeWidth={2.5}
@@ -85,7 +73,7 @@ export default function NotFound() {
             className="inline-flex items-center gap-2 rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:px-6 sm:py-3 sm:text-sm"
           >
             <Home size={ICON_SIZE.sm} strokeWidth={2.5} />
-            Kembali ke Beranda
+            {dict.notFound.backHome}
           </Link>
         </div>
       </div>

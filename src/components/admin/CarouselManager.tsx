@@ -114,7 +114,7 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
             />
 
             {/* Overlay Hover & Tombol Hapus */}
-            <div className="absolute inset-0 bg-ink/25 opacity-0 transition-opacity lg:group-hover:opacity-100" />
+            <div className="absolute inset-0 bg-[#1B1917]/30 opacity-0 transition-opacity lg:group-hover:opacity-100" />
             <button
               type="button"
               onClick={() => setDeletingId(img.id)}
@@ -127,7 +127,7 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
 
             {/* Dialog Konfirmasi Kustom di dalam Card */}
             {deletingId === img.id && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-ink/80 p-3 text-center backdrop-blur-sm">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#121110]/80 p-3 text-center backdrop-blur-md">
                 <p className="text-xs font-semibold text-white">
                   Hapus gambar ini?
                 </p>

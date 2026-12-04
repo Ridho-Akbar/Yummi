@@ -1,13 +1,17 @@
 import { getCurrentUser } from "@/lib/auth";
 import { getAvailableProducts, getProductCapacitiesForDate } from "@/features/orders/queries";
 import { getSiteSettings } from "@/features/site/queries";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { OrderForm } from "@/components/order/OrderForm";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { toDateString } from "@/lib/calendar";
 
 export async function generateMetadata() {
-  const settings = await getSiteSettings();
-  return { title: `Pesan — ${settings.storeInfo.name}` };
+  const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
+  return {
+    title: `${locale === "id" ? "Pesan" : "Order"} — ${settings.storeInfo.name}`,
+  };
 }
 
 interface OrderPageProps {
@@ -15,8 +19,13 @@ interface OrderPageProps {
 }
 
 export default async function OrderPage({ searchParams }: OrderPageProps) {
-  const params = await searchParams;
-  const [user, settings] = await Promise.all([getCurrentUser(), getSiteSettings()]);
+  const [params, user, settings, locale] = await Promise.all([
+    searchParams,
+    getCurrentUser(),
+    getSiteSettings(),
+    getLocale(),
+  ]);
+  const dict = getDictionary(locale);
   const isAdmin = user?.role === "admin" || user?.role === "superadmin";
 
   let minDate = undefined;
@@ -50,26 +59,29 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
   const initialProductId =
     params.product && /^[0-9a-f-]{36}$/i.test(params.product) ? params.product : undefined;
 
-  const products = await getAvailableProducts();
-  const capacities = initialDate ? await getProductCapacitiesForDate(initialDate) : {};
+  const [products, capacities] = await Promise.all([
+    getAvailableProducts(),
+    initialDate ? getProductCapacitiesForDate(initialDate) : Promise.resolve({}),
+  ]);
 
   return (
     <main className="min-h-dvh overflow-x-clip bg-surface">
       <PublicHeader
         storeName={settings.storeInfo.name}
-        backUrl="/menu"
-        backLabel="Menu"
+        logoUrl={settings.storeInfo.logoUrl}
+        showHomeLink
+        showMenuLink
       />
 
       <div className="mx-auto mt-3 max-w-5xl px-4 py-4 sm:mt-6 sm:px-6 sm:py-10">
         <div className="mb-5 text-center sm:mb-7">
           <h1 className="font-display text-xl font-bold text-ink sm:text-3xl">
-            Selesaikan pesananmu
+            {dict.order.title}
           </h1>
           <p className="mt-1.5 text-xs text-ink-muted sm:text-sm">
             {user
-              ? `Hai ${user.displayName ?? "kamu"}! Cek kembali pesananmu.`
-              : "Kamu belum login. Isi sandi akses dari admin untuk lanjut."}
+              ? `${dict.order.loggedInPrefix} ${user.displayName ?? ""}! ${dict.order.loggedInSuffix}`
+              : dict.order.guestSubtitle}
           </p>
         </div>
 

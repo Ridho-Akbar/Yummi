@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -5,15 +6,19 @@ import {
   getAvailableProducts,
 } from "@/features/orders/queries";
 import { getOrderTimeline } from "@/features/orders/timeline-queries";
+import { getLocale } from "@/lib/i18n/server";
 import { StatusChanger } from "@/components/admin/StatusChanger";
 import { PaymentChanger } from "@/components/admin/PaymentChanger";
 import { OrderEditModal } from "@/components/admin/OrderEditModal";
 import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
 import { OrderTimeline } from "@/components/admin/OrderTimeline";
 
-export const metadata = {
-  title: "Detail Pesanan — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Detail Pesanan — Admin" : "Order Detail — Admin",
+  };
+}
 
 interface OrderDetailPageProps {
   params: Promise<{ orderCode: string }>;
@@ -22,7 +27,10 @@ interface OrderDetailPageProps {
 export default async function AdminOrderDetailPage({
   params,
 }: OrderDetailPageProps) {
-  const { orderCode } = await params;
+  const [{ orderCode }, locale] = await Promise.all([params, getLocale()]);
+  const isId = locale === "id";
+  const dateFmt = isId ? "id-ID" : "en-US";
+
   const [order, products] = await Promise.all([
     getAdminOrderDetailByCode(orderCode),
     getAvailableProducts(),
@@ -33,12 +41,12 @@ export default async function AdminOrderDetailPage({
   const timeline = await getOrderTimeline(order.id);
 
   const formattedOrderDate = new Date(order.orderDate).toLocaleDateString(
-    "id-ID",
+    dateFmt,
     { weekday: "long", day: "numeric", month: "long", year: "numeric" }
   );
 
   const formattedCreatedAt = new Date(order.createdAt).toLocaleString(
-    "id-ID",
+    dateFmt,
     {
       day: "numeric",
       month: "short",
@@ -56,12 +64,12 @@ export default async function AdminOrderDetailPage({
         <div className="min-w-0">
           <Link
             href="/admin/orders"
-            className="text-xs text-ink-muted underline-offset-4 hover:underline"
+            className="text-xs text-ink-muted underline-offset-4 hover:text-yumm-pink hover:underline"
           >
-            ← Kembali ke daftar pesanan
+            {isId ? "← Daftar Pesanan" : "← Orders List"}
           </Link>
           <h1 className="mt-1.5 font-display text-xl font-bold text-ink sm:mt-2 sm:text-2xl">
-            Detail Pesanan
+            {isId ? "Detail Pesanan" : "Order Details"}
           </h1>
           <p className="mt-1 inline-block rounded-md bg-surface-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-ink sm:py-1 sm:text-sm">
             {order.orderCode}
@@ -73,13 +81,13 @@ export default async function AdminOrderDetailPage({
           rel="noopener noreferrer"
           className="shrink-0 whitespace-nowrap rounded-yumm bg-emerald-600 px-4 py-2 font-display text-xs font-semibold text-white transition-colors hover:bg-emerald-700 sm:px-5 sm:py-2.5 sm:text-sm"
         >
-          Chat WhatsApp
+          {isId ? "Chat WhatsApp" : "Message on WhatsApp"}
         </a>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
-          <Card title="Produk yang dipesan">
+          <Card title={isId ? "Produk yang dipesan" : "Ordered dishes"}>
             <div className="space-y-3">
               {order.items.map((item, index) => {
                 const price = Number(item.price ?? 0);
@@ -93,7 +101,7 @@ export default async function AdminOrderDetailPage({
                   >
                     <div className="min-w-0 flex-1">
                       <p className="break-words font-display text-xs font-semibold text-ink sm:text-sm">
-                        {item.name ?? "Produk tidak dikenal"}
+                        {item.name ?? (isId ? "Produk tidak dikenal" : "Unknown item")}
                       </p>
                       <p className="font-mono text-[11px] text-ink-muted sm:text-xs">
                         Rp{price.toLocaleString("id-ID")} × {qty}
@@ -117,22 +125,22 @@ export default async function AdminOrderDetailPage({
           </Card>
 
           {order.note && (
-            <Card title="Catatan dari pelanggan">
+            <Card title={isId ? "Catatan dari pelanggan" : "Customer notes"}>
               <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs text-ink sm:text-sm">
                 {order.note}
               </p>
             </Card>
           )}
 
-          <Card title="Data pelanggan">
+          <Card title={isId ? "Data pelanggan" : "Customer details"}>
             <dl className="space-y-3.5 sm:space-y-4">
-              <Row label="Nama">
+              <Row label={isId ? "Nama" : "Name"}>
                 <span className="break-words font-display font-semibold">
                   {order.customerName}
                 </span>
                 {order.isAnonymous && (
                   <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold uppercase text-ink-muted">
-                    Anonim
+                    {isId ? "Anonim" : "Guest"}
                   </span>
                 )}
               </Row>
@@ -146,17 +154,21 @@ export default async function AdminOrderDetailPage({
                   {order.customerPhone}
                 </a>
               </Row>
-              <Row label="Alamat">
+              <Row label={isId ? "Alamat" : "Address"}>
                 <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                   {order.customerAddress ?? "-"}
                 </span>
               </Row>
-              <Row label="Tanggal pengiriman">{formattedOrderDate}</Row>
-              <Row label="Dipesan pada">{formattedCreatedAt}</Row>
+              <Row label={isId ? "Tanggal pengiriman" : "Delivery date"}>
+                {formattedOrderDate}
+              </Row>
+              <Row label={isId ? "Dipesan pada" : "Placed on"}>
+                {formattedCreatedAt}
+              </Row>
             </dl>
           </Card>
 
-          <Card title="Riwayat pesanan">
+          <Card title={isId ? "Riwayat pesanan" : "Order timeline"}>
             <OrderTimeline
               entries={timeline}
               orderCreatedAt={order.createdAt}
@@ -166,7 +178,7 @@ export default async function AdminOrderDetailPage({
         </div>
 
         <div className="min-w-0 space-y-4">
-          <Card title="Aksi">
+          <Card title={isId ? "Aksi" : "Actions"}>
             <div className="space-y-2.5 sm:space-y-3">
               <OrderEditModal
                 order={order}
@@ -176,7 +188,7 @@ export default async function AdminOrderDetailPage({
                     type="button"
                     className="w-full rounded-yumm border border-border-subtle px-4 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:py-2.5 sm:text-sm dark:hover:text-[#F07A56]"
                   >
-                    Edit pesanan
+                    {isId ? "Edit pesanan" : "Edit order"}
                   </button>
                 }
               />
@@ -184,7 +196,7 @@ export default async function AdminOrderDetailPage({
             </div>
           </Card>
 
-          <Card title="Pembayaran">
+          <Card title={isId ? "Pembayaran" : "Payment"}>
             <PaymentChanger
               orderId={order.id}
               currentStatus={order.paymentStatus}
@@ -193,18 +205,27 @@ export default async function AdminOrderDetailPage({
             />
           </Card>
 
-          <Card title="Status pesanan">
+          <Card title={isId ? "Status pesanan" : "Order status"}>
             <StatusChanger orderId={order.id} currentStatus={order.status} />
           </Card>
 
-          <Card title="Alur status">
+          <Card title={isId ? "Alur status" : "Status guide"}>
             <ol className="space-y-2 text-xs text-ink-muted">
-              <li>1. Pending — pesanan baru masuk, belum dikonfirmasi.</li>
-              <li>
-                2. Dikonfirmasi — sudah dihubungi, tanggal dan detail fix.
-              </li>
-              <li>3. Selesai — pesanan sudah dikirim atau diambil.</li>
-              <li>4. Dibatalkan — pesanan batal dari kedua pihak.</li>
+              {isId ? (
+                <>
+                  <li>1. Pending — pesanan baru masuk, belum dikonfirmasi.</li>
+                  <li>2. Dikonfirmasi — sudah dihubungi, tanggal dan detail fix.</li>
+                  <li>3. Selesai — pesanan sudah dikirim atau diambil.</li>
+                  <li>4. Dibatalkan — pesanan batal dari kedua pihak.</li>
+                </>
+              ) : (
+                <>
+                  <li>1. Pending — newly submitted, awaiting confirmation.</li>
+                  <li>2. Confirmed — contacted customer, date and items locked.</li>
+                  <li>3. Done — order delivered or picked up.</li>
+                  <li>4. Cancelled — order cancelled by either party.</li>
+                </>
+              )}
             </ol>
           </Card>
         </div>

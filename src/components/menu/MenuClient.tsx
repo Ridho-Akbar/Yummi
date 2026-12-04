@@ -17,24 +17,26 @@ import {
 import { cn } from "@/lib/utils";
 import type { MenuProduct } from "@/features/orders/queries";
 import { toDateString } from "@/lib/calendar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 type FilterType = "all" | "ready" | "cheap" | "habis";
 type MobileViewMode = "scroll" | "grid";
 
-const FILTERS: { id: FilterType; label: string }[] = [
-  { id: "all", label: "Semua Menu" },
-  { id: "ready", label: "Siap Antar" },
-  { id: "cheap", label: "Paling Terjangkau" },
-  { id: "habis", label: "Stok Habis" },
-];
-
 export function MenuClient({ products }: { products: MenuProduct[] }) {
   const router = useRouter();
   const railRef = useRef<HTMLDivElement>(null);
+  const { dict } = useLanguage();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterType>("all");
   const [mobileView, setMobileView] = useState<MobileViewMode>("scroll");
   const [cart, setCart] = useState<Record<string, number>>({});
+
+  const filters: { id: FilterType; label: string }[] = [
+    { id: "all", label: dict.menu.filters.all },
+    { id: "ready", label: dict.menu.filters.ready },
+    { id: "cheap", label: dict.menu.filters.cheap },
+    { id: "habis", label: dict.menu.filters.habis },
+  ];
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -85,7 +87,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
 
   function scrollRail(direction: "left" | "right") {
     if (!railRef.current) return;
-    const offset = direction === "left" ? -220 : 220;
+    const offset = direction === "left" ? -180 : 180;
     railRef.current.scrollBy({ left: offset, behavior: "smooth" });
   }
 
@@ -111,11 +113,10 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-7">
-      {/* Filter & Search Bar */}
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {FILTERS.map((f) => (
+          {filters.map((f) => (
             <button
               key={f.id}
               type="button"
@@ -135,7 +136,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
         <div className="relative w-full sm:w-72">
           <input
             type="text"
-            placeholder="Cari lauk, nasi, atau paket..."
+            placeholder={dict.menu.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-full rounded-xl border border-border-subtle bg-surface-elevated pl-9 pr-4 text-xs text-ink outline-none placeholder:text-ink-muted/70 focus:border-yumm-pink focus:ring-2 focus:ring-yumm-pink/20 sm:h-10 sm:pl-10 sm:text-sm"
@@ -147,12 +148,11 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
         </div>
       </div>
 
-      {/* Mobile Scroll Hint & Layout Switcher */}
       {filtered.length > 0 && (
         <div className="flex items-center justify-between gap-2 sm:hidden">
           <p className="text-[11px] font-medium text-ink-muted">
-            {filtered.length} menu{" "}
-            {mobileView === "scroll" ? "· Geser ke samping" : ""}
+            {filtered.length} {dict.menu.itemsCount}{" "}
+            {mobileView === "scroll" ? `· ${dict.menu.swipeHint}` : ""}
           </p>
 
           <div className="flex items-center gap-1.5">
@@ -161,7 +161,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                 <button
                   type="button"
                   onClick={() => scrollRail("left")}
-                  aria-label="Geser menu ke kiri"
+                  aria-label="Scroll left"
                   className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-subtle bg-surface-elevated text-ink-muted active:bg-surface-muted"
                 >
                   <ChevronLeft size={14} />
@@ -169,7 +169,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                 <button
                   type="button"
                   onClick={() => scrollRail("right")}
-                  aria-label="Geser menu ke kanan"
+                  aria-label="Scroll right"
                   className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-subtle bg-surface-elevated text-ink-muted active:bg-surface-muted"
                 >
                   <ChevronRight size={14} />
@@ -181,7 +181,6 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
               <button
                 type="button"
                 onClick={() => setMobileView("scroll")}
-                aria-label="Tampilan geser horizontal"
                 className={cn(
                   "flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors",
                   mobileView === "scroll"
@@ -190,12 +189,11 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                 )}
               >
                 <MoveHorizontal size={12} />
-                Geser
+                {dict.menu.viewScroll}
               </button>
               <button
                 type="button"
                 onClick={() => setMobileView("grid")}
-                aria-label="Tampilan grid"
                 className={cn(
                   "flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors",
                   mobileView === "grid"
@@ -204,21 +202,21 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                 )}
               >
                 <LayoutGrid size={12} />
-                Grid
+                {dict.menu.viewGrid}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Product Shelf (Horizontal Scroll on Mobile) / Grid (Desktop & Grid toggle) */}
+      {/* Uniform Compact Cards across Mobile Scroll/Grid, Tablet (3-4 cols), Desktop (6 cols in lg) */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border-subtle bg-surface-elevated py-10 text-center sm:py-14">
           <p className="font-display text-base font-bold text-ink sm:text-lg">
-            Menu tidak ditemukan
+            {dict.menu.emptyTitle}
           </p>
           <p className="mt-1 px-4 text-xs text-ink-muted sm:text-sm">
-            Coba ubah kata kunci pencarian atau pilih filter lain.
+            {dict.menu.emptySubtitle}
           </p>
         </div>
       ) : (
@@ -226,8 +224,8 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
           ref={railRef}
           className={cn(
             mobileView === "scroll"
-              ? "no-scrollbar -mx-4 flex snap-x snap-mandatory flex-nowrap gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4"
-              : "grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
+              ? "no-scrollbar -mx-4 flex snap-x snap-mandatory flex-nowrap gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-4 lg:grid-cols-6"
+              : "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6"
           )}
         >
           {filtered.map((p) => {
@@ -238,113 +236,119 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
               <article
                 key={p.id}
                 className={cn(
-                  "group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface-elevated transition-all duration-200",
-                  mobileView === "scroll" && "w-[196px] shrink-0 snap-start sm:w-auto",
+                  "group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-elevated transition-all duration-200",
+                  mobileView === "scroll" && "w-[154px] shrink-0 snap-start sm:w-auto",
                   isOut
                     ? "opacity-75"
                     : "hover:-translate-y-0.5 hover:border-yumm-pink/40 hover:shadow-md"
                 )}
               >
-                <div className="relative h-28 w-full overflow-hidden bg-surface-muted sm:h-auto sm:aspect-[4/3]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-muted">
                   {p.image_url ? (
                     <Image
                       src={p.image_url}
                       alt={p.name}
                       fill
-                      sizes="(max-width: 640px) 200px, (max-width: 1024px) 50vw, 25vw"
+                      sizes="(max-width: 640px) 160px, (max-width: 1024px) 25vw, 180px"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-ink-muted/50">
-                      <UtensilsCrossed size={26} strokeWidth={1.5} />
+                      <UtensilsCrossed size={22} strokeWidth={1.5} />
                     </div>
                   )}
 
                   {p.badge && !isOut && (
                     <span
                       className={cn(
-                        "absolute left-2 top-2 rounded-md px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-white shadow-sm sm:left-3 sm:top-3 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[10px]",
+                        "absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-white shadow-xs",
                         p.badge === "terlaris" && "bg-yumm-pink",
                         p.badge === "best_seller" && "bg-amber-600",
                         p.badge === "terbaru" && "bg-emerald-600"
                       )}
                     >
                       {p.badge === "terlaris"
-                        ? "Terlaris"
+                        ? dict.menu.badges.terlaris
                         : p.badge === "best_seller"
-                        ? "Favorit"
-                        : "Menu Baru"}
+                        ? dict.menu.badges.best_seller
+                        : dict.menu.badges.terbaru}
                     </span>
                   )}
 
                   {isOut && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/60 px-2 backdrop-blur-[1px]">
-                      <span className="rounded-md bg-ink px-2 py-0.5 text-center font-mono text-[10px] font-bold tracking-wider text-surface sm:rounded-lg sm:px-3 sm:py-1 sm:text-xs">
-                        STOK HABIS
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#121110]/65 px-2 backdrop-blur-[1px]">
+                      <span className="rounded-md bg-white px-2 py-0.5 text-center font-mono text-[9px] font-bold tracking-wider text-[#1B1917]">
+                        {dict.menu.soldOutBadge}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
-                  <h2 className="line-clamp-1 break-words font-display text-[13px] font-bold text-ink sm:text-base">
+                <div className="flex min-w-0 flex-1 flex-col p-2.5">
+                  <h2 className="line-clamp-1 break-words font-display text-[13px] font-bold leading-snug text-ink">
                     {p.name}
                   </h2>
 
-                  {p.description && (
-                    <p className="mt-1 line-clamp-2 break-words text-[11px] leading-snug text-ink-muted sm:text-xs sm:leading-relaxed">
+                  {p.description ? (
+                    <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-snug text-ink-muted">
                       {p.description}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-[11px] text-ink-muted/70">
+                      {dict.hero.imageBadge}
                     </p>
                   )}
 
-                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1 sm:mt-3 sm:gap-2">
-                    <p className="font-mono text-xs font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-base">
+                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1">
+                    <p className="font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56]">
                       Rp{Number(p.price).toLocaleString("id-ID")}
                     </p>
-                    <p className="truncate font-mono text-[10px] tabular-nums text-ink-muted sm:text-[11px]">
-                      {isOut ? "Pre-order" : `Stok ${p.ready_stock}`}
+                    <p className="truncate font-mono text-[10px] tabular-nums text-ink-muted">
+                      {isOut
+                        ? dict.menu.preOrderLabel
+                        : `${dict.menu.stockLabel} ${p.ready_stock}`}
                     </p>
                   </div>
 
-                  <div className="mt-auto pt-2.5 sm:pt-3.5">
+                  <div className="mt-auto pt-2">
                     {isOut ? (
                       <button
                         type="button"
                         onClick={() => router.push(`/order?product=${p.id}`)}
-                        className="h-8 w-full truncate rounded-xl border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink dark:hover:text-[#F07A56] sm:h-10 sm:text-xs"
+                        className="h-8 w-full truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink dark:hover:text-[#F07A56]"
                       >
-                        Pre-Order
+                        {dict.menu.preOrderLabel}
                       </button>
                     ) : qtyInCart > 0 ? (
-                      <div className="flex h-8 items-center justify-between rounded-xl border border-yumm-pink/30 bg-yumm-pink/10 px-1.5 sm:h-10 sm:px-2">
+                      <div className="flex h-8 items-center justify-between rounded-lg border border-yumm-pink/30 bg-yumm-pink/10 px-1.5">
                         <button
                           type="button"
                           onClick={() => updateCart(p.id, -1, p.ready_stock)}
-                          aria-label={`Kurangi ${p.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white sm:h-7 sm:w-7"
+                          aria-label={`Remove ${p.name}`}
+                          className="flex h-6 w-6 items-center justify-center rounded-md bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white"
                         >
-                          <Minus size={12} />
+                          <Minus size={11} />
                         </button>
-                        <span className="font-mono text-xs font-bold tabular-nums text-ink sm:text-sm">
+                        <span className="font-mono text-xs font-bold tabular-nums text-ink">
                           {qtyInCart}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateCart(p.id, 1, p.ready_stock)}
-                          aria-label={`Tambah ${p.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white sm:h-7 sm:w-7"
+                          aria-label={`Add ${p.name}`}
+                          className="flex h-6 w-6 items-center justify-center rounded-md bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white"
                         >
-                          <Plus size={12} />
+                          <Plus size={11} />
                         </button>
                       </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => updateCart(p.id, 1, p.ready_stock)}
-                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-yumm-pink/12 px-2 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:bg-yumm-pink/20 dark:text-[#F07A56] dark:hover:bg-yumm-pink dark:hover:text-white sm:h-10 sm:gap-2 sm:text-xs"
+                        className="flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-yumm-pink/12 px-2 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:bg-yumm-pink/20 dark:text-[#F07A56] dark:hover:bg-yumm-pink dark:hover:text-white"
                       >
-                        <ShoppingBag size={13} strokeWidth={2.2} />
-                        <span>Tambah</span>
+                        <ShoppingBag size={12} strokeWidth={2.2} />
+                        <span>{dict.menu.add}</span>
                       </button>
                     )}
                   </div>
@@ -355,7 +359,6 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
         </div>
       )}
 
-      {/* Compact Sticky Checkout Bar */}
       {totalItems > 0 && (
         <div className="fixed bottom-3 left-0 right-0 z-50 flex justify-center px-3 sm:bottom-4 sm:px-4">
           <button
@@ -372,7 +375,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
               </div>
               <div className="min-w-0 text-left">
                 <p className="text-[10px] font-medium text-white/85 sm:text-[11px]">
-                  Total Sementara
+                  {dict.menu.tempTotal}
                 </p>
                 <p className="truncate font-mono text-sm font-bold tabular-nums sm:text-base">
                   Rp{totalPrice.toLocaleString("id-ID")}
@@ -380,7 +383,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
               </div>
             </div>
             <span className="shrink-0 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 font-display text-xs font-bold text-yumm-pink sm:px-4 sm:py-2 sm:text-sm">
-              Lanjut Pesan →
+              {dict.menu.proceedOrder}
             </span>
           </button>
         </div>

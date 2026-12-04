@@ -5,20 +5,11 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CarouselImage } from "@/features/carousel/queries";
-
-const SLIDE_CAPTIONS = [
-  {
-    eyebrow: "Paket Ramean & Katering",
-    title: "Pesan Bento Ramean Kantor & Nasi Liwet Tampah Lebih Hemat",
-  },
-  {
-    eyebrow: "Dimasak Segar Setiap Pagi",
-    title: "Lauk Nusantara & Rice Bowl Hangat Langsung ke Meja Anda",
-  },
-];
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
   const [current, setCurrent] = useState(0);
+  const { dict } = useLanguage();
 
   useEffect(() => {
     if (!images || images.length <= 1) return;
@@ -32,16 +23,16 @@ export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
     return (
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted sm:aspect-[21/9]">
         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-yumm-pink/15 via-surface-muted to-yumm-mint/15 px-4 text-center">
-          <UtensilsCrossed size={36} className="text-yumm-pink/60 dark:text-[#F07A56]/70" />
+          <UtensilsCrossed size={34} className="text-yumm-pink/60 dark:text-[#F07A56]/70" />
           <p className="mt-2.5 font-display text-xs font-bold text-ink-muted sm:text-sm">
-            Promo sajian minggu ini segera hadir
+            {dict.menu.carouselFallback}
           </p>
         </div>
       </div>
     );
   }
 
-  const caption = SLIDE_CAPTIONS[current % SLIDE_CAPTIONS.length];
+  const caption = dict.menu.defaultSlides[current % dict.menu.defaultSlides.length];
 
   return (
     <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted shadow-md sm:aspect-[21/9]">
@@ -55,9 +46,9 @@ export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
         >
           <Image
             src={img.imageUrl}
-            alt={`Promo dapur ${idx + 1}`}
+            alt={`Kitchen highlight ${idx + 1}`}
             fill
-            sizes="(max-width: 1280px) 100vw, 1152px"
+            sizes="(max-width: 1280px) 100vw, 1280px"
             className="object-cover"
             priority={idx === 0}
           />
@@ -67,7 +58,7 @@ export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
 
       <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 p-4 sm:gap-4 sm:p-7">
         <div className="min-w-0 max-w-xl">
-          <span className="inline-block rounded-md bg-black/40 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-300 backdrop-blur-[2px] sm:text-[11px]">
+          <span className="inline-block rounded-md bg-black/45 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-300 backdrop-blur-[2px] sm:text-[11px]">
             {caption.eyebrow}
           </span>
           <p className="mt-1 break-words font-display text-sm font-bold leading-snug text-white drop-shadow-sm sm:text-xl md:text-2xl">
@@ -82,7 +73,7 @@ export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
               onClick={() =>
                 setCurrent((c) => (c - 1 + images.length) % images.length)
               }
-              aria-label="Slide sebelumnya"
+              aria-label="Previous slide"
               className="flex h-8 w-8 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/80 sm:h-9 sm:w-9"
             >
               <ChevronLeft size={15} />
@@ -90,7 +81,7 @@ export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
             <button
               type="button"
               onClick={() => setCurrent((c) => (c + 1) % images.length)}
-              aria-label="Slide berikutnya"
+              aria-label="Next slide"
               className="flex h-8 w-8 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/80 sm:h-9 sm:w-9"
             >
               <ChevronRight size={15} />

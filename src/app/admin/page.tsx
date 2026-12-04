@@ -3,48 +3,53 @@ import { getDashboardStats } from "@/features/admin/queries";
 import { getAvailableProducts } from "@/features/orders/queries";
 import { TodayOrdersPanel } from "@/components/admin/TodayOrdersPanel";
 import { CapacityAlertPanel } from "@/components/admin/CapacityAlertPanel";
-import { getMonthName } from "@/lib/calendar";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export default async function AdminDashboardPage() {
-  const [stats, products] = await Promise.all([
+  const [locale, stats, products] = await Promise.all([
+    getLocale(),
     getDashboardStats(),
     getAvailableProducts(),
   ]);
+  const dict = getDictionary(locale);
+  const isId = locale === "id";
   const now = new Date();
+  const monthLabel = dict.calendar.months[now.getMonth()];
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <header>
         <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-          Dasbor
+          {dict.admin.nav.dashboard}
         </h1>
         <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-          Ringkasan aktivitas hari ini.
+          {isId ? "Ringkasan aktivitas hari ini." : "Today's kitchen activity summary."}
         </p>
       </header>
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <StatCard
           href="/admin/orders?view=list"
-          label="Total pesanan"
+          label={isId ? "Total pesanan" : "Total orders"}
           value={stats.totalOrders}
           color="bg-yumm-pink/10 text-yumm-pink dark:text-[#F07A56]"
         />
         <StatCard
           href="/admin/orders?view=list&status=pending"
-          label="Menunggu konfirmasi"
+          label={isId ? "Menunggu konfirmasi" : "Awaiting confirmation"}
           value={stats.pendingOrders}
           color="bg-yumm-coral/10 text-yumm-coral"
         />
         <StatCard
           href="/admin/orders?view=list&status=confirmed"
-          label="Sudah dikonfirmasi"
+          label={isId ? "Sudah dikonfirmasi" : "Confirmed"}
           value={stats.confirmedOrders}
           color="bg-yumm-lilac/10 text-yumm-lilac"
         />
         <StatCard
           href="/admin/orders?view=list&date=today"
-          label="Masuk hari ini"
+          label={isId ? "Masuk hari ini" : "Incoming today"}
           value={stats.todayOrders}
           color="bg-yumm-mint/20 text-emerald-700 dark:text-emerald-300"
         />
@@ -58,27 +63,29 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-              Pendapatan {getMonthName(now.getMonth())} {now.getFullYear()}
+              {isId ? `Pendapatan ${monthLabel} ${now.getFullYear()}` : `Revenue · ${monthLabel} ${now.getFullYear()}`}
             </p>
             <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-[#F07A56]">
               Rp{stats.revenue.thisMonth.toLocaleString("id-ID")}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              Dari {stats.revenue.thisMonthCount} pesanan yang dikonfirmasi
-              atau selesai.
+              {isId
+                ? `Dari ${stats.revenue.thisMonthCount} pesanan yang dikonfirmasi atau selesai.`
+                : `From ${stats.revenue.thisMonthCount} confirmed or completed orders.`}
             </p>
           </div>
 
           <div className="sm:text-right">
             {stats.revenue.growthPercent !== null ? (
-              <GrowthBadge percent={stats.revenue.growthPercent} />
+              <GrowthBadge percent={stats.revenue.growthPercent} isId={isId} />
             ) : (
               <span className="inline-block rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-ink-muted sm:px-3 sm:text-xs">
-                Belum ada data bulan lalu
+                {isId ? "Belum ada data bulan lalu" : "No prior month data yet"}
               </span>
             )}
             <p className="mt-1.5 font-mono text-[11px] tabular-nums text-ink-muted sm:mt-2 sm:text-xs">
-              Bulan lalu: Rp{stats.revenue.lastMonth.toLocaleString("id-ID")}
+              {isId ? "Bulan lalu" : "Last month"}: Rp
+              {stats.revenue.lastMonth.toLocaleString("id-ID")}
             </p>
           </div>
         </div>
@@ -86,23 +93,32 @@ export default async function AdminDashboardPage() {
 
       <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
         <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
-          Aksi cepat
+          {isId ? "Aksi cepat" : "Quick actions"}
         </h2>
         <div className="flex flex-wrap gap-2">
           <QuickLink
             href="/admin/orders?view=list&status=pending"
-            label="Pesanan pending"
+            label={isId ? "Pesanan pending" : "Pending orders"}
           />
-          <QuickLink href="/admin/products" label="Kelola produk" />
-          <QuickLink href="/admin/schedule" label="Atur jadwal" />
-          <QuickLink href="/admin/orders/deleted" label="Sampah pesanan" />
+          <QuickLink
+            href="/admin/products"
+            label={isId ? "Kelola produk" : "Manage products"}
+          />
+          <QuickLink
+            href="/admin/schedule"
+            label={isId ? "Atur jadwal" : "Edit schedule"}
+          />
+          <QuickLink
+            href="/admin/orders/deleted"
+            label={isId ? "Sampah pesanan" : "Deleted orders"}
+          />
         </div>
       </div>
     </div>
   );
 }
 
-function GrowthBadge({ percent }: { percent: number }) {
+function GrowthBadge({ percent, isId }: { percent: number; isId: boolean }) {
   const isPositive = percent >= 0;
   return (
     <span
@@ -112,7 +128,8 @@ function GrowthBadge({ percent }: { percent: number }) {
           : "inline-block rounded-full bg-yumm-coral/15 px-2.5 py-1 text-[11px] font-semibold text-yumm-coral sm:px-3 sm:text-xs"
       }
     >
-      {isPositive ? "↑" : "↓"} {Math.abs(percent).toFixed(1)}% dari bulan lalu
+      {isPositive ? "↑" : "↓"} {Math.abs(percent).toFixed(1)}%{" "}
+      {isId ? "dari bulan lalu" : "vs last month"}
     </span>
   );
 }

@@ -1,23 +1,31 @@
+import type { Metadata } from "next";
 import { getAllProducts } from "@/features/products/queries";
 import { ProductModal } from "@/components/admin/ProductModal";
 import { AdminProductsClient } from "@/components/admin/AdminProductsClient";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata = {
-  title: "Produk — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Produk — Admin" : "Products — Admin",
+  };
+}
 
 export default async function AdminProductsPage() {
-  const products = await getAllProducts();
+  const [locale, products] = await Promise.all([getLocale(), getAllProducts()]);
+  const isId = locale === "id";
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-            Produk
+            {isId ? "Produk" : "Products"}
           </h1>
           <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-            {products.length} produk terdaftar.
+            {isId
+              ? `${products.length} produk terdaftar.`
+              : `${products.length} listed dishes.`}
           </p>
         </div>
 
@@ -27,7 +35,7 @@ export default async function AdminProductsPage() {
               type="button"
               className="whitespace-nowrap rounded-yumm bg-yumm-pink px-4 py-2 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-coral sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              + Tambah produk
+              {isId ? "+ Tambah produk" : "+ Add Dish"}
             </button>
           }
         />

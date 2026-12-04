@@ -42,6 +42,7 @@ export default async function AdminLayout({
         user={user}
         reminderCount={reminderCount}
         storeName={settings.storeInfo.name}
+        logoUrl={settings.storeInfo.logoUrl}
       />
       <main className="min-w-0 flex-1 overflow-x-clip">
         <div className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 lg:pt-14">

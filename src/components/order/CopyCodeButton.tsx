@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface CopyCodeButtonProps {
   code: string;
@@ -11,6 +12,8 @@ interface CopyCodeButtonProps {
 
 export function CopyCodeButton({ code }: CopyCodeButtonProps) {
   const [copied, setCopied] = useState(false);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
 
   async function handleCopy() {
     try {
@@ -29,7 +32,7 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        // Ignore; user can copy manually
+        // Ignore
       }
       document.body.removeChild(textarea);
     }
@@ -51,12 +54,12 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
       {copied ? (
         <>
           <Check size={ICON_SIZE.sm} />
-          <span>Tersalin!</span>
+          <span>{isId ? "Tersalin!" : "Copied!"}</span>
         </>
       ) : (
         <>
           <Copy size={ICON_SIZE.sm} />
-          <span>Salin kode</span>
+          <span>{isId ? "Salin kode" : "Copy code"}</span>
         </>
       )}
     </button>

@@ -1,51 +1,86 @@
+import { Suspense } from "react";
 import { getMenuProducts } from "@/features/orders/queries";
 import { getActiveCarouselImages } from "@/features/carousel/queries";
 import { getSiteSettings } from "@/features/site/queries";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { MenuCarousel } from "@/components/menu/MenuCarousel";
 import { MenuClient } from "@/components/menu/MenuClient";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 
 export async function generateMetadata() {
-  const settings = await getSiteSettings();
+  const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
   return {
-    title: `Menu Hari Ini — ${settings.storeInfo.name}`,
+    title: `${locale === "id" ? "Menu Hari Ini" : "Today's Menu"} — ${settings.storeInfo.name}`,
   };
 }
 
 export default async function MenuPage() {
-  const [products, carouselImages, settings] = await Promise.all([
+  const [settings, locale] = await Promise.all([
+    getSiteSettings(),
+    getLocale(),
+  ]);
+  const dict = getDictionary(locale);
+
+  return (
+    <div className="min-h-dvh overflow-x-clip bg-surface pb-24">
+      <PublicHeader
+        storeName={settings.storeInfo.name}
+        logoUrl={settings.storeInfo.logoUrl}
+        showHomeLink
+        showOrderBtn
+      />
+
+      <main className="pb-10 pt-4 sm:pb-16 sm:pt-7">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Suspense fallback={<MenuFeedSkeleton />}>
+            <MenuFeed dict={dict} />
+          </Suspense>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+async function MenuFeed({ dict }: { dict: ReturnType<typeof getDictionary> }) {
+  const [products, carouselImages] = await Promise.all([
     getMenuProducts(),
     getActiveCarouselImages(),
-    getSiteSettings(),
   ]);
 
   return (
-    <div className="min-h-dvh bg-surface pb-24">
-      <PublicHeader 
-        storeName={settings.storeInfo.name} 
-        backUrl="/" 
-        backLabel="Beranda" 
-      />
+    <>
+      <MenuCarousel images={carouselImages} />
 
-      <main className="pb-12 pt-6 sm:pb-16 sm:pt-8">
-        <div className="w-full">
-          <MenuCarousel images={carouselImages} />
-        </div>
+      <div className="mb-5 mt-5 flex flex-col gap-1 sm:mb-8 sm:mt-9 sm:gap-2">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+          {dict.menu.kicker}
+        </p>
+        <h1 className="font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+          {dict.menu.title}
+        </h1>
+        <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm md:text-base">
+          {dict.menu.subtitle}
+        </p>
+      </div>
 
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 mt-12 text-center sm:mt-16">
-            <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-5xl">
-              Siap Antar <span className="text-yumm-pink">Hari Ini</span>
-            </h1>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-              Menu di bawah tersedia untuk pengiriman/pengambilan hari ini.
-              Tambahkan ke keranjang, lalu lanjutkan ke form pesanan.
-            </p>
-          </div>
+      <MenuClient products={products} />
+    </>
+  );
+}
 
-          <MenuClient products={products} />
-        </div>
-      </main>
+function MenuFeedSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="aspect-[16/9] w-full animate-pulse rounded-2xl bg-surface-muted sm:aspect-[21/9]" />
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-56 animate-pulse rounded-xl bg-surface-muted"
+          />
+        ))}
+      </div>
     </div>
   );
 }

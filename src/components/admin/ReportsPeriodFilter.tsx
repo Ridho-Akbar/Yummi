@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { getMonthName } from "@/lib/calendar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface ReportsPeriodFilterProps {
   year: number;
@@ -13,6 +14,7 @@ export function ReportsPeriodFilter({
   month,
 }: ReportsPeriodFilterProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
   const now = new Date();
 
   const years: number[] = [];
@@ -29,11 +31,11 @@ export function ReportsPeriodFilter({
       <select
         value={month}
         onChange={(e) => handleChange(year, Number(e.target.value))}
-        className="rounded-yumm border border-neutral-200 bg-white px-4 py-2.5 font-display text-sm font-semibold text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+        className="rounded-yumm border border-border-subtle bg-surface-elevated px-3 py-2 font-display text-xs font-semibold text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20 sm:px-4 sm:py-2.5 sm:text-sm"
       >
         {Array.from({ length: 12 }, (_, i) => (
           <option key={i} value={i}>
-            {getMonthName(i)}
+            {getMonthName(i, locale)}
           </option>
         ))}
       </select>
@@ -41,7 +43,7 @@ export function ReportsPeriodFilter({
       <select
         value={year}
         onChange={(e) => handleChange(Number(e.target.value), month)}
-        className="rounded-yumm border border-neutral-200 bg-white px-4 py-2.5 font-display text-sm font-semibold text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+        className="rounded-yumm border border-border-subtle bg-surface-elevated px-3 py-2 font-display text-xs font-semibold text-ink focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20 sm:px-4 sm:py-2.5 sm:text-sm"
       >
         {years.map((y) => (
           <option key={y} value={y}>

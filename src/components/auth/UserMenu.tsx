@@ -2,8 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { signOut } from "@/features/auth/actions";
 import type { CurrentUser } from "@/lib/auth";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface UserMenuProps {
   user: CurrentUser;
@@ -12,6 +14,7 @@ interface UserMenuProps {
 export function UserMenu({ user }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { dict } = useLanguage();
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -33,55 +36,57 @@ export function UserMenu({ user }: UserMenuProps) {
   return (
     <div ref={ref} className="relative">
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-surface-muted"
-        aria-label="Menu pengguna"
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-surface-elevated transition-colors hover:bg-surface-muted"
+        aria-label={dict.nav.userMenu}
+        aria-expanded={open}
       >
         {user.avatarUrl ? (
           <Image
             src={user.avatarUrl}
             alt={user.displayName ?? "Avatar"}
-            width={36}
-            height={36}
-            className="rounded-full"
+            width={34}
+            height={34}
+            className="rounded-lg object-cover"
           />
         ) : (
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-yumm-lilac font-display text-sm font-semibold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-yumm-pink font-display text-sm font-semibold text-white">
             {initials}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-yumm border border-neutral-200 bg-white p-2 shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-border-subtle bg-surface-elevated p-2 shadow-xl">
           <div className="px-3 py-2">
             <div className="flex items-center gap-2">
               <p className="truncate font-display text-sm font-semibold text-ink">
-                {user.displayName ?? "Tanpa nama"}
+                {user.displayName ?? dict.nav.unnamed}
               </p>
               {isSuperadmin && (
-                <span className="shrink-0 rounded-full bg-yumm-coral px-1.5 py-0.5 font-display text-[9px] font-bold uppercase tracking-wide text-white">
+                <span className="shrink-0 rounded-md bg-yumm-pink/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-yumm-pink dark:text-[#F07A56]">
                   Super
                 </span>
               )}
             </div>
             <p className="truncate text-xs text-ink-muted">{user.email}</p>
           </div>
-          <hr className="my-1 border-neutral-100" />
+          <hr className="my-1 border-border-subtle" />
           {isAdmin && (
-            <a
+            <Link
               href="/admin"
-              className="block rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-muted"
+              className="block rounded-xl px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-muted"
             >
-              Dashboard Admin
-            </a>
+              {dict.nav.adminDashboard}
+            </Link>
           )}
           <form action={signOut}>
             <button
               type="submit"
-              className="w-full rounded-lg px-3 py-2 text-left text-sm text-yumm-coral transition-colors hover:bg-surface-muted"
+              className="w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-yumm-pink transition-colors hover:bg-surface-muted dark:text-[#F07A56]"
             >
-              Keluar
+              {dict.common.signOut}
             </button>
           </form>
         </div>

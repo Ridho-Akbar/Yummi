@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { setUserRole, type SetRoleState } from "@/features/users/actions";
 import type { UserRole } from "@/features/users/types";
 
@@ -21,30 +22,28 @@ export function UserRoleButton({
   viewerRole,
   isSelf,
 }: UserRoleButtonProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [state, formAction] = useActionState(setUserRole, initialState);
 
   if (isSelf) {
     return (
-      <span className="text-xs italic text-ink-muted">(kamu sendiri)</span>
+      <span className="text-xs italic text-ink-muted">
+        {isEn ? "(you)" : "(kamu sendiri)"}
+      </span>
     );
   }
 
   const viewerIsSuperadmin = viewerRole === "superadmin";
   const viewerIsAdmin = viewerRole === "admin";
 
-  // Admin biasa tidak bisa menyentuh superadmin
   if (viewerIsAdmin && currentRole === "superadmin") {
     return (
       <span className="text-xs italic text-ink-muted">
-        Hanya superadmin
+        {isEn ? "Superadmin only" : "Hanya superadmin"}
       </span>
     );
   }
-
-  // Tentukan tombol berdasarkan role target
-  // - user      → "Jadikan admin"
-  // - admin     → "Cabut admin" (dan superadmin bisa promote ke superadmin)
-  // - superadmin→ "Turunkan jadi admin" (hanya superadmin)
 
   const buttons: {
     label: string;
@@ -54,19 +53,19 @@ export function UserRoleButton({
 
   if (currentRole === "user") {
     buttons.push({
-      label: "Jadikan admin",
+      label: isEn ? "Make admin" : "Jadikan admin",
       targetRole: "admin",
       variant: "promote",
     });
   } else if (currentRole === "admin") {
     buttons.push({
-      label: "Cabut admin",
+      label: isEn ? "Revoke admin" : "Cabut admin",
       targetRole: "user",
       variant: "demote",
     });
     if (viewerIsSuperadmin) {
       buttons.push({
-        label: "Jadikan superadmin",
+        label: isEn ? "Make superadmin" : "Jadikan superadmin",
         targetRole: "superadmin",
         variant: "promote",
       });
@@ -74,7 +73,7 @@ export function UserRoleButton({
   } else if (currentRole === "superadmin") {
     if (viewerIsSuperadmin) {
       buttons.push({
-        label: "Turunkan jadi admin",
+        label: isEn ? "Demote to admin" : "Turunkan jadi admin",
         targetRole: "admin",
         variant: "demote",
       });
@@ -106,6 +105,9 @@ interface SubmitButtonProps {
 
 function SubmitButton({ label, variant }: SubmitButtonProps) {
   const { pending } = useFormStatus();
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+
   return (
     <button
       type="submit"
@@ -118,7 +120,7 @@ function SubmitButton({ label, variant }: SubmitButtonProps) {
         pending && "opacity-50"
       )}
     >
-      {pending ? "Menyimpan..." : label}
+      {pending ? (isEn ? "Saving..." : "Menyimpan...") : label}
     </button>
   );
 }

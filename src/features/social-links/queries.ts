@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { SocialLink } from "./types";
 
-export async function getActiveSocialLinks(): Promise<SocialLink[]> {
+export const getActiveSocialLinks = cache(async (): Promise<SocialLink[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("social_links")
@@ -21,7 +22,7 @@ export async function getActiveSocialLinks(): Promise<SocialLink[]> {
     isActive: row.is_active,
     createdAt: row.created_at,
   }));
-}
+});
 
 export async function getAllSocialLinks(): Promise<SocialLink[]> {
   const supabase = await createClient();

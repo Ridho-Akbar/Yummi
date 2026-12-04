@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { CalendarClock, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type {
   GroupedReminders,
   ReminderCategory,
@@ -12,32 +15,40 @@ interface ReminderPanelProps {
   totalCount: number;
 }
 
-const CATEGORY_META: Record<
-  ReminderCategory,
-  { label: string; dotColor: string }
-> = {
-  "h+": { label: "Sudah lewat", dotColor: "bg-yumm-coral" },
-  h: { label: "Hari ini", dotColor: "bg-yumm-pink" },
-  "h-1": { label: "Besok", dotColor: "bg-yumm-lilac" },
-  "h-2": { label: "2 hari lagi", dotColor: "bg-neutral-300" },
-};
-
 const CATEGORY_ORDER: ReminderCategory[] = ["h+", "h", "h-1", "h-2"];
 
 export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const categoryMeta: Record<
+    ReminderCategory,
+    { label: string; dotColor: string }
+  > = {
+    "h+": { label: isId ? "Sudah lewat" : "Overdue", dotColor: "bg-yumm-coral" },
+    h: { label: isId ? "Hari ini" : "Today", dotColor: "bg-yumm-pink" },
+    "h-1": { label: isId ? "Besok" : "Tomorrow", dotColor: "bg-yumm-lilac" },
+    "h-2": { label: isId ? "2 hari lagi" : "In 2 days", dotColor: "bg-neutral-300" },
+  };
+
   if (totalCount === 0) {
     return (
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yumm-mint/30">
-            <CheckCircle2 size={20} className="text-emerald-700" />
+            <CheckCircle2
+              size={20}
+              className="text-emerald-700 dark:text-emerald-300"
+            />
           </div>
           <div>
             <h2 className="font-display text-base font-bold text-ink">
-              Semua beres!
+              {isId ? "Semua beres!" : "All clear!"}
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Tidak ada pengingat yang perlu ditindaklanjuti hari ini.
+              {isId
+                ? "Tidak ada pengingat yang perlu ditindaklanjuti hari ini."
+                : "No reminders requiring action today."}
             </p>
           </div>
         </div>
@@ -46,7 +57,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
   }
 
   return (
-    <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
+    <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <CalendarClock
@@ -55,7 +66,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
             strokeWidth={2.5}
           />
           <h2 className="font-display text-base font-bold text-ink">
-            Pengingat
+            {isId ? "Pengingat" : "Reminders"}
           </h2>
           <span className="rounded-full bg-yumm-coral px-2 py-0.5 font-display text-[10px] font-bold text-white">
             {totalCount}
@@ -65,7 +76,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
           href="/admin/reminders"
           className="text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline"
         >
-          Lihat semua →
+          {isId ? "Lihat semua →" : "View all →"}
         </Link>
       </div>
 
@@ -73,7 +84,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
         {CATEGORY_ORDER.map((cat) => {
           const items = reminders[cat];
           if (items.length === 0) return null;
-          const meta = CATEGORY_META[cat];
+          const meta = categoryMeta[cat];
           const preview = items.slice(0, 2);
           const more = items.length - preview.length;
 
@@ -92,7 +103,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
                   <Link
                     key={r.key}
                     href={`/admin/orders/${r.orderCode}`}
-                    className="block rounded-yumm border border-neutral-100 px-3 py-2 transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5"
+                    className="block rounded-yumm border border-border-subtle px-3 py-2 transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5"
                   >
                     <p className="truncate font-display text-sm font-semibold text-ink">
                       {r.customerName}
@@ -107,7 +118,7 @@ export function ReminderPanel({ reminders, totalCount }: ReminderPanelProps) {
                     href="/admin/reminders"
                     className="block px-3 py-1 text-xs font-semibold text-ink-muted hover:text-yumm-pink"
                   >
-                    + {more} lainnya
+                    + {more} {isId ? "lainnya" : "more"}
                   </Link>
                 )}
               </div>

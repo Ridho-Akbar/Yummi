@@ -1,72 +1,122 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getDeletedOrders } from "@/features/orders/queries";
 import { RestoreOrderButton } from "@/components/admin/RestoreOrderButton";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata = {
-  title: "Pesanan Dihapus — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Pesanan Dihapus — Admin" : "Deleted Orders — Admin",
+  };
+}
 
 export default async function DeletedOrdersPage() {
-  const orders = await getDeletedOrders();
+  const [locale, orders] = await Promise.all([
+    getLocale(),
+    getDeletedOrders(),
+  ]);
+  const isId = locale === "id";
+  const dateFmt = isId ? "id-ID" : "en-US";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
         <Link
           href="/admin/orders"
-          className="mb-2 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-yumm-pink hover:underline"
+          className="mb-1.5 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-yumm-pink hover:underline"
         >
-          <ArrowLeft size={12} /> Kembali ke Pesanan
+          {isId ? "← Daftar Pesanan" : "← Orders List"}
         </Link>
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-          Sampah Pesanan
+        <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
+          {isId ? "Sampah Pesanan" : "Deleted Orders"}
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Daftar pesanan yang telah dihapus. Kamu bisa memulihkannya kembali.
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
+          {isId
+            ? "Daftar pesanan yang telah dihapus. Kamu bisa memulihkannya kembali."
+            : "Orders moved to trash. You can restore them at any time."}
         </p>
       </header>
 
       {orders.length === 0 ? (
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-8 text-center shadow-sm">
-          <p className="text-sm text-ink-muted">Tidak ada pesanan yang dihapus.</p>
+        <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
+          <p className="text-xs text-ink-muted sm:text-sm">
+            {isId ? "Tidak ada pesanan yang dihapus." : "Trash is empty."}
+          </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-yumm-lg border border-neutral-100 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-surface-muted">
-                <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                  <th className="px-4 py-3">Kode</th>
-                  <th className="px-4 py-3">Pelanggan</th>
-                  <th className="px-4 py-3">Tanggal Acara</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((order) => (
-                  <tr key={order.id} className="border-t border-neutral-100">
-                    <td className="px-4 py-3">
-                      <span className="rounded-md bg-surface-muted px-2 py-1 font-mono text-[11px] font-semibold text-ink">
-                        {order.orderCode}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-display font-semibold text-ink">{order.customerName}</p>
-                      <p className="text-xs text-ink-muted">{order.customerPhone}</p>
-                    </td>
-                    <td className="px-4 py-3 text-ink-muted">
-                      {new Date(order.orderDate).toLocaleDateString("id-ID")}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <RestoreOrderButton orderId={order.id} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <>
+          <div className="space-y-2.5 md:hidden">
+            {orders.map((order) => (
+              <div
+                key={order.id}
+                className="flex items-center justify-between gap-3 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3.5 shadow-sm"
+              >
+                <div className="min-w-0 flex-1">
+                  <span className="rounded-md bg-surface-muted px-2 py-0.5 font-mono text-[10px] font-semibold text-ink">
+                    {order.orderCode}
+                  </span>
+                  <p className="mt-1.5 truncate font-display text-xs font-semibold text-ink">
+                    {order.customerName}
+                  </p>
+                  <p className="truncate text-[11px] text-ink-muted">
+                    {order.customerPhone} ·{" "}
+                    {new Date(order.orderDate).toLocaleDateString(dateFmt)}
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <RestoreOrderButton orderId={order.id} />
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+
+          <div className="hidden overflow-hidden rounded-yumm-lg border border-border-subtle bg-surface-elevated shadow-sm md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-surface-muted">
+                  <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                    <th className="px-4 py-3">{isId ? "Kode" : "Code"}</th>
+                    <th className="px-4 py-3">
+                      {isId ? "Pelanggan" : "Customer"}
+                    </th>
+                    <th className="px-4 py-3">
+                      {isId ? "Tanggal Acara" : "Event Date"}
+                    </th>
+                    <th className="px-4 py-3 text-right">
+                      {isId ? "Aksi" : "Actions"}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => (
+                    <tr key={order.id} className="border-t border-border-subtle">
+                      <td className="px-4 py-3">
+                        <span className="rounded-md bg-surface-muted px-2 py-1 font-mono text-[11px] font-semibold text-ink">
+                          {order.orderCode}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-display font-semibold text-ink">
+                          {order.customerName}
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          {order.customerPhone}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-ink-muted">
+                        {new Date(order.orderDate).toLocaleDateString(dateFmt)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <RestoreOrderButton orderId={order.id} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

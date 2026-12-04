@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CalendarDay } from "./CalendarDay";
 import { DayDetailModal } from "./DayDetailModal";
-import { getCalendarGrid, getDayNames, toDateString } from "@/lib/calendar";
-import type { CalendarDayData } from "@/features/calendar/queries"; // Perbaikan import
+import {
+  getCalendarGrid,
+  getTodayString,
+  toDateString,
+} from "@/lib/calendar";
+import type { CalendarDayData } from "@/features/calendar/queries";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface CalendarGridProps {
   year: number;
@@ -13,12 +18,28 @@ interface CalendarGridProps {
   isAdmin?: boolean;
 }
 
-export function CalendarGrid({ year, month, days, isAdmin }: CalendarGridProps) {
-  const [selected, setSelected] = useState<{ date: Date; data: CalendarDayData | null; } | null>(null);
+export function CalendarGrid({
+  year,
+  month,
+  days,
+  isAdmin,
+}: CalendarGridProps) {
+  const { dict } = useLanguage();
+  const [selected, setSelected] = useState<{
+    date: Date;
+    data: CalendarDayData | null;
+  } | null>(null);
 
   const grid = getCalendarGrid(year, month);
-  const dayNames = getDayNames();
-  const dataMap = new Map(days.map((d) => [d.date, d]));
+  const dayNames = dict.calendar.weekdaysShort;
+  const dataByDate = useMemo(() => {
+    const map: Record<string, CalendarDayData> = {};
+    for (const d of days) {
+      map[d.date] = d;
+    }
+    return map;
+  }, [days]);
+  const todayStr = getTodayString();
 
   function handleDayClick(data: CalendarDayData | null, date: Date) {
     setSelected({ date, data });
@@ -26,16 +47,19 @@ export function CalendarGrid({ year, month, days, isAdmin }: CalendarGridProps) 
 
   return (
     <>
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-4 shadow-sm sm:p-6">
-        <div className="mb-2 grid grid-cols-7 gap-1">
+      <div className="rounded-2xl border border-border-subtle bg-surface-elevated p-3 shadow-sm sm:p-6">
+        <div className="mb-2 grid grid-cols-7 gap-1 sm:gap-1.5">
           {dayNames.map((name) => (
-            <div key={name} className="py-2 text-center text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            <div
+              key={name}
+              className="py-1.5 text-center font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:py-2 sm:text-xs"
+            >
               {name}
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {grid.map((date) => {
             const key = toDateString(date);
             return (
@@ -44,26 +68,36 @@ export function CalendarGrid({ year, month, days, isAdmin }: CalendarGridProps) 
                 date={date}
                 currentYear={year}
                 currentMonth={month}
-                data={dataMap.get(key)}
+                todayStr={todayStr}
+                data={dataByDate[key]}
                 onClick={handleDayClick}
               />
             );
           })}
         </div>
 
-        <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-ink-muted">
-          <Legend color="bg-yumm-pink/30" label="Ada pesanan" />
-          <Legend color="bg-neutral-300" label="Tidak tersedia" />
-          <Legend color="bg-yumm-lemon/50" label="Bisa dipesan" />
+        <div className="mt-4 flex flex-wrap justify-center gap-4 border-t border-border-subtle pt-3.5 text-[11px] text-ink-muted sm:mt-5 sm:gap-5 sm:pt-4 sm:text-xs">
+          <Legend
+            color="bg-yumm-pink/25 border border-yumm-pink/40"
+            label={dict.calendar.legendBooked}
+          />
+          <Legend
+            color="bg-surface-muted border border-border-subtle"
+            label={dict.calendar.legendClosed}
+          />
+          <Legend
+            color="bg-emerald-500/20 border border-emerald-500/40"
+            label={dict.calendar.legendAvailable}
+          />
         </div>
       </div>
 
       {selected && (
-        <DayDetailModal 
-          date={selected.date} 
-          data={selected.data} 
+        <DayDetailModal
+          date={selected.date}
+          data={selected.data}
           isAdmin={isAdmin}
-          onClose={() => setSelected(null)} 
+          onClose={() => setSelected(null)}
         />
       )}
     </>

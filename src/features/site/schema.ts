@@ -1,22 +1,44 @@
 import { z } from "zod";
 
 const storeInfoSchema = z.object({
-  name: z.string().trim().min(1, "Nama toko wajib").max(80),
+  name: z.string().trim().min(1, "Store name is required").max(80),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .or(z.literal("")),
   tagline: z.string().trim().max(160).optional().or(z.literal("")),
   address: z.string().trim().max(300).optional().or(z.literal("")),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   email: z
     .string()
     .trim()
-    .email("Email tidak valid")
+    .email("Invalid email")
     .optional()
     .or(z.literal("")),
   hours: z.string().trim().max(200).optional().or(z.literal("")),
 });
 
+const heroMetricSchema = z.object({
+  label: z.string().trim().min(1).max(40),
+  value: z.string().trim().min(1).max(40),
+});
+
+const heroPromiseSchema = z.object({
+  title: z.string().trim().min(1).max(60),
+  detail: z.string().trim().min(1).max(160),
+});
+
 const heroSchema = z.object({
-  tagline: z.string().trim().min(1, "Tagline wajib").max(160),
+  kicker: z.string().trim().max(80).optional().or(z.literal("")),
+  tagline: z.string().trim().min(1, "Tagline is required").max(160),
   subtitle: z.string().trim().max(300).optional().or(z.literal("")),
+  imageUrl: z.string().trim().max(500).optional().or(z.literal("")),
+  imageBadge: z.string().trim().max(60).optional().or(z.literal("")),
+  imageCaption: z.string().trim().max(160).optional().or(z.literal("")),
+  metrics: z.array(heroMetricSchema).max(3).default([]),
+  promises: z.array(heroPromiseSchema).max(4).default([]),
 });
 
 const whyChooseItemSchema = z.object({
@@ -29,11 +51,18 @@ const howToOrderItemSchema = z.object({
   desc: z.string().trim().min(1).max(240),
 });
 
+const testimonialItemSchema = z.object({
+  quote: z.string().trim().min(1).max(400),
+  author: z.string().trim().min(1).max(80),
+  context: z.string().trim().max(100).optional().or(z.literal("")),
+  menu: z.string().trim().max(100).optional().or(z.literal("")),
+});
+
 const whatsappSchema = z.object({
   url: z
     .string()
     .trim()
-    .url("URL tidak valid")
+    .url("Invalid URL")
     .optional()
     .or(z.literal("")),
   floatingEnabled: z.coerce.boolean(),
@@ -55,12 +84,12 @@ export const updateOrderPasswordSchema = z
     newPassword: z
       .string()
       .trim()
-      .min(6, "Sandi minimal 6 karakter")
-      .max(100, "Sandi maksimal 100 karakter"),
+      .min(6, "Minimum 6 characters")
+      .max(100, "Maximum 100 characters"),
     confirmPassword: z.string().trim(),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Konfirmasi sandi tidak cocok",
+    message: "Password confirmation does not match",
     path: ["confirmPassword"],
   });
 
@@ -72,6 +101,9 @@ export const whyChooseFormSchema = z.object({
 export const howToOrderFormSchema = z.object({
   items: z.array(howToOrderItemSchema).min(1).max(6),
 });
+export const testimonialsFormSchema = z.object({
+  items: z.array(testimonialItemSchema).max(6),
+});
 export const whatsappFormSchema = whatsappSchema;
 export const footerFormSchema = footerSchema;
 export const homepageConfigFormSchema = homepageConfigSchema;
@@ -80,6 +112,7 @@ export type StoreInfoInput = z.infer<typeof storeInfoSchema>;
 export type HeroInput = z.infer<typeof heroSchema>;
 export type WhyChooseInput = z.infer<typeof whyChooseItemSchema>;
 export type HowToOrderInput = z.infer<typeof howToOrderItemSchema>;
+export type TestimonialInput = z.infer<typeof testimonialItemSchema>;
 export type WhatsappInput = z.infer<typeof whatsappSchema>;
 export type FooterInput = z.infer<typeof footerSchema>;
 export type HomepageConfigInput = z.infer<typeof homepageConfigSchema>;

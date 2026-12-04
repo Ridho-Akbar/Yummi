@@ -37,23 +37,23 @@ export default async function AdminLayout({
   const reminderCount = countReminders(reminders);
 
   return (
-    <div className="flex min-h-dvh bg-surface-muted">
+    <div className="flex min-h-dvh flex-col bg-surface-muted lg:flex-row">
       <AdminSidebar
         user={user}
         reminderCount={reminderCount}
         storeName={settings.storeInfo.name}
+        logoUrl={settings.storeInfo.logoUrl}
       />
-      <main className="flex-1 overflow-x-hidden">
-        <div className="mx-auto max-w-6xl px-4 pb-4 pt-16 sm:px-6 sm:pb-6 sm:pt-16 lg:px-8 lg:pb-8 lg:pt-16">
+      <main className="min-w-0 flex-1 overflow-x-clip">
+        <div className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 lg:pt-14">
           {children}
         </div>
       </main>
-      <div className="fixed right-4 top-4 z-30 lg:right-8 lg:top-6">
-        <NotificationBell
-          notifications={notificationsResult.notifications}
-          unreadCount={notificationsResult.unreadCount}
-        />
-      </div>
+      <NotificationBell
+        notifications={notificationsResult.notifications}
+        unreadCount={notificationsResult.unreadCount}
+        buttonClassName="fixed right-3 top-2.5 z-30 lg:right-8 lg:top-6"
+      />
     </div>
   );
 }

@@ -1,44 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Cake, Minus, Plus, Search, ShoppingCart } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  Minus,
+  MoveHorizontal,
+  Plus,
+  Search,
+  ShoppingBag,
+  UtensilsCrossed,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MenuProduct } from "@/features/orders/queries";
 import { toDateString } from "@/lib/calendar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
-type FilterType = "ready" | "habis" | "cheap";
+type FilterType = "all" | "ready" | "cheap" | "habis";
+type MobileViewMode = "scroll" | "grid";
 
 export function MenuClient({ products }: { products: MenuProduct[] }) {
   const router = useRouter();
+  const railRef = useRef<HTMLDivElement>(null);
+  const { dict } = useLanguage();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<FilterType>("ready");
-  
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [mobileView, setMobileView] = useState<MobileViewMode>("scroll");
   const [cart, setCart] = useState<Record<string, number>>({});
 
-  let filtered = products.filter((p) => {
-    const matchSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      (p.description && p.description.toLowerCase().includes(search.toLowerCase()));
-    if (!matchSearch) return false;
+  const filters: { id: FilterType; label: string }[] = [
+    { id: "all", label: dict.menu.filters.all },
+    { id: "ready", label: dict.menu.filters.ready },
+    { id: "cheap", label: dict.menu.filters.cheap },
+    { id: "habis", label: dict.menu.filters.habis },
+  ];
 
-    if (filter === "ready") return p.ready_stock > 0;
-    if (filter === "habis") return p.ready_stock <= 0;
-    return true; // cheap
-  });
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter((p) => {
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        (p.description && p.description.toLowerCase().includes(q));
+      if (!matchSearch) return false;
 
-  // Urutkan: Yang habis pindah ke paling bawah
-  filtered.sort((a, b) => {
-    if (a.ready_stock > 0 && b.ready_stock <= 0) return -1;
-    if (a.ready_stock <= 0 && b.ready_stock > 0) return 1;
-    return a.name.localeCompare(b.name);
-  });
+      if (filter === "ready") return p.ready_stock > 0;
+      if (filter === "habis") return p.ready_stock <= 0;
+      return true;
+    });
 
-  if (filter === "cheap") {
-    filtered.sort((a, b) => Number(a.price) - Number(b.price));
-  }
+    list.sort((a, b) => {
+      if (filter === "cheap") {
+        if (a.ready_stock > 0 && b.ready_stock <= 0) return -1;
+        if (a.ready_stock <= 0 && b.ready_stock > 0) return 1;
+        return Number(a.price) - Number(b.price);
+      }
+      if (a.ready_stock > 0 && b.ready_stock <= 0) return -1;
+      if (a.ready_stock <= 0 && b.ready_stock > 0) return 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    return list;
+  }, [products, search, filter]);
+
+  const productMap = useMemo(
+    () => new Map(products.map((p) => [p.id, p])),
+    [products]
+  );
 
   function updateCart(id: string, delta: number, maxStock: number) {
     setCart((prev) => {
@@ -54,41 +85,47 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
     });
   }
 
-  const cartItems = Object.entries(cart);
-  const totalItems = cartItems.reduce((sum, [_, qty]) => sum + qty, 0);
-  const totalPrice = cartItems.reduce((sum, [id, qty]) => {
-    const p = products.find((prod) => prod.id === id);
-    return sum + (p ? Number(p.price) * qty : 0);
-  }, 0);
+  function scrollRail(direction: "left" | "right") {
+    if (!railRef.current) return;
+    const offset = direction === "left" ? -180 : 180;
+    railRef.current.scrollBy({ left: offset, behavior: "smooth" });
+  }
+
+  const cartItems = useMemo(() => Object.entries(cart), [cart]);
+  const totalItems = useMemo(
+    () => cartItems.reduce((sum, [, qty]) => sum + qty, 0),
+    [cartItems]
+  );
+  const totalPrice = useMemo(
+    () =>
+      cartItems.reduce((sum, [id, qty]) => {
+        const p = productMap.get(id);
+        return sum + (p ? Number(p.price) * qty : 0);
+      }, 0),
+    [cartItems, productMap]
+  );
 
   function handleCheckout() {
     if (cartItems.length === 0) return;
     const today = toDateString(new Date());
-    // Format: id1:qty1,id2:qty2
     const query = cartItems.map(([id, qty]) => `${id}:${qty}`).join(",");
-    // Tambahkan parameter date=hari-ini
     router.push(`/order?date=${today}&items=${query}`);
   }
 
   return (
-    <div className="space-y-8">
-      {/* Filter & Search */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1 sm:pb-0">
-          {[
-            { id: "ready", label: "Ready" },
-            { id: "cheap", label: "Paling Murah" },
-            { id: "habis", label: "Habis" },
-          ].map((f) => (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          {filters.map((f) => (
             <button
               key={f.id}
               type="button"
-              onClick={() => setFilter(f.id as FilterType)}
+              onClick={() => setFilter(f.id)}
               className={cn(
-                "shrink-0 rounded-full px-5 py-2 font-display text-xs font-semibold transition-all sm:text-sm",
+                "h-9 shrink-0 whitespace-nowrap rounded-xl px-3.5 font-display text-xs font-semibold transition-colors sm:h-10 sm:px-4 sm:text-sm",
                 filter === f.id
-                  ? "bg-yumm-pink text-white shadow-md shadow-yumm-pink/20"
-                  : "bg-white text-ink-muted hover:bg-surface-muted hover:text-ink"
+                  ? "bg-yumm-pink text-white"
+                  : "border border-border-subtle bg-surface-elevated text-ink-muted hover:bg-surface-muted hover:text-ink"
               )}
             >
               {f.label}
@@ -96,128 +133,257 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-72">
           <input
             type="text"
-            placeholder="Cari makanan..."
+            placeholder={dict.menu.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-full border border-neutral-200 bg-white py-2 pl-10 pr-4 text-sm text-ink outline-none placeholder:text-ink-muted/60 focus:border-yumm-pink focus:ring-2 focus:ring-yumm-pink/20"
+            className="h-9 w-full rounded-xl border border-border-subtle bg-surface-elevated pl-9 pr-4 text-xs text-ink outline-none placeholder:text-ink-muted/70 focus:border-yumm-pink focus:ring-2 focus:ring-yumm-pink/20 sm:h-10 sm:pl-10 sm:text-sm"
           />
-          <Search size={16} className="absolute left-4 top-2.5 text-ink-muted" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-2.5 text-ink-muted sm:left-3.5 sm:top-3"
+          />
         </div>
       </div>
 
-      {/* Grid Produk */}
+      {filtered.length > 0 && (
+        <div className="flex items-center justify-between gap-2 sm:hidden">
+          <p className="text-[11px] font-medium text-ink-muted">
+            {filtered.length} {dict.menu.itemsCount}{" "}
+            {mobileView === "scroll" ? `· ${dict.menu.swipeHint}` : ""}
+          </p>
+
+          <div className="flex items-center gap-1.5">
+            {mobileView === "scroll" && filtered.length > 1 && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollRail("left")}
+                  aria-label="Scroll left"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-subtle bg-surface-elevated text-ink-muted active:bg-surface-muted"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollRail("right")}
+                  aria-label="Scroll right"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-subtle bg-surface-elevated text-ink-muted active:bg-surface-muted"
+                >
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+            )}
+
+            <div className="inline-flex rounded-lg border border-border-subtle bg-surface-elevated p-0.5">
+              <button
+                type="button"
+                onClick={() => setMobileView("scroll")}
+                className={cn(
+                  "flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors",
+                  mobileView === "scroll"
+                    ? "bg-yumm-pink text-white"
+                    : "text-ink-muted"
+                )}
+              >
+                <MoveHorizontal size={12} />
+                {dict.menu.viewScroll}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileView("grid")}
+                className={cn(
+                  "flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors",
+                  mobileView === "grid"
+                    ? "bg-yumm-pink text-white"
+                    : "text-ink-muted"
+                )}
+              >
+                <LayoutGrid size={12} />
+                {dict.menu.viewGrid}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Uniform Compact Cards across Mobile Scroll/Grid, Tablet (3-4 cols), Desktop (6 cols in lg) */}
       {filtered.length === 0 ? (
-        <div className="rounded-[2rem] border border-dashed border-neutral-200 bg-white py-16 text-center">
-          <p className="font-display text-lg font-bold text-ink">Menu tidak ditemukan</p>
+        <div className="rounded-2xl border border-dashed border-border-subtle bg-surface-elevated py-10 text-center sm:py-14">
+          <p className="font-display text-base font-bold text-ink sm:text-lg">
+            {dict.menu.emptyTitle}
+          </p>
+          <p className="mt-1 px-4 text-xs text-ink-muted sm:text-sm">
+            {dict.menu.emptySubtitle}
+          </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+        <div
+          ref={railRef}
+          className={cn(
+            mobileView === "scroll"
+              ? "no-scrollbar -mx-4 flex snap-x snap-mandatory flex-nowrap gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-4 lg:grid-cols-6"
+              : "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6"
+          )}
+        >
           {filtered.map((p) => {
             const isOut = p.ready_stock <= 0;
             const qtyInCart = cart[p.id] ?? 0;
 
             return (
-              <div
+              <article
                 key={p.id}
                 className={cn(
-                  "group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all",
-                  isOut ? "border-neutral-100 opacity-60 grayscale-[50%]" : "border-neutral-100 hover:-translate-y-1 hover:shadow-md"
+                  "group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-elevated transition-all duration-200",
+                  mobileView === "scroll" && "w-[154px] shrink-0 snap-start sm:w-auto",
+                  isOut
+                    ? "opacity-75"
+                    : "hover:-translate-y-0.5 hover:border-yumm-pink/40 hover:shadow-md"
                 )}
               >
-                <div className="relative aspect-square w-full overflow-hidden bg-surface-muted">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-muted">
                   {p.image_url ? (
-                    <Image src={p.image_url} alt={p.name} fill sizes="20vw" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <Image
+                      src={p.image_url}
+                      alt={p.name}
+                      fill
+                      sizes="(max-width: 640px) 160px, (max-width: 1024px) 25vw, 180px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-yumm-pink/10 via-yumm-lilac/10 to-yumm-mint/20">
-                      <Cake size={24} className="text-yumm-pink/40" />
+                    <div className="flex h-full w-full items-center justify-center text-ink-muted/50">
+                      <UtensilsCrossed size={22} strokeWidth={1.5} />
                     </div>
                   )}
 
-                  {/* BADGE KATEGORI */}
                   {p.badge && !isOut && (
-                    <div className="absolute left-2 top-2 flex flex-col gap-1">
-                      {p.badge === "terlaris" && (
-                        <span className="rounded-full bg-yumm-coral px-2 py-0.5 text-[9px] font-bold text-white shadow-sm">Terlaris</span>
+                    <span
+                      className={cn(
+                        "absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-white shadow-xs",
+                        p.badge === "terlaris" && "bg-yumm-pink",
+                        p.badge === "best_seller" && "bg-amber-600",
+                        p.badge === "terbaru" && "bg-emerald-600"
                       )}
-                      {p.badge === "best_seller" && (
-                        <span className="rounded-full bg-yumm-lilac px-2 py-0.5 text-[9px] font-bold text-white shadow-sm">Best Seller</span>
-                      )}
-                      {p.badge === "terbaru" && (
-                        <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[9px] font-bold text-white shadow-sm">Baru</span>
-                      )}
-                    </div>
+                    >
+                      {p.badge === "terlaris"
+                        ? dict.menu.badges.terlaris
+                        : p.badge === "best_seller"
+                        ? dict.menu.badges.best_seller
+                        : dict.menu.badges.terbaru}
+                    </span>
                   )}
 
                   {isOut && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[2px]">
-                      <span className="rounded-full bg-ink px-3 py-1 font-display text-[10px] font-bold text-white shadow-lg">HABIS</span>
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#121110]/65 px-2 backdrop-blur-[1px]">
+                      <span className="rounded-md bg-white px-2 py-0.5 text-center font-mono text-[9px] font-bold tracking-wider text-[#1B1917]">
+                        {dict.menu.soldOutBadge}
+                      </span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex flex-1 flex-col p-2.5 sm:p-3">
-                  <h3 className="truncate font-display text-xs font-bold text-ink sm:text-sm">{p.name}</h3>
-                  <p className="mt-0.5 font-display text-xs font-bold text-yumm-pink sm:text-sm">
-                    Rp{Number(p.price).toLocaleString("id-ID")}
-                  </p>
-                  
-                  <p className="mt-1 text-[10px] text-ink-muted">
-                    Terjual {p.totalSold} kali
-                  </p>
+                <div className="flex min-w-0 flex-1 flex-col p-2.5">
+                  <h2 className="line-clamp-1 break-words font-display text-[13px] font-bold leading-snug text-ink">
+                    {p.name}
+                  </h2>
 
-                  <div className="mt-auto pt-3">
+                  {p.description ? (
+                    <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-snug text-ink-muted">
+                      {p.description}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-[11px] text-ink-muted/70">
+                      {dict.hero.imageBadge}
+                    </p>
+                  )}
+
+                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1">
+                    <p className="font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56]">
+                      Rp{Number(p.price).toLocaleString("id-ID")}
+                    </p>
+                    <p className="truncate font-mono text-[10px] tabular-nums text-ink-muted">
+                      {isOut
+                        ? dict.menu.preOrderLabel
+                        : `${dict.menu.stockLabel} ${p.ready_stock}`}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto pt-2">
                     {isOut ? (
-                      <button disabled className="w-full rounded-full bg-neutral-200 py-1.5 text-[10px] font-bold text-ink-muted sm:text-xs">Habis</button>
+                      <button
+                        type="button"
+                        onClick={() => router.push(`/order?product=${p.id}`)}
+                        className="h-8 w-full truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink dark:hover:text-[#F07A56]"
+                      >
+                        {dict.menu.preOrderLabel}
+                      </button>
                     ) : qtyInCart > 0 ? (
-                      <div className="flex items-center justify-between rounded-full bg-yumm-pink/10 p-1">
-                        <button onClick={() => updateCart(p.id, -1, p.ready_stock)} className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-yumm-pink shadow-sm hover:bg-yumm-pink hover:text-white">
-                          <Minus size={12} />
+                      <div className="flex h-8 items-center justify-between rounded-lg border border-yumm-pink/30 bg-yumm-pink/10 px-1.5">
+                        <button
+                          type="button"
+                          onClick={() => updateCart(p.id, -1, p.ready_stock)}
+                          aria-label={`Remove ${p.name}`}
+                          className="flex h-6 w-6 items-center justify-center rounded-md bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white"
+                        >
+                          <Minus size={11} />
                         </button>
-                        <span className="font-display text-xs font-bold text-yumm-pink">{qtyInCart}</span>
-                        <button onClick={() => updateCart(p.id, 1, p.ready_stock)} className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-yumm-pink shadow-sm hover:bg-yumm-pink hover:text-white">
-                          <Plus size={12} />
+                        <span className="font-mono text-xs font-bold tabular-nums text-ink">
+                          {qtyInCart}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCart(p.id, 1, p.ready_stock)}
+                          aria-label={`Add ${p.name}`}
+                          className="flex h-6 w-6 items-center justify-center rounded-md bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white"
+                        >
+                          <Plus size={11} />
                         </button>
                       </div>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => updateCart(p.id, 1, p.ready_stock)}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-full bg-yumm-pink/10 py-1.5 text-[10px] font-bold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white sm:text-xs"
+                        className="flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-yumm-pink/12 px-2 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:bg-yumm-pink/20 dark:text-[#F07A56] dark:hover:bg-yumm-pink dark:hover:text-white"
                       >
-                        <ShoppingCart size={12} strokeWidth={2.5} /> Tambah
+                        <ShoppingBag size={12} strokeWidth={2.2} />
+                        <span>{dict.menu.add}</span>
                       </button>
                     )}
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       )}
 
-      {/* FLOATING CART BUTTON (Desain Baru) */}
       {totalItems > 0 && (
-        <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 animate-in slide-in-from-bottom-5">
+        <div className="fixed bottom-3 left-0 right-0 z-50 flex justify-center px-3 sm:bottom-4 sm:px-4">
           <button
+            type="button"
             onClick={handleCheckout}
-            className="flex w-full max-w-md items-center justify-between gap-4 rounded-full bg-yumm-pink px-5 py-3.5 text-white shadow-xl shadow-yumm-pink/30 transition-transform hover:scale-105 active:scale-95"
+            className="flex w-full max-w-lg items-center justify-between gap-3 rounded-2xl border border-white/15 bg-yumm-pink px-4 py-2.5 text-white shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.99] sm:px-5 sm:py-3"
           >
-            <div className="flex items-center gap-3">
-              <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-                <ShoppingCart size={16} />
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-yumm-pink">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:h-9 sm:w-9">
+                <ShoppingBag size={15} />
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] font-bold tabular-nums text-yumm-pink sm:h-5 sm:min-w-5">
                   {totalItems}
                 </span>
               </div>
-              <div className="text-left">
-                <p className="text-[10px] font-medium text-white/90">Total Pesanan</p>
-                <p className="font-display text-sm font-bold">Rp{totalPrice.toLocaleString("id-ID")}</p>
+              <div className="min-w-0 text-left">
+                <p className="text-[10px] font-medium text-white/85 sm:text-[11px]">
+                  {dict.menu.tempTotal}
+                </p>
+                <p className="truncate font-mono text-sm font-bold tabular-nums sm:text-base">
+                  Rp{totalPrice.toLocaleString("id-ID")}
+                </p>
               </div>
             </div>
-            <span className="rounded-full bg-white px-4 py-1.5 font-display text-sm font-bold text-yumm-pink">
-              Lanjut
+            <span className="shrink-0 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 font-display text-xs font-bold text-yumm-pink sm:px-4 sm:py-2 sm:text-sm">
+              {dict.menu.proceedOrder}
             </span>
           </button>
         </div>

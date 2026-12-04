@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { X } from "lucide-react";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
@@ -26,6 +27,8 @@ export function ScheduleDayModal({
   entry,
   onClose,
 }: ScheduleDayModalProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [isAvailable, setIsAvailable] = useState(entry?.isAvailable ?? true);
   const [note, setNote] = useState(entry?.note ?? "");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -65,7 +68,7 @@ export function ScheduleDayModal({
     }
   }, [saveState.success, deleteState.success, onClose]);
 
-  const formatted = date.toLocaleDateString("id-ID", {
+  const formatted = date.toLocaleDateString(isEn ? "en-US" : "id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -77,17 +80,17 @@ export function ScheduleDayModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1917]/55 p-4 backdrop-blur-md dark:bg-[#0D0C0B]/75 sm:items-center"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md space-y-5 rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-md space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              Atur Jadwal
+              {isEn ? "Set Schedule" : "Atur Jadwal"}
             </p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink">
               {formatted}
@@ -95,7 +98,7 @@ export function ScheduleDayModal({
           </div>
           <button
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={isEn ? "Close" : "Tutup"}
             className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
           >
             <X size={ICON_SIZE.md} />
@@ -117,14 +120,14 @@ export function ScheduleDayModal({
             <div className="grid grid-cols-2 gap-2">
               <StatusToggle
                 active={isAvailable}
-                activeClass="border-emerald-500 bg-yumm-mint/30 text-emerald-700"
-                label="Tersedia"
+                activeClass="border-emerald-500 bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300"
+                label={isEn ? "Available" : "Tersedia"}
                 onClick={() => setIsAvailable(true)}
               />
               <StatusToggle
                 active={!isAvailable}
                 activeClass="border-yumm-coral bg-yumm-coral/10 text-yumm-coral"
-                label="Tidak tersedia"
+                label={isEn ? "Unavailable" : "Tidak tersedia"}
                 onClick={() => setIsAvailable(false)}
               />
             </div>
@@ -135,7 +138,7 @@ export function ScheduleDayModal({
               htmlFor="note"
               className="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
             >
-              Catatan (opsional)
+              {isEn ? "Note (optional)" : "Catatan (opsional)"}
             </label>
             <textarea
               id="note"
@@ -143,15 +146,20 @@ export function ScheduleDayModal({
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Contoh: Libur nasional, hanya terima pesanan sebelum jam 12"
-              className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+              placeholder={
+                isEn
+                  ? "Example: Public holiday, orders accepted before 12 PM only"
+                  : "Contoh: Libur nasional, hanya terima pesanan sebelum jam 12"
+              }
+              className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
             />
           </div>
 
           {isDefaultState && (
             <div className="rounded-yumm bg-surface-muted px-4 py-3 text-xs text-ink-muted">
-              Menandai tersedia tanpa catatan berarti tanggal ini kembali ke
-              pengaturan default. Tidak ada jadwal khusus yang disimpan.
+              {isEn
+                ? "Marking as available without a note resets this date to the default schedule. No custom entry will be saved."
+                : "Menandai tersedia tanpa catatan berarti tanggal ini kembali ke pengaturan default. Tidak ada jadwal khusus yang disimpan."}
             </div>
           )}
 
@@ -159,14 +167,16 @@ export function ScheduleDayModal({
             <p className="text-xs text-yumm-coral">{error}</p>
           )}
           {success && (
-            <p className="text-xs text-emerald-600">{success}</p>
+            <p className="text-xs text-emerald-600 dark:text-emerald-400">
+              {success}
+            </p>
           )}
 
           <SaveSubmitButton isDefaultState={isDefaultState} />
         </form>
 
         {entry && (
-          <div className="border-t border-neutral-100 pt-4">
+          <div className="border-t border-border-subtle pt-4">
             {!confirmingDelete ? (
               <Button
                 type="button"
@@ -174,7 +184,7 @@ export function ScheduleDayModal({
                 onClick={() => setConfirmingDelete(true)}
                 className="w-full border border-yumm-coral/40 text-yumm-coral hover:bg-yumm-coral/10"
               >
-                Hapus jadwal
+                {isEn ? "Delete schedule" : "Hapus jadwal"}
               </Button>
             ) : (
               <form
@@ -183,8 +193,9 @@ export function ScheduleDayModal({
               >
                 <input type="hidden" name="date" value={dateStr} />
                 <p className="text-xs text-ink">
-                  Jadwal tanggal ini akan dihapus dan kembali ke pengaturan
-                  default.
+                  {isEn
+                    ? "This date's custom schedule will be removed and revert to default."
+                    : "Jadwal tanggal ini akan dihapus dan kembali ke pengaturan default."}
                 </p>
                 {deleteState.error && (
                   <p className="text-xs text-yumm-coral">
@@ -198,7 +209,7 @@ export function ScheduleDayModal({
                     onClick={() => setConfirmingDelete(false)}
                     className="flex-1"
                   >
-                    Batal
+                    {isEn ? "Cancel" : "Batal"}
                   </Button>
                   <DeleteSubmitButton />
                 </div>
@@ -232,7 +243,7 @@ function StatusToggle({
         "rounded-yumm border-2 px-4 py-3 font-display text-sm font-semibold transition-all",
         active
           ? activeClass
-          : "border-neutral-200 bg-white text-ink-muted hover:border-neutral-300"
+          : "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-pink/50"
       )}
     >
       {label}
@@ -242,23 +253,39 @@ function StatusToggle({
 
 function SaveSubmitButton({ isDefaultState }: { isDefaultState: boolean }) {
   const { pending } = useFormStatus();
-  const label = isDefaultState ? "Kembalikan ke default" : "Simpan";
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+  const label = isDefaultState
+    ? isEn
+      ? "Revert to default"
+      : "Kembalikan ke default"
+    : isEn
+      ? "Save"
+      : "Simpan";
   return (
     <Button type="submit" disabled={pending} className="w-full">
-      {pending ? "Menyimpan..." : label}
+      {pending ? (isEn ? "Saving..." : "Menyimpan...") : label}
     </Button>
   );
 }
 
 function DeleteSubmitButton() {
   const { pending } = useFormStatus();
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   return (
     <Button
       type="submit"
       disabled={pending}
       className="flex-1 bg-yumm-coral hover:bg-yumm-coral/80"
     >
-      {pending ? "Menghapus..." : "Ya, hapus"}
+      {pending
+        ? isEn
+          ? "Deleting..."
+          : "Menghapus..."
+        : isEn
+          ? "Yes, delete"
+          : "Ya, hapus"}
     </Button>
   );
 }

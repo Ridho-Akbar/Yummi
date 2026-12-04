@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   getMonthSchedule,
@@ -5,11 +6,15 @@ import {
 } from "@/features/schedule/queries";
 import { ScheduleCalendar } from "@/components/admin/ScheduleCalendar";
 import { BulkScheduleModal } from "@/components/admin/BulkScheduleModal";
-import { getMonthName } from "@/lib/calendar";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata = {
-  title: "Jadwal — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Jadwal — Admin" : "Schedule — Admin",
+  };
+}
 
 interface SchedulePageProps {
   searchParams: Promise<{ year?: string; month?: string }>;
@@ -18,7 +23,9 @@ interface SchedulePageProps {
 export default async function AdminSchedulePage({
   searchParams,
 }: SchedulePageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const isId = locale === "id";
+  const dict = getDictionary(locale);
   const now = new Date();
   const year = params.year ? Number(params.year) : now.getFullYear();
   const month = params.month ? Number(params.month) : now.getMonth();
@@ -34,14 +41,16 @@ export default async function AdminSchedulePage({
   const nextYear = month === 11 ? year + 1 : year;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-            Jadwal
+        <div className="min-w-0">
+          <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
+            {dict.admin.nav.schedule}
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Klik tanggal untuk menandai tersedia atau tidak tersedia.
+          <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
+            {isId
+              ? "Klik tanggal untuk menandai tersedia atau tidak tersedia."
+              : "Click a date to mark kitchen availability or set daily order quotas."}
           </p>
         </div>
 
@@ -49,9 +58,9 @@ export default async function AdminSchedulePage({
           trigger={
             <button
               type="button"
-              className="rounded-yumm border border-neutral-200 px-5 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+              className="whitespace-nowrap rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              Atur rentang tanggal
+              {isId ? "Atur rentang tanggal" : "Bulk date range"}
             </button>
           }
         />
@@ -60,18 +69,18 @@ export default async function AdminSchedulePage({
       <div className="flex items-center justify-between gap-2">
         <Link
           href={`/admin/schedule?year=${prevYear}&month=${prevMonth}`}
-          className="rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          ← Sebelumnya
+          ← <span className="hidden sm:inline">{dict.calendar.prev}</span>
         </Link>
-        <p className="font-display text-sm font-semibold text-ink-muted">
-          {getMonthName(month)} {year}
+        <p className="truncate font-display text-sm font-bold text-ink sm:text-base">
+          {dict.calendar.months[month]} {year}
         </p>
         <Link
           href={`/admin/schedule?year=${nextYear}&month=${nextMonth}`}
-          className="rounded-yumm px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
+          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          Berikutnya →
+          <span className="hidden sm:inline">{dict.calendar.next}</span> →
         </Link>
       </div>
 

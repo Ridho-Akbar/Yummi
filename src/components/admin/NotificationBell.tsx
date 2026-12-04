@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Bell, ShoppingBag, UserCog, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   markNotificationRead,
   markAllNotificationsRead,
@@ -19,6 +20,7 @@ import type {
 interface NotificationBellProps {
   notifications: AdminNotificationItem[];
   unreadCount: number;
+  buttonClassName?: string;
 }
 
 const TYPE_ICONS: Record<NotificationType, typeof ShoppingBag> = {
@@ -29,24 +31,34 @@ const TYPE_ICONS: Record<NotificationType, typeof ShoppingBag> = {
 };
 
 const TYPE_COLORS: Record<NotificationType, string> = {
-  new_order: "bg-yumm-pink/15 text-yumm-pink",
+  new_order: "bg-yumm-pink/15 text-yumm-pink dark:text-[#F07A56]",
   admin_promoted: "bg-yumm-lilac/15 text-yumm-lilac",
   admin_demoted: "bg-yumm-coral/15 text-yumm-coral",
-  system: "bg-yumm-lemon/40 text-ink",
+  system: "bg-amber-500/20 text-amber-700 dark:text-amber-300",
 };
 
 export function NotificationBell({
   notifications,
-  unreadCount,
+  buttonClassName,
 }: NotificationBellProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [localItems, setLocalItems] = useState(notifications);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
+  const [allRead, setAllRead] = useState(false);
+  const [allDeleted, setAllDeleted] = useState(false);
 
-  useEffect(() => {
-    setLocalItems(notifications);
-  }, [notifications]);
+  const localItems = useMemo(() => {
+    if (allDeleted) return [];
+    return notifications
+      .filter((n) => !deletedIds.has(n.id))
+      .map((n) =>
+        allRead || readIds.has(n.id) ? { ...n, isRead: true } : n
+      );
+  }, [notifications, readIds, deletedIds, allRead, allDeleted]);
 
   useEffect(() => {
     if (!open) return;
@@ -64,30 +76,28 @@ export function NotificationBell({
   const currentUnread = localItems.filter((n) => !n.isRead).length;
 
   function handleRead(id: string) {
-    setLocalItems((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-    );
+    setReadIds((prev) => new Set(prev).add(id));
     startTransition(async () => {
       await markNotificationRead(id);
     });
   }
 
   function handleMarkAllRead() {
-    setLocalItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setAllRead(true);
     startTransition(async () => {
       await markAllNotificationsRead();
     });
   }
 
   function handleDelete(id: string) {
-    setLocalItems((prev) => prev.filter((n) => n.id !== id));
+    setDeletedIds((prev) => new Set(prev).add(id));
     startTransition(async () => {
       await deleteNotification(id);
     });
   }
 
   function handleDeleteAll() {
-    setLocalItems([]);
+    setAllDeleted(true);
     startTransition(async () => {
       await deleteAllNotifications();
     });
@@ -104,12 +114,19 @@ export function NotificationBell({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-all hover:scale-105 active:scale-95"
-        aria-label={`Notifikasi${currentUnread > 0 ? `, ${currentUnread} baru` : ""}`}
+        className={cn(
+          "relative flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface-elevated shadow-sm transition-transform hover:scale-105 active:scale-95 lg:h-10 lg:w-10 lg:shadow-md",
+          buttonClassName
+        )}
+        aria-label={
+          isId
+            ? `Notifikasi${currentUnread > 0 ? `, ${currentUnread} baru` : ""}`
+            : `Notifications${currentUnread > 0 ? `, ${currentUnread} unread` : ""}`
+        }
       >
-        <Bell size={ICON_SIZE.lg} className="text-ink" strokeWidth={2.2} />
+        <Bell size={18} className="text-ink lg:h-5 lg:w-5" strokeWidth={2.2} />
         {currentUnread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-yumm-coral px-1 font-display text-[10px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-yumm-coral px-1 font-mono text-[10px] font-bold text-white lg:h-5 lg:min-w-5">
             {currentUnread > 99 ? "99+" : currentUnread}
           </span>
         )}
@@ -117,22 +134,26 @@ export function NotificationBell({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-ink/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-[#1B1917]/55 backdrop-blur-md dark:bg-[#0D0C0B]/75"
           onClick={() => setOpen(false)}
         >
           <aside
             onClick={(e) => e.stopPropagation()}
             className="flex h-full w-full max-w-md flex-col bg-surface shadow-xl"
           >
-            <header className="flex items-center justify-between gap-3 border-b border-neutral-100 bg-white px-5 py-4">
-              <div>
-                <h2 className="font-display text-lg font-bold text-ink">
-                  Notifikasi
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface-elevated px-4 py-3.5 sm:px-5 sm:py-4">
+              <div className="min-w-0">
+                <h2 className="font-display text-base font-bold text-ink sm:text-lg">
+                  {isId ? "Notifikasi" : "Notifications"}
                 </h2>
-                <p className="mt-0.5 text-xs text-ink-muted">
+                <p className="mt-0.5 text-[11px] text-ink-muted sm:text-xs">
                   {currentUnread > 0
-                    ? `${currentUnread} belum dibaca`
-                    : "Semua sudah dibaca"}
+                    ? isId
+                      ? `${currentUnread} belum dibaca`
+                      : `${currentUnread} unread`
+                    : isId
+                    ? "Semua sudah dibaca"
+                    : "All caught up"}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -141,9 +162,9 @@ export function NotificationBell({
                     type="button"
                     onClick={handleMarkAllRead}
                     disabled={isPending}
-                    className="rounded-yumm px-3 py-1.5 font-display text-xs font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50"
+                    className="whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50 sm:px-3 sm:text-xs dark:text-[#F07A56]"
                   >
-                    Tandai dibaca
+                    {isId ? "Tandai dibaca" : "Mark read"}
                   </button>
                 )}
                 {localItems.length > 0 && (
@@ -151,15 +172,16 @@ export function NotificationBell({
                     type="button"
                     onClick={handleDeleteAll}
                     disabled={isPending}
-                    className="rounded-yumm px-3 py-1.5 font-display text-xs font-semibold text-yumm-coral transition-colors hover:bg-yumm-coral/10 disabled:opacity-50"
+                    className="whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-coral transition-colors hover:bg-yumm-coral/10 disabled:opacity-50 sm:px-3 sm:text-xs"
                   >
-                    Hapus semua
+                    {isId ? "Hapus semua" : "Clear all"}
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Tutup"
-                  className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
+                  aria-label={isId ? "Tutup" : "Close"}
+                  className="rounded-xl p-1.5 text-ink-muted transition-colors hover:bg-surface-muted sm:p-2"
                 >
                   <X size={ICON_SIZE.md} />
                 </button>
@@ -169,18 +191,20 @@ export function NotificationBell({
             <div className="scrollbar-yumm flex-1 overflow-y-auto">
               {localItems.length === 0 ? (
                 <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-muted">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-muted">
                     <Bell size={28} className="text-ink-muted" />
                   </div>
                   <p className="mt-4 font-display text-base font-semibold text-ink">
-                    Tidak ada notifikasi
+                    {isId ? "Tidak ada notifikasi" : "No notifications"}
                   </p>
                   <p className="mt-1 text-sm text-ink-muted">
-                    Aktivitas terbaru akan muncul di sini.
+                    {isId
+                      ? "Aktivitas terbaru akan muncul di sini."
+                      : "Recent kitchen updates will appear here."}
                   </p>
                 </div>
               ) : (
-                <div className="space-y-1 p-5">
+                <div className="space-y-2 p-5">
                   {localItems.map((n) => {
                     const Icon = TYPE_ICONS[n.type] ?? AlertTriangle;
                     const colorClass =
@@ -189,15 +213,15 @@ export function NotificationBell({
                       <div
                         key={n.id}
                         className={cn(
-                          "group relative rounded-yumm border border-neutral-100 bg-white p-3",
+                          "group relative rounded-2xl border border-border-subtle bg-surface-elevated p-3.5",
                           "transition-colors hover:border-yumm-pink/40",
-                          !n.isRead && "bg-yumm-pink/[0.03]"
+                          !n.isRead && "bg-yumm-pink/[0.04]"
                         )}
                       >
                         <div className="flex gap-3">
                           <span
                             className={cn(
-                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
                               colorClass
                             )}
                           >
@@ -218,20 +242,23 @@ export function NotificationBell({
                               </p>
                             )}
                             <p className="mt-1 text-[10px] text-ink-muted">
-                              {new Date(n.createdAt).toLocaleString("id-ID", {
-                                day: "numeric",
-                                month: "short",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
+                              {new Date(n.createdAt).toLocaleString(
+                                isId ? "id-ID" : "en-US",
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
                             </p>
                             {n.linkUrl && (
                               <button
                                 type="button"
                                 onClick={() => handleNavigate(n)}
-                                className="mt-1.5 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline"
+                                className="mt-1.5 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
                               >
-                                Lihat →
+                                {isId ? "Lihat →" : "Open →"}
                               </button>
                             )}
                           </div>
@@ -239,8 +266,8 @@ export function NotificationBell({
                         <button
                           type="button"
                           onClick={() => handleDelete(n.id)}
-                          aria-label="Hapus"
-                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full text-ink-muted opacity-0 transition-all hover:bg-surface-muted focus:opacity-100 group-hover:opacity-100"
+                          aria-label={isId ? "Hapus" : "Delete"}
+                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-ink-muted opacity-0 transition-all hover:bg-surface-muted focus:opacity-100 group-hover:opacity-100"
                         >
                           <X size={12} strokeWidth={2.5} />
                         </button>

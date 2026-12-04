@@ -11,7 +11,6 @@ import { getOrderPasswordHash } from "@/features/site/queries";
 import { notifyNewOrder } from "@/lib/telegram";
 import { revalidatePath } from "next/cache";
 import { createOrderSchema, type OrderItemInput } from "./schema";
-import { toDateString } from "@/lib/calendar";
 
 export interface CreateOrderState {
   error?: string;
@@ -265,29 +264,45 @@ async function createCapacityAlerts(
   orderDate: string
 ): Promise<void> {
   const uniqueIds = Array.from(new Set(productIds));
+  if (uniqueIds.length === 0) return;
 
-  for (const productId of uniqueIds) {
-    const { data, error } = await supabase.rpc("check_and_create_capacity_alert", {
-      p_product_id: productId,
-      p_order_date: orderDate,
-    });
+  const checks = await Promise.all(
+    uniqueIds.map((productId) =>
+      supabase.rpc("check_and_create_capacity_alert", {
+        p_product_id: productId,
+        p_order_date: orderDate,
+      })
+    )
+  );
 
-    if (error) continue;
-
-    const result = data as { alert?: boolean; product_name?: string; used?: number; capacity?: number; utilization?: number } | null;
-    if (!result || !result.alert) continue;
+  const notifications = checks.flatMap(({ data, error }) => {
+    if (error) return [];
+    const result = data as {
+      alert?: boolean;
+      product_name?: string;
+      used?: number;
+      capacity?: number;
+      utilization?: number;
+    } | null;
+    if (!result || !result.alert) return [];
 
     const used = result.used ?? 0;
     const capacity = result.capacity ?? 0;
     const percent = Math.round((result.utilization ?? 0) * 100);
 
-    try {
-      await supabase.from("notifications").insert({
+    return [
+      {
         type: "system",
         title: `${result.product_name ?? "Produk"} hampir limit`,
         body: `${used} dari ${capacity} (${percent}%) untuk ${orderDate}.`,
         link_url: "/admin",
-      });
+      },
+    ];
+  });
+
+  if (notifications.length > 0) {
+    try {
+      await supabase.from("notifications").insert(notifications);
     } catch (notifyErr) {
       console.error("[createCapacityAlerts] Failed to insert notification:", notifyErr);
     }

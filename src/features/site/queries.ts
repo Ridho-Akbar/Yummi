@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import {
   SETTINGS_DEFAULTS,
@@ -7,13 +8,14 @@ import {
   type HeroContent,
   type WhyChooseItem,
   type HowToOrderItem,
+  type TestimonialItem,
   type WhatsappConfig,
   type FooterContent,
   type HomepageConfig,
   type OrderAccess,
 } from "./types";
 
-async function readSettings(): Promise<Record<string, unknown>> {
+const readSettings = cache(async (): Promise<Record<string, unknown>> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("site_settings")
@@ -26,9 +28,10 @@ async function readSettings(): Promise<Record<string, unknown>> {
     map[row.key] = row.value;
   }
   return map;
-}
+});
 
 function mergeSettings(raw: Record<string, unknown>): SiteSettings {
+  const rawHero = (raw.hero as Partial<HeroContent> | undefined) ?? {};
   return {
     storeInfo: {
       ...SETTINGS_DEFAULTS.storeInfo,
@@ -36,7 +39,9 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
     },
     hero: {
       ...SETTINGS_DEFAULTS.hero,
-      ...(raw.hero as Partial<HeroContent> | undefined),
+      ...rawHero,
+      metrics: Array.isArray(rawHero.metrics) ? rawHero.metrics : [],
+      promises: Array.isArray(rawHero.promises) ? rawHero.promises : [],
     },
     whyChoose: Array.isArray(raw.why_choose)
       ? (raw.why_choose as WhyChooseItem[])
@@ -44,6 +49,9 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
     howToOrder: Array.isArray(raw.how_to_order)
       ? (raw.how_to_order as HowToOrderItem[])
       : SETTINGS_DEFAULTS.howToOrder,
+    testimonials: Array.isArray(raw.testimonials)
+      ? (raw.testimonials as TestimonialItem[])
+      : SETTINGS_DEFAULTS.testimonials,
     whatsapp: {
       ...SETTINGS_DEFAULTS.whatsapp,
       ...(raw.whatsapp as Partial<WhatsappConfig> | undefined),
@@ -63,23 +71,16 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
   };
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const raw = await readSettings();
   return mergeSettings(raw);
-}
+});
 
 export async function getSiteSettingsRaw(): Promise<Record<string, unknown>> {
   return readSettings();
 }
 
 export async function getOrderPasswordHash(): Promise<string> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "order_access")
-    .maybeSingle();
-
-  const value = (data?.value as { passwordHash?: string } | null) ?? null;
-  return value?.passwordHash ?? "";
+  const settings = await getSiteSettings();
+  return settings.orderAccess.passwordHash ?? "";
 }

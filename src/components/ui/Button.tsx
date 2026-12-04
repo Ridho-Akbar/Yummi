@@ -9,9 +9,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-yumm-pink text-white hover:bg-yumm-coral focus-visible:ring-yumm-pink",
+    "bg-yumm-pink text-white hover:bg-[#a83415] dark:hover:bg-[#ea613b] focus-visible:ring-yumm-pink",
   secondary:
-    "bg-yumm-lilac text-white hover:bg-yumm-pink focus-visible:ring-yumm-lilac",
+    "border border-border-subtle bg-surface-elevated text-ink hover:bg-surface-muted focus-visible:ring-yumm-pink",
   ghost:
     "bg-transparent text-ink hover:bg-surface-muted focus-visible:ring-ink-muted",
 };
@@ -26,10 +26,10 @@ export function Button({
       {...props}
       className={cn(
         "inline-flex items-center justify-center gap-2",
-        "rounded-yumm px-5 py-2.5",
-        "font-display font-semibold text-sm",
+        "rounded-xl px-5 py-2.5",
+        "font-display text-sm font-semibold",
         "transition-colors duration-200",
-        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2",
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
         "disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         className

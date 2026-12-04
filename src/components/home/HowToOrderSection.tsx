@@ -1,63 +1,70 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { HowToOrderItem } from "@/features/site/types";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 interface HowToOrderSectionProps {
   items: HowToOrderItem[];
+  dict: Dictionary;
 }
 
-export function HowToOrderSection({ items }: HowToOrderSectionProps) {
-  if (items.length === 0) return null;
+export function HowToOrderSection({ items, dict }: HowToOrderSectionProps) {
+  const list = items.length > 0 ? items : [...dict.howToOrder.defaultItems];
 
   return (
-    <section className="bg-yumm-pink/10 px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-14 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Cara Mudah <span className="text-yumm-pink">Pesan</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Hanya butuh beberapa langkah sederhana untuk memulai pesananmu.
-          </p>
+    <section
+      id="cara-pesan"
+      className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-8 sm:px-6 sm:py-16 lg:py-20"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-5 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 max-w-2xl">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+              {dict.howToOrder.kicker}
+            </p>
+            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+              {dict.howToOrder.title}
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:mt-2 sm:text-sm md:text-base">
+              {dict.howToOrder.subtitle}
+            </p>
+          </div>
+
+          <Link
+            href="/order"
+            className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl bg-yumm-pink px-4 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:h-11 sm:self-auto sm:px-5 sm:text-sm"
+          >
+            {dict.howToOrder.cta}
+            <ArrowRight size={15} strokeWidth={2.2} />
+          </Link>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item, index) => (
+        <div
+          className={cn(
+            "grid gap-2.5 sm:grid-cols-2 sm:gap-4",
+            list.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+          )}
+        >
+          {list.map((item, index) => (
             <div
-              key={index}
-              className="group relative overflow-hidden rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-yumm-pink/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:ring-yumm-pink/40"
+              key={`${item.title}-${index}`}
+              className="flex min-w-0 items-start gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 sm:block sm:p-5"
             >
-              {/* Angka Raksasa Transparan di Latar Belakang (Watermark) */}
-              <span
-                aria-hidden
-                className="absolute -right-2 -top-6 font-display text-8xl font-black tracking-tighter text-yumm-pink/5 transition-colors duration-300 group-hover:text-yumm-pink/10"
-              >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/12 font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:inline-flex sm:h-auto sm:w-auto sm:bg-transparent sm:p-0 sm:uppercase sm:tracking-widest">
+                <span className="hidden sm:inline">{dict.howToOrder.stepPrefix} </span>
                 {String(index + 1).padStart(2, "0")}
               </span>
-
-              {/* Konten di Atas Watermark */}
-              <div className="relative">
-                <span className="font-display text-xs font-bold uppercase tracking-widest text-yumm-pink">
-                  Langkah {index + 1}
-                </span>
-                <h3 className="mt-2 font-display text-lg font-bold text-ink">
+              <div className="min-w-0 flex-1 sm:mt-2.5">
+                <h3 className="break-words font-display text-sm font-bold text-ink sm:text-base">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                <p className="mt-1 break-words text-xs leading-relaxed text-ink-muted sm:mt-1.5 sm:text-sm">
                   {item.desc}
                 </p>
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="mt-14 text-center">
-          {/* Tombol dikembalikan ke style standar (Pink) */}
-          <Link
-            href="/order"
-            className="inline-flex items-center justify-center rounded-full bg-yumm-pink px-8 py-3.5 font-display text-sm font-semibold text-white shadow-lg shadow-yumm-pink/25 transition-all hover:-translate-y-0.5 hover:bg-yumm-coral"
-          >
-            Mulai pesan sekarang
-          </Link>
         </div>
       </div>
     </section>

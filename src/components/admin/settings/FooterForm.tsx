@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateFooter,
   type SettingsState,
@@ -18,19 +19,21 @@ const initialState: SettingsState = {};
 
 export function FooterForm({ initial }: FooterFormProps) {
   const [state, formAction] = useActionState(updateFooter, initialState);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
     >
       <header>
-        <h2 className="font-display text-base font-bold text-ink">
-          Footer
-        </h2>
+        <h2 className="font-display text-base font-bold text-ink">Footer</h2>
         <p className="mt-1 text-xs text-ink-muted">
-          Teks yang tampil di bagian paling bawah halaman depan.
+          {isId
+            ? "Teks yang tampil di bagian paling bawah halaman depan."
+            : "Copy displayed at the bottom of the storefront."}
         </p>
       </header>
 
@@ -40,25 +43,27 @@ export function FooterForm({ initial }: FooterFormProps) {
             htmlFor="tagline"
             className="block font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
           >
-            Tagline footer
+            {isId ? "Tagline footer" : "Footer Tagline"}
           </label>
           <input
             id="tagline"
             name="tagline"
             type="text"
             defaultValue={initial.tagline}
-            placeholder="Kue buatan tangan, dibuat segar untuk setiap acara."
+            placeholder={
+              isId
+                ? "Masakan segar rumahan & katering untuk setiap momen spesial."
+                : "Freshly cooked daily meals & catering for every occasion."
+            }
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.tagline && "border-yumm-coral"
             )}
           />
           {fieldErrors.tagline && (
-            <p className="text-xs text-yumm-coral">
-              {fieldErrors.tagline[0]}
-            </p>
+            <p className="text-xs text-yumm-coral">{fieldErrors.tagline[0]}</p>
           )}
         </div>
 
@@ -74,17 +79,18 @@ export function FooterForm({ initial }: FooterFormProps) {
             name="copyright"
             type="text"
             defaultValue={initial.copyright}
-            placeholder="©Copyright 2026"
+            placeholder="© 2026 Yumm! Kitchen"
             className={cn(
-              "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+              "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
               "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
               fieldErrors.copyright && "border-yumm-coral"
             )}
           />
           <p className="text-xs text-ink-muted">
-            Nama toko, alamat, dan jam buka diambil otomatis dari pengaturan
-            Info Toko.
+            {isId
+              ? "Nama toko, alamat, dan jam buka diambil otomatis dari pengaturan Info Toko."
+              : "Store name, address, and opening hours are pulled automatically from Store Info."}
           </p>
           {fieldErrors.copyright && (
             <p className="text-xs text-yumm-coral">
@@ -100,23 +106,26 @@ export function FooterForm({ initial }: FooterFormProps) {
         </div>
       )}
       {state.success && (
-        <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {state.success}
         </div>
       )}
 
       <div className="flex justify-end">
-        <SubmitButton />
+        <SubmitButton
+          savingLabel={isId ? "Menyimpan..." : "Saving..."}
+          label={isId ? "Simpan" : "Save"}
+        />
       </div>
     </form>
   );
 }
 
-function SubmitButton() {
+function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

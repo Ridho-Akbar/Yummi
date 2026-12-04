@@ -7,6 +7,7 @@ import {
   Heart,
   ListOrdered,
   MessageCircle,
+  MessageSquareQuote,
   PanelBottom,
   LayoutGrid,
   Share2,
@@ -17,76 +18,155 @@ import {
   Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const NAV_GROUPS = [
-  {
-    title: "Profil & Kontak",
-    items: [
-      { key: "store", label: "Info Toko", Icon: Store, desc: "Nama, alamat, jam buka" },
-      { key: "whatsapp", label: "WhatsApp", Icon: MessageCircle, desc: "Nomor chat & tombol" },
-      { key: "social", label: "Sosial Media", Icon: Share2, desc: "Instagram, TikTok, dll" },
-    ],
-  },
-  {
-    title: "Halaman Depan",
-    items: [
-      { key: "hero", label: "Bagian Hero", Icon: Sparkles, desc: "Judul utama paling atas" },
-      { key: "why", label: "Kenapa Pilih", Icon: Heart, desc: "Alasan pelanggan memilih" },
-      { key: "how", label: "Cara Pesan", Icon: ListOrdered, desc: "Langkah-langkah pesan" },
-      { key: "homepage", label: "Pengaturan Produk", Icon: LayoutGrid, desc: "Jumlah produk yang tampil" },
-      { key: "pins", label: "Pin Produk", Icon: Star, desc: "Pilih produk unggulan" },
-      { key: "faq", label: "FAQ", Icon: HelpCircle, desc: "Pertanyaan umum pelanggan" },
-      { key: "footer", label: "Footer", Icon: PanelBottom, desc: "Teks paling bawah" },
-    ],
-  },
-  {
-    title: "Halaman Menu",
-    items: [
-      { key: "carousel", label: "Carousel Menu", Icon: ImageIcon, desc: "Gambar promo halaman menu" },
-    ],
-  },
-  {
-    title: "Sistem & Keamanan",
-    items: [
-      { key: "security", label: "Keamanan", Icon: Lock, desc: "Sandi akses pesanan" },
-      { key: "audit", label: "Riwayat", Icon: History, desc: "Catatan perubahan" },
-    ],
-  },
-];
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface SettingsTabsProps {
   current: string;
+  onSelectTab?: (tabKey: string) => void;
 }
 
-export function SettingsTabs({ current }: SettingsTabsProps) {
+export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const navGroups = [
+    {
+      title: isId ? "Profil & Kontak" : "Profile & Contact",
+      items: [
+        {
+          key: "store",
+          label: isId ? "Info & Logo" : "Store & Logo",
+          Icon: Store,
+          desc: isId ? "Nama, logo, alamat, jam" : "Name, logo, hours",
+        },
+        {
+          key: "whatsapp",
+          label: "WhatsApp",
+          Icon: MessageCircle,
+          desc: isId ? "Nomor chat & tombol" : "Chat URL & button",
+        },
+        {
+          key: "social",
+          label: isId ? "Sosial Media" : "Social Links",
+          Icon: Share2,
+          desc: "Instagram, TikTok, etc.",
+        },
+      ],
+    },
+    {
+      title: isId ? "Halaman Depan" : "Storefront Content",
+      items: [
+        {
+          key: "hero",
+          label: isId ? "Bagian Hero" : "Hero Section",
+          Icon: Sparkles,
+          desc: isId ? "Judul, foto & metrik" : "Headline, photo & metrics",
+        },
+        {
+          key: "why",
+          label: isId ? "Keunggulan" : "Why Choose",
+          Icon: Heart,
+          desc: isId ? "Alasan pelanggan memilih" : "Value propositions",
+        },
+        {
+          key: "testimonials",
+          label: isId ? "Testimoni" : "Testimonials",
+          Icon: MessageSquareQuote,
+          desc: isId ? "Ulasan pelanggan" : "Customer reviews",
+        },
+        {
+          key: "how",
+          label: isId ? "Cara Pesan" : "How to Order",
+          Icon: ListOrdered,
+          desc: isId ? "Langkah pemesanan" : "Pre-order steps",
+        },
+        {
+          key: "homepage",
+          label: isId ? "Tampilan Menu" : "Featured Counts",
+          Icon: LayoutGrid,
+          desc: isId ? "Jumlah produk tampil" : "Homepage menu limits",
+        },
+        {
+          key: "pins",
+          label: isId ? "Pin Produk" : "Pinned Dishes",
+          Icon: Star,
+          desc: isId ? "Pilih menu unggulan" : "Highlight featured dishes",
+        },
+        {
+          key: "faq",
+          label: "FAQ",
+          Icon: HelpCircle,
+          desc: isId ? "Pertanyaan umum" : "Frequently asked questions",
+        },
+        {
+          key: "footer",
+          label: "Footer",
+          Icon: PanelBottom,
+          desc: isId ? "Teks bawah halaman" : "Tagline & copyright",
+        },
+      ],
+    },
+    {
+      title: isId ? "Halaman Menu" : "Menu Page",
+      items: [
+        {
+          key: "carousel",
+          label: isId ? "Carousel Menu" : "Menu Carousel",
+          Icon: ImageIcon,
+          desc: isId ? "Banner promo menu" : "Promo banners",
+        },
+      ],
+    },
+    {
+      title: isId ? "Sistem & Keamanan" : "Security & Logs",
+      items: [
+        {
+          key: "security",
+          label: isId ? "Keamanan" : "Security",
+          Icon: Lock,
+          desc: isId ? "Sandi akses pesanan" : "Guest order passcode",
+        },
+        {
+          key: "audit",
+          label: isId ? "Riwayat" : "Audit Log",
+          Icon: History,
+          desc: isId ? "Catatan perubahan" : "Change history",
+        },
+      ],
+    },
+  ];
+
   return (
     <>
-      {/* MOBILE: Horizontal Scroll */}
-      <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto pb-2 lg:hidden">
-        {NAV_GROUPS.flatMap((g) => g.items).map((tab) => {
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
+        {navGroups.flatMap((g) => g.items).map((tab) => {
           const active = current === tab.key;
           return (
             <Link
               key={tab.key}
               href={`/admin/settings?tab=${tab.key}`}
+              onClick={(e) => {
+                if (!onSelectTab) return;
+                e.preventDefault();
+                onSelectTab(tab.key);
+              }}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2",
                 "font-display text-xs font-semibold transition-colors",
                 active
-                  ? "bg-yumm-pink text-white shadow-md shadow-yumm-pink/20"
-                  : "bg-white text-ink-muted hover:bg-surface-muted hover:text-ink"
+                  ? "bg-yumm-pink text-white shadow-sm shadow-yumm-pink/20"
+                  : "border border-border-subtle bg-surface-elevated text-ink-muted hover:bg-surface-muted hover:text-ink"
               )}
             >
-              <tab.Icon size={14} strokeWidth={active ? 2.5 : 2} />
+              <tab.Icon size={13} strokeWidth={active ? 2.5 : 2} />
               {tab.label}
             </Link>
           );
         })}
       </div>
 
-      {/* DESKTOP: Vertical Sidebar dengan Scroll Mandiri */}
-      <nav className="scrollbar-yumm sticky top-8 hidden max-h-[calc(100vh-6rem)] w-64 shrink-0 flex-col gap-6 overflow-y-auto pb-8 pr-2 lg:flex">
-        {NAV_GROUPS.map((group) => (
+      <nav className="scrollbar-yumm sticky top-8 hidden max-h-[calc(100vh-6rem)] w-64 shrink-0 flex-col gap-5 overflow-y-auto pb-8 pr-2 lg:flex">
+        {navGroups.map((group) => (
           <div key={group.title} className="space-y-1">
             <h3 className="px-3 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
               {group.title}
@@ -97,9 +177,14 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
                 <Link
                   key={tab.key}
                   href={`/admin/settings?tab=${tab.key}`}
+                  onClick={(e) => {
+                    if (!onSelectTab) return;
+                    e.preventDefault();
+                    onSelectTab(tab.key);
+                  }}
                   className={cn(
                     "group flex items-start gap-3 rounded-yumm px-3 py-2.5 transition-colors",
-                    active ? "bg-yumm-pink/10" : "hover:bg-white"
+                    active ? "bg-yumm-pink/10" : "hover:bg-surface-elevated"
                   )}
                 >
                   <div
@@ -107,7 +192,7 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
                       "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
                       active
                         ? "bg-yumm-pink text-white"
-                        : "bg-surface-muted text-ink-muted group-hover:bg-neutral-200"
+                        : "bg-surface-muted text-ink-muted group-hover:bg-border-subtle"
                     )}
                   >
                     <tab.Icon size={14} strokeWidth={2.5} />
@@ -116,7 +201,7 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
                     <p
                       className={cn(
                         "font-display text-sm font-bold",
-                        active ? "text-yumm-pink" : "text-ink"
+                        active ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink"
                       )}
                     >
                       {tab.label}

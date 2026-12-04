@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
 import { saveFaqList, type FaqState } from "@/features/faqs/actions";
@@ -25,6 +26,8 @@ function toDraft(faqs: Faq[]): FaqDraft[] {
 }
 
 export function FaqManager({ initial }: FaqManagerProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [state, formAction] = useActionState(saveFaqList, initialState);
   const [items, setItems] = useState<FaqDraft[]>(toDraft(initial));
 
@@ -70,9 +73,11 @@ export function FaqManager({ initial }: FaqManagerProps) {
   return (
     <form action={formAction} className="space-y-4">
       {items.length === 0 ? (
-        <div className="rounded-yumm-lg border border-dashed border-neutral-200 bg-white px-4 py-12 text-center">
+        <div className="rounded-yumm-lg border border-dashed border-border-subtle bg-surface-elevated px-4 py-12 text-center">
           <p className="text-sm text-ink-muted">
-            Belum ada FAQ. Tambah pertanyaan pertama.
+            {isEn
+              ? "No FAQs yet. Add your first question."
+              : "Belum ada FAQ. Tambah pertanyaan pertama."}
           </p>
         </div>
       ) : (
@@ -81,11 +86,17 @@ export function FaqManager({ initial }: FaqManagerProps) {
             <div
               key={index}
               className={cn(
-                "rounded-yumm-lg border bg-white p-4 shadow-sm transition-opacity",
-                item.isActive ? "border-neutral-100" : "border-neutral-100 opacity-60"
+                "rounded-yumm-lg border bg-surface-elevated p-4 shadow-sm transition-opacity",
+                item.isActive
+                  ? "border-border-subtle"
+                  : "border-border-subtle opacity-60"
               )}
             >
-              <input type="hidden" name={`items[${index}].id`} value={item.id ?? ""} />
+              <input
+                type="hidden"
+                name={`items[${index}].id`}
+                value={item.id ?? ""}
+              />
 
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -101,7 +112,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     type="button"
                     onClick={() => moveUp(index)}
                     disabled={index === 0}
-                    aria-label="Naikkan"
+                    aria-label={isEn ? "Move up" : "Naikkan"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ChevronUp size={14} strokeWidth={2.5} />
@@ -110,7 +121,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     type="button"
                     onClick={() => moveDown(index)}
                     disabled={index === items.length - 1}
-                    aria-label="Turunkan"
+                    aria-label={isEn ? "Move down" : "Turunkan"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ChevronDown size={14} strokeWidth={2.5} />
@@ -118,7 +129,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
-                    aria-label="Hapus FAQ"
+                    aria-label={isEn ? "Delete FAQ" : "Hapus FAQ"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-yumm-coral transition-colors hover:bg-yumm-coral/10"
                   >
                     <Trash2 size={14} strokeWidth={2.2} />
@@ -132,7 +143,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     htmlFor={`faq-${index}-question`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    Pertanyaan
+                    {isEn ? "Question" : "Pertanyaan"}
                   </label>
                   <input
                     id={`faq-${index}-question`}
@@ -142,8 +153,12 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     onChange={(e) =>
                       updateItem(index, "question", e.target.value)
                     }
-                    placeholder="Contoh: Bagaimana cara pesan?"
-                    className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+                    placeholder={
+                      isEn
+                        ? "Example: How do I place an order?"
+                        : "Contoh: Bagaimana cara pesan?"
+                    }
+                    className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
 
@@ -152,7 +167,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     htmlFor={`faq-${index}-answer`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    Jawaban
+                    {isEn ? "Answer" : "Jawaban"}
                   </label>
                   <textarea
                     id={`faq-${index}-answer`}
@@ -162,8 +177,12 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     onChange={(e) =>
                       updateItem(index, "answer", e.target.value)
                     }
-                    placeholder="Jawaban singkat dan jelas"
-                    className="w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
+                    placeholder={
+                      isEn
+                        ? "Clear and concise answer"
+                        : "Jawaban singkat dan jelas"
+                    }
+                    className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
 
@@ -175,10 +194,12 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     onChange={(e) =>
                       updateItem(index, "isActive", e.target.checked)
                     }
-                    className="h-4 w-4 rounded border-neutral-300 text-yumm-pink focus:ring-yumm-pink"
+                    className="h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
                   />
                   <span className="text-xs text-ink-muted">
-                    Tampilkan di halaman depan
+                    {isEn
+                      ? "Show on homepage"
+                      : "Tampilkan di halaman depan"}
                   </span>
                 </label>
               </div>
@@ -191,16 +212,17 @@ export function FaqManager({ initial }: FaqManagerProps) {
         <button
           type="button"
           onClick={addItem}
-          className="flex w-full items-center justify-center gap-2 rounded-yumm border-2 border-dashed border-neutral-200 bg-white py-3 font-display text-sm font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+          className="flex w-full items-center justify-center gap-2 rounded-yumm border-2 border-dashed border-border-subtle bg-surface-elevated py-3 font-display text-sm font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
         >
           <Plus size={ICON_SIZE.sm} strokeWidth={2.5} />
-          Tambah FAQ
+          {isEn ? "Add FAQ" : "Tambah FAQ"}
         </button>
       )}
 
-      <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-yumm-lg border border-neutral-100 bg-white/95 p-4 shadow-lg backdrop-blur-sm">
+      <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-yumm-lg border border-border-subtle bg-surface-elevated/95 p-4 shadow-lg backdrop-blur-sm">
         <p className="text-xs text-ink-muted">
-          {items.length} FAQ · {items.filter((i) => i.isActive).length} aktif
+          {items.length} FAQ · {items.filter((i) => i.isActive).length}{" "}
+          {isEn ? "active" : "aktif"}
         </p>
 
         {state.error && (
@@ -209,7 +231,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
           </div>
         )}
         {state.success && (
-          <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
             {state.success}
           </div>
         )}
@@ -224,9 +246,18 @@ export function FaqManager({ initial }: FaqManagerProps) {
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan semua"}
+      {pending
+        ? isEn
+          ? "Saving..."
+          : "Menyimpan..."
+        : isEn
+          ? "Save all"
+          : "Simpan semua"}
     </Button>
   );
 }

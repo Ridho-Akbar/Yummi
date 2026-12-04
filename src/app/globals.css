@@ -1,38 +1,111 @@
 @import "tailwindcss";
 
-@theme {
-  /* Warna colorful untuk brand */
-  --color-yumm-pink: oklch(0.72 0.18 350);
-  --color-yumm-peach: oklch(0.82 0.14 45);
-  --color-yumm-lilac: oklch(0.75 0.15 290);
-  --color-yumm-mint: oklch(0.85 0.12 165);
-  --color-yumm-lemon: oklch(0.92 0.16 95);
-  --color-yumm-coral: oklch(0.75 0.18 25);
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-surface: oklch(0.99 0.005 90);
-  --color-surface-muted: oklch(0.96 0.01 90);
-  --color-ink: oklch(0.25 0.02 290);
-  --color-ink-muted: oklch(0.55 0.02 290);
+:root {
+  --surface: #faf8f4;
+  --surface-elevated: #ffffff;
+  --surface-muted: #f2eee6;
+  --border-subtle: #e5dfd3;
+  --ink: #1b1917;
+  --ink-muted: #57524b;
 
-  --radius-yumm: 1.25rem;
-  --radius-yumm-lg: 2rem;
+  /* Culinary terracotta & spice palette */
+  --brand-primary: #c8431f;
+  --brand-primary-hover: #a83415;
+  --brand-coral: #d95d39;
+  --brand-sage: #1f7a5a;
+  --brand-amber: #b45309;
+  --brand-plum: #6d4c7d;
 
-  --font-display: var(--font-fredoka), system-ui, sans-serif;
-  --font-body: var(--font-nunito), system-ui, sans-serif;
-
-  /* Scrollbar tokens */
-  --color-scrollbar-track: oklch(0.96 0.01 90);  
-  --color-scrollbar-thumb: oklch(0.72 0.18 350 / 0.25);  
-  --color-scrollbar-thumb-hover: oklch(0.72 0.18 350 / 0.35);     
+  --scrollbar-track: #f2eee6;
+  --scrollbar-thumb: rgba(200, 67, 31, 0.25);
+  --scrollbar-thumb-hover: rgba(200, 67, 31, 0.42);
 }
 
-@layer base { 
-  body { 
-    @apply bg-surface text-ink font-body antialiased; 
-  }  
+.dark {
+  --surface: #121110;
+  --surface-elevated: #1b1917;
+  --surface-muted: #24211d;
+  --border-subtle: #312c26;
+  --ink: #f5f2eb;
+  --ink-muted: #b0a99e;
 
-  /* Cursor pointer untuk elemen interaktif */
-  button:not(:disabled), 
+  --brand-primary: #d94e28;
+  --brand-primary-hover: #ea613b;
+  --brand-coral: #ea6f48;
+  --brand-sage: #38b288;
+  --brand-amber: #eab308;
+  --brand-plum: #a88bc0;
+
+  --scrollbar-track: #1b1917;
+  --scrollbar-thumb: rgba(234, 111, 72, 0.3);
+  --scrollbar-thumb-hover: rgba(234, 111, 72, 0.48);
+}
+
+@theme inline {
+  --color-yumm-pink: var(--brand-primary);
+  --color-yumm-peach: var(--brand-coral);
+  --color-yumm-lilac: var(--brand-plum);
+  --color-yumm-mint: var(--brand-sage);
+  --color-yumm-lemon: var(--brand-amber);
+  --color-yumm-coral: var(--brand-coral);
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+
+  --radius-yumm: 1rem;
+  --radius-yumm-lg: 1.5rem;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-scrollbar-track: var(--scrollbar-track);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
+  --color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-surface text-ink font-body antialiased transition-colors duration-200;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  button:not(:disabled),
   [type="button"]:not(:disabled),
   [type="submit"]:not(:disabled),
   [type="reset"]:not(:disabled) {
@@ -53,13 +126,11 @@
     cursor: pointer;
   }
 
-  /* Scrollbar custom untuk Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 
-  /* Scrollbar custom untuk WebKit (Chrome, Safari, Edge) */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -70,34 +141,41 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--color-scrollbar-thumb);
+    background-color: var(--scrollbar-thumb);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
-    transition: background-color 200ms ease; 
+    transition: background-color 200ms ease;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-scrollbar-thumb-hover);
+    background-color: var(--scrollbar-thumb-hover);
   }
 
   ::-webkit-scrollbar-corner {
     background: transparent;
   }
 
-  /* Scrollbar untuk elemen dengan scroll sendiri (modal, dropdown) */
   .scrollbar-yumm::-webkit-scrollbar {
     width: 8px;
   }
 
   .scrollbar-yumm::-webkit-scrollbar-thumb {
-    background-color: var(--color-scrollbar-thumb);
+    background-color: var(--scrollbar-thumb);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
 
   .scrollbar-yumm::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-scrollbar-thumb-hover);
-  } 
-}  
+    background-color: var(--scrollbar-thumb-hover);
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

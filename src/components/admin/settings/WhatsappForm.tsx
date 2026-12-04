@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateWhatsapp,
   type SettingsState,
@@ -18,19 +19,23 @@ const initialState: SettingsState = {};
 
 export function WhatsappForm({ initial }: WhatsappFormProps) {
   const [state, formAction] = useActionState(updateWhatsapp, initialState);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
           WhatsApp
         </h2>
         <p className="mt-1 text-xs text-ink-muted">
-          Konfigurasi tombol WhatsApp mengambang di halaman depan.
+          {isId
+            ? "Konfigurasi tombol WhatsApp mengambang di halaman depan."
+            : "Configure the floating WhatsApp chat button on the storefront."}
         </p>
       </header>
 
@@ -39,7 +44,7 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
           htmlFor="url"
           className="block font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
         >
-          URL WhatsApp
+          {isId ? "URL WhatsApp" : "WhatsApp URL"}
         </label>
         <input
           id="url"
@@ -48,36 +53,45 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
           defaultValue={initial.url}
           placeholder="https://wa.me/6281234567890"
           className={cn(
-            "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+            "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
             "font-body text-sm text-ink placeholder:text-ink-muted/50",
             "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
             fieldErrors.url && "border-yumm-coral"
           )}
         />
         <p className="text-xs text-ink-muted">
-          Format: <code>https://wa.me/62...</code> atau{" "}
-          <code>https://wa.me/62...?text=...</code> untuk pesan otomatis.
+          {isId ? (
+            <>
+              Format: <code>https://wa.me/62...</code> atau{" "}
+              <code>https://wa.me/62...?text=...</code> untuk pesan otomatis.
+            </>
+          ) : (
+            <>
+              Format: <code>https://wa.me/62...</code> or{" "}
+              <code>https://wa.me/62...?text=...</code> for a pre-filled message.
+            </>
+          )}
         </p>
         {fieldErrors.url && (
           <p className="text-xs text-yumm-coral">{fieldErrors.url[0]}</p>
         )}
       </div>
 
-      <label className="flex items-start gap-3 rounded-yumm border border-neutral-100 px-4 py-3">
+      <label className="flex items-start gap-3 rounded-yumm border border-border-subtle px-4 py-3">
         <input
           type="checkbox"
           name="floatingEnabled"
           defaultChecked={initial.floatingEnabled}
-          className="mt-0.5 h-4 w-4 rounded border-neutral-300 text-yumm-pink focus:ring-yumm-pink"
+          className="mt-0.5 h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
         />
         <div>
           <span className="block font-display text-sm font-semibold text-ink">
-            Aktifkan tombol mengambang
+            {isId ? "Aktifkan tombol mengambang" : "Enable floating button"}
           </span>
           <span className="mt-0.5 block text-xs text-ink-muted">
-            Tombol WhatsApp akan muncul di pojok kanan bawah halaman depan.
-            Klik untuk membuka chat, klik lagi saat scroll ke atas untuk
-            kembali ke atas.
+            {isId
+              ? "Tombol WhatsApp akan muncul di pojok kanan bawah halaman depan."
+              : "Displays a floating WhatsApp quick-chat button in the bottom-right corner."}
           </span>
         </div>
       </label>
@@ -88,23 +102,26 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
         </div>
       )}
       {state.success && (
-        <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {state.success}
         </div>
       )}
 
       <div className="flex justify-end">
-        <SubmitButton />
+        <SubmitButton
+          savingLabel={isId ? "Menyimpan..." : "Saving..."}
+          label={isId ? "Simpan" : "Save"}
+        />
       </div>
     </form>
   );
 }
 
-function SubmitButton() {
+function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

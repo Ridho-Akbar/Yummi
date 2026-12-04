@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ScheduleDayModal } from "./ScheduleDayModal";
 import {
   getCalendarGrid,
@@ -25,22 +26,24 @@ export function ScheduleCalendar({
   entries,
   orderCounts,
 }: ScheduleCalendarProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [selected, setSelected] = useState<Date | null>(null);
   const grid = getCalendarGrid(year, month);
   const entryMap = new Map(entries.map((e) => [e.date, e]));
 
   return (
     <>
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="mb-4 text-center font-display text-xl font-bold text-ink">
-          {getMonthName(month)} {year}
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3 shadow-sm sm:p-6">
+        <h2 className="mb-3 text-center font-display text-base font-bold text-ink sm:mb-4 sm:text-xl">
+          {getMonthName(month, locale)} {year}
         </h2>
 
         <div className="mb-2 grid grid-cols-7 gap-1">
-          {getDayNames().map((name) => (
+          {getDayNames(locale).map((name) => (
             <div
               key={name}
-              className="py-2 text-center text-xs font-semibold uppercase tracking-wide text-ink-muted"
+              className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:py-2 sm:text-xs"
             >
               {name}
             </div>
@@ -54,11 +57,6 @@ export function ScheduleCalendar({
             const orderCount = orderCounts[key] ?? 0;
             const inMonth = isSameMonth(date, year, month);
 
-            // Klasifikasi tampilan:
-            // - entry.isAvailable = false → coral (tutup)
-            // - entry.isAvailable = true + note → mint (tersedia dengan catatan)
-            // - entry.isAvailable = true tanpa note → default (legacy, anggap kosong)
-            // - tidak ada entry → default
             const isClosed = entry?.isAvailable === false;
             const isAvailableWithNote =
               entry?.isAvailable === true && Boolean(entry.note);
@@ -108,10 +106,21 @@ export function ScheduleCalendar({
 
         <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-ink-muted">
           <Legend color="bg-surface-muted" label="Default" />
-          <Legend color="bg-yumm-mint/50" label="Tersedia + catatan" />
-          <Legend color="bg-yumm-coral/30" label="Tutup" />
-          <Legend color="bg-yumm-lilac" label="Ada catatan" dot />
-          <Legend color="bg-yumm-pink" label="Ada pesanan" dot />
+          <Legend
+            color="bg-yumm-mint/50"
+            label={isEn ? "Available + note" : "Tersedia + catatan"}
+          />
+          <Legend color="bg-yumm-coral/30" label={isEn ? "Closed" : "Tutup"} />
+          <Legend
+            color="bg-yumm-lilac"
+            label={isEn ? "Has note" : "Ada catatan"}
+            dot
+          />
+          <Legend
+            color="bg-yumm-pink"
+            label={isEn ? "Has orders" : "Ada pesanan"}
+            dot
+          />
         </div>
       </div>
 

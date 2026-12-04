@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface CopyCodeButtonProps {
   code: string;
@@ -11,6 +12,8 @@ interface CopyCodeButtonProps {
 
 export function CopyCodeButton({ code }: CopyCodeButtonProps) {
   const [copied, setCopied] = useState(false);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
 
   async function handleCopy() {
     try {
@@ -29,7 +32,7 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        // Diamkan; user bisa salin manual
+        // Ignore
       }
       document.body.removeChild(textarea);
     }
@@ -40,23 +43,23 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
       type="button"
       onClick={handleCopy}
       className={cn(
-        "inline-flex items-center gap-2 rounded-yumm border px-4 py-2",
-        "font-display text-xs font-semibold transition-all duration-200",
+        "inline-flex items-center gap-2 rounded-xl border px-4 py-2",
+        "font-display text-xs font-semibold transition-colors duration-200",
         copied
-          ? "border-emerald-500 bg-yumm-mint/30 text-emerald-700"
-          : "border-yumm-pink/40 bg-white text-yumm-pink hover:bg-yumm-pink/5"
+          ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+          : "border-yumm-pink/40 bg-surface-elevated text-yumm-pink hover:bg-yumm-pink/10 dark:text-[#F07A56]"
       )}
       aria-live="polite"
     >
       {copied ? (
         <>
           <Check size={ICON_SIZE.sm} />
-          <span>Tersalin!</span>
+          <span>{isId ? "Tersalin!" : "Copied!"}</span>
         </>
       ) : (
         <>
           <Copy size={ICON_SIZE.sm} />
-          <span>Salin kode</span>
+          <span>{isId ? "Salin kode" : "Copy code"}</span>
         </>
       )}
     </button>

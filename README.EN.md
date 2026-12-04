@@ -1,197 +1,133 @@
 # Yumm!
 
-A viral food pre-order website. Customers place orders for specific event dates, while admins manage orders, products, schedules, payments, and reports from a single dashboard.
+A daily food pre-order and homestyle catering platform featuring bilingual support (English default / Indonesian), light & dark themes, ready-to-deliver menu catalog, live kitchen availability calendar, and a comprehensive admin dashboard.
 
-**Full documentation:** open the following pages while the application is running.
+> **Admin Guide** is located inside the admin panel at `/admin/guide` and is accessible exclusively to authenticated `admin` and `superadmin` accounts.
 
-- [`/documentation/features`](http://localhost:3000/documentation/features) — feature list for prospective users
-- [`/documentation/admin-guide`](http://localhost:3000/documentation/admin-guide) — dashboard guide for non-technical admins
-- [`/documentation/developer`](http://localhost:3000/documentation/developer) — setup guide, important SQL queries, and recovery instructions
+---
 
 ## Tech Stack
 
-| Component | Version | Role |
+| Component | Version / Service | Role |
 |---|---|---|
-| Next.js | 16.3.8 (App Router, Turbopack) | Main framework |
+| Next.js | 16.3.8 (App Router) | Core framework & streaming SSR |
 | React | 19.2.8 | UI library |
-| TypeScript | 5.x (strict) | Primary language |
-| Tailwind CSS | 4.x | Styling, theme tokens in CSS |
-| Supabase | — | Postgres + Auth + Storage + RLS |
-| Google OAuth | via Supabase | Login |
-| lucide-react | latest | Icons |
-| Telegram Bot API | — | Real-time notifications |
-| bcryptjs | — | Order password hashing |
-| Zod | — | Input validation |
-| pnpm | 10+ | Package manager |
+| TypeScript | 5.x (strict) | End-to-end type safety |
+| Tailwind CSS | 4.x | Styling & theme design tokens |
+| Supabase | Postgres + Auth + Storage + RLS | Database, Google OAuth, image uploads |
+| lucide-react | Latest | Interface iconography |
+| bcryptjs | Latest | Guest order passcode hashing |
+| Zod | 4.x | Input & Server Action validation |
+| Telegram Bot API | Optional | Real-time order alerts |
 
 **Minimum runtime:** Node.js 20.19+
 
-## Quick Start
+---
+
+## Developer Setup Guide
+
+### 1. Installation & Environment Variables
+
+Copy `.env.example` to `.env.local` and start the local development server:
 
 ```bash
-pnpm install
-cp .env.example .env.local   # then fill in the values
-pnpm dev
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-Complete database setup, environment variables, and Google OAuth configuration are explained on the `/documentation/developer` page after the application is running. All important SQL queries are available there in collapsible blocks.
-
-## Development Standards
-
-These standards apply to all contributions. Consistency is more important than personal preference.
-
-### Folder Structure
-
-```text
-src/
-├── app/                    # Routes (App Router)
-│   ├── (documentation)/    # Documentation pages (easy to remove)
-│   ├── admin/              # Admin dashboard
-│   ├── order/              # Order form
-│   └── ...
-├── components/             # Presentational components
-│   ├── ui/                 # Base components (Button, Pagination)
-│   ├── admin/              # Admin-specific components
-│   ├── home/               # Homepage components
-│   └── documentation/      # Documentation components
-├── features/               # Domain-specific logic
-│   ├── orders/
-│   │   ├── schema.ts       # Zod validation
-│   │   ├── queries.ts      # Data read functions
-│   │   ├── actions.ts      # Server Action mutations
-│   │   └── types.ts        # Domain types
-│   └── ...
-├── lib/                    # Cross-feature helpers
-│   ├── supabase/           # Clients (browser, server, admin)
-│   ├── auth.ts             # getCurrentUser, requireAdmin
-│   ├── password.ts         # bcrypt helper
-│   └── utils.ts            # cn()
-├── types/                  # Global types + generated Supabase types
-└── proxy.ts                # Supabase session refresh
-```
-
-### File and Naming Rules
-
-- One file, one responsibility. Maximum 200 lines. If longer, split it.
-- File and folder names: English, lowercase. Example: `order-form.tsx`, not `form-pesanan.tsx`.
-- Component names: PascalCase. Example: `OrderForm`, `ProductModal`.
-- Component file names: same as the component name. Example: `OrderForm.tsx`.
-- Function names: camelCase, starting with a verb. Example: `getAvailableProducts`, `updateOrderStatus`.
-- Variable names: camelCase and descriptive. Avoid unclear abbreviations.
-- User-facing text: Indonesian. Example: `"Pesan Sekarang"`, `"Belum dikonfirmasi"`.
-- Code, comments, and commit messages: English.
-
-### Server Components vs Client Components
-
-- Default: Server Component. Do not add `"use client"` at the top of a file.
-- Add `"use client"` only when you need:
-  - State (`useState`, `useReducer`)
-  - Effects (`useEffect`)
-  - Event handlers (`onClick`, `onChange`)
-  - Browser APIs (`window`, `localStorage`, `navigator`)
-- Keep the client boundary as deep as possible. If only one button needs interactivity, make that button a Client Component rather than the entire page.
-
-### Layering
-
-- Data queries → `features/*/queries.ts`. Always import `"server-only"` at the top of the file.
-- Data mutations → `features/*/actions.ts`. Start the file with `"use server"`.
-- Validation → `features/*/schema.ts`. Use Zod.
-- Domain types → `features/*/types.ts`.
-- Presentational components → `components/`. Do not include queries or Server Actions inside them.
-- Generic helpers → `lib/`. Only if used across multiple features.
-
-### Server Actions and Security
-
-- Every admin Server Action must call `requireAdmin()`. Do not rely only on role checks in the layout.
-- Validate input with Zod before execution. Never trust data from the client.
-- Get `user.id` from the session, not from form input. Prevent spoofing.
-- For queries that require bypassing RLS, use `createAdminClient()`. Use it only on the server, never in Client Components.
-
-### Client Components
-
-- Forms with server-side validation must use controlled inputs (`value` + `onChange`), not `defaultValue`. This prevents data loss when submission fails.
-- Modals with notifications should use the `mountKey` pattern. The wrapper handles opening and closing, while the form is rendered with a `key` that changes each time it opens. This prevents old notifications from appearing again.
-- Loaders and submit buttons should use `useFormStatus`. Do not create manual loading state.
-
-### Styling
-
-- Use Tailwind utility-first classes. Do not create new CSS classes unless necessary.
-- Define color, radius, and font tokens in `@theme` inside `globals.css`. Do not hardcode hex/rgb values in `className`.
-- Name tokens by function, not value. Example: `--color-surface`, not `--color-gray-100`.
-- Tailwind class order:
-  1. Layout (`display`, `position`, `z-index`, `overflow`)
-  2. Flex and grid
-  3. Gap
-  4. Sizing
-  5. Spacing (`padding`, `margin`)
-  6. Typography
-  7. Color
-  8. Border and radius
-  9. Effects (`shadow`, `opacity`, `transition`)
-  10. State (`hover`, `focus`, `active`, `disabled`)
-  11. Responsive prefixes (`sm`, `md`, `lg`, `xl`, `2xl`)
-
-### Icons
-
-- Always use `lucide-react`.
-- Use the `ICON_SIZE` constants from `@/lib/icons`. Do not hardcode numbers.
-  - `sm` = 16 px
-  - `md` = 18 px
-  - `lg` = 20 px
-- Brand icons (Instagram, TikTok, Facebook, etc.) are not available in lucide. Use the inline SVGs in `components/home/SocialIcon.tsx`.
-
-### Comments
-
-- Add comments only for things that are not obvious from the code: reasoning, constraints, and pitfalls.
-- Do not comment on things that are already clear.
-- Write comments in English.
-
-### Git
-
-- Commit messages: English, imperative mood.
-  - `add order edit modal`, not `added order edit modal`
-  - `fix payment status calculation`
-  - `refactor sidebar to use lucide icons`
-- One commit per logical change. If a change touches three different features, split it into three commits.
-- Do not commit `.env.local`. It is already included in `.gitignore`.
-
-## Environment Variables
+Configure the following environment variables in `.env.local` and your production hosting provider:
 
 | Variable | Purpose | Exposure |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Public |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Anon key for client | Public |
-| `SUPABASE_SERVICE_ROLE_KEY` | Bypasses RLS, server only | Server |
-| `IP_HASH_SALT` | Salt for IP hash rate limiting | Server |
-| `NEXT_PUBLIC_SITE_URL` | Base URL for notification links | Public |
-| `TELEGRAM_BOT_TOKEN` | Telegram bot token | Server |
-| `TELEGRAM_CHAT_ID` | Notification destination chat ID | Server |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL | Public |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase anon / publishable key | Public |
+| `SUPABASE_SERVICE_ROLE_KEY` | Bypasses RLS for server rate limits & sync | **Server Only** |
+| `IP_HASH_SALT` | Long random secret used to hash IPs for rate limiting | **Server Only** |
+| `NEXT_PUBLIC_SITE_URL` | Canonical base URL for notification links | Public |
+| `TELEGRAM_BOT_TOKEN` | Telegram Bot token from `@BotFather` (optional) | **Server Only** |
+| `TELEGRAM_CHAT_ID` | Target Telegram chat/group ID for notifications (optional) | **Server Only** |
 
-Never add the `NEXT_PUBLIC_` prefix to variables that contain secrets.
+> **Security Note:** Never add the `NEXT_PUBLIC_` prefix to secret keys (`SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `TELEGRAM_BOT_TOKEN`). Rotate the service role key periodically.
 
-## Main Pages
+---
+
+### 2. Supabase Database Setup (Single-Run)
+
+The entire database schema is consolidated into one ready-to-execute file at **`supabase/schema.sql`** so everything is provisioned in a single step.
+
+Setup steps:
+1. Create a new project in the [Supabase Dashboard](https://supabase.com/dashboard).
+2. Navigate to **SQL Editor** → **New query**.
+3. Copy the entire contents of **`supabase/schema.sql`** and paste it into the editor.
+4. Click **Run** once.
+
+Running `supabase/schema.sql` sets up:
+- **All 17 tables**: `profiles`, `products`, `schedule`, `orders`, `order_rate_limit`, `password_attempts`, `order_status_logs`, `order_payment_logs`, `role_change_logs`, `notifications`, `capacity_alerts`, `site_settings`, `faqs`, `social_links`, `homepage_pins`, `carousel_images`, and `settings_audit_logs`.
+- **All indexes, the `public_orders` calendar view**, automatic user profile creation trigger, and advisory-locked order code generator (`YUM-YYYYMM-XXXX`).
+- **All PostgreSQL RPC functions** for daily capacity validation, monthly revenue reports, top dishes, top customers, order timelines, and role management.
+- **Row Level Security (RLS) policies** protecting customer records and admin operations.
+- **`product-images` Storage bucket** and public-read / admin-write storage policies.
+- **Initial default configuration rows** in `site_settings` so the storefront renders cleanly right away.
+
+---
+
+### 3. Google OAuth Setup in Supabase
+
+1. Create a Web Application **OAuth Client ID** in Google Cloud Console and add your Supabase auth callback URI as an authorized redirect URI.
+2. In **Supabase Dashboard → Authentication → Providers → Google**, enable Google Sign-In and paste your Client ID and Client Secret.
+3. Under **Authentication → URL Configuration**, register your Site URL and your app callback route (`/api/auth/callback`).
+
+---
+
+### 4. Promoting Your First Superadmin
+
+User roles are separated into `user`, `admin`, and `superadmin` so admin privileges cannot be accidentally wiped out:
+
+1. Start the app and sign in **at least once** with **Sign in with Google** (this triggers automatic creation of your row in `profiles`).
+2. Open **Supabase Dashboard → Table Editor → `profiles`**.
+3. Find your account row, update the **`role`** column from `user` to **`superadmin`**, and save.
+4. Refresh the app; the **Admin Dashboard** entry will appear under your account menu. From `/admin/users`, a superadmin can promote or demote admins.
+
+---
+
+### 5. Image Storage & Maintenance
+
+- **Upload Limits**: The `product-images` bucket is created automatically by `supabase/schema.sql`. You can adjust maximum upload size (default 50 MB on Supabase free tier) in **Supabase Dashboard → Storage → Settings**.
+- **Automated Log Cleanup (Optional)**: For long-running production deployments, enable the `pg_cron` extension under **Supabase Dashboard → Database → Extensions** and schedule periodic pruning for `password_attempts`, `order_rate_limit`, and read `notifications` older than 30 days.
+
+---
+
+## Architecture Notes
+
+- **Menu & Floating Cart**: `/menu` manages dish selection in local React state and serializes selected items into the `/order` URL query string so the order form pre-fills immediately.
+- **Non-Blocking Navigation**: Public and admin segments include dedicated `loading.tsx` skeletons and `<Suspense>` boundaries so route transitions render immediately while data loads.
+- **Dynamic Admin CMS**: Store name, custom logo upload, Hero copy/image/metrics/promises, customer testimonials, FAQs, 21:9 Menu promo carousel, homepage dish pins, and guest order passcodes are all editable inside `/admin/settings`.
+
+---
+
+## Main Routes
 
 | URL | Description | Access |
 |---|---|---|
-| `/` | Homepage with 8 sections + calendar | Public |
-| `/order` | Order form | Public |
-| `/order/success` | Order confirmation | Public |
-| `/login` | Google login | Public |
-| `/terms` | Terms of service | Public |
-| `/documentation/features` | Product features | Public |
-| `/documentation/admin-guide` | Admin guide | Public |
-| `/documentation/developer` | Developer guide | Public |
-| `/admin` | Admin dashboard | Admin |
-| `/admin/orders` | Manage orders | Admin |
-| `/admin/products` | Manage products | Admin |
-| `/admin/schedule` | Manage schedules | Admin |
-| `/admin/reports` | Reports | Admin |
-| `/admin/users` | Manage users | Admin |
-| `/admin/reminders` | Automatic reminders | Admin |
-| `/admin/homepage` | Featured products | Admin |
-| `/admin/faqs` | Manage FAQs | Admin |
-| `/admin/settings` | Content settings | Admin |
+| `/` | Dynamic storefront, featured dishes, reviews & live calendar | Public |
+| `/menu` | Dish catalog, promo carousel & floating cart | Public |
+| `/order` | Order checkout form (Google account or guest passcode) | Public |
+| `/order/success` | Order confirmation & tracking code | Public |
+| `/login` | Google OAuth sign-in or guest checkout shortcut | Public |
+| `/terms` | Terms of service & privacy policy | Public |
+| `/admin` | KPI overview, today's deliveries & capacity alerts | Admin |
+| `/admin/orders` | Calendar & searchable order list, editing & CSV export | Admin |
+| `/admin/products` | Dish catalog, pricing, ready stock & daily capacity | Admin |
+| `/admin/schedule` | Availability calendar & bulk date-range blocking | Admin |
+| `/admin/reports` | 12-month revenue chart, top dishes & top customers | Admin |
+| `/admin/users` | User directory & role change audit history | Admin |
+| `/admin/reminders` | Automated D-2, D-1, Today & overdue order alerts | Admin |
+| `/admin/settings` | Logo, storefront copy, testimonials, FAQs, banners & security | Admin |
+| `/admin/guide` | Internal operational manual for store admins | Admin |
+
+---
 
 ## License
 
-Private project. Not to be distributed without permission.
+Private project. Not for redistribution without permission.

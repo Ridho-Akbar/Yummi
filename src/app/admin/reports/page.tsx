@@ -1,14 +1,18 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { getReportData } from "@/features/reports/queries";
 import { ReportsPeriodFilter } from "@/components/admin/ReportsPeriodFilter";
 import { MonthlyRevenueChart } from "@/components/admin/MonthlyRevenueChart";
 import { ICON_SIZE } from "@/lib/icons";
+import { getLocale } from "@/lib/i18n/server";
 import type { TopProduct, TopCustomer } from "@/features/reports/types";
 
-export const metadata = {
-  title: "Laporan — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Laporan — Admin" : "Reports — Admin",
+  };
+}
 
 interface ReportsPageProps {
   searchParams: Promise<{ year?: string; month?: string }>;
@@ -17,33 +21,36 @@ interface ReportsPageProps {
 export default async function AdminReportsPage({
   searchParams,
 }: ReportsPageProps) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const isId = locale === "id";
   const now = new Date();
   const year = params.year ? Number(params.year) : now.getFullYear();
   const month =
     params.month !== undefined ? Number(params.month) : now.getMonth();
 
-  const data = await getReportData(year, month);
+  const data = await getReportData(year, month, locale);
   const currentMonthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
 
   const exportHref = `/api/admin/reports/export?year=${year}&month=${month}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-            Laporan
+        <div className="min-w-0">
+          <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
+            {isId ? "Laporan" : "Reports"}
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Ringkasan performa bisnis periode {data.periodLabel}.
+          <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
+            {isId
+              ? `Ringkasan performa bisnis periode ${data.periodLabel}.`
+              : `Business performance overview for ${data.periodLabel}.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ReportsPeriodFilter year={year} month={month} />
           <a
             href={exportHref}
-            className="inline-flex items-center gap-2 rounded-yumm border border-neutral-200 bg-white px-4 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-4 sm:py-2.5 sm:text-sm"
           >
             <Download size={ICON_SIZE.sm} strokeWidth={2.5} />
             Export CSV
@@ -51,37 +58,41 @@ export default async function AdminReportsPage({
         </div>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Pendapatan {data.periodLabel}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
+            {isId ? `Pendapatan ${data.periodLabel}` : `Revenue · ${data.periodLabel}`}
           </p>
-          <p className="mt-2 font-display text-3xl font-bold text-yumm-pink">
+          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-[#F07A56]">
             Rp{data.periodRevenue.toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Dari pesanan yang dikonfirmasi atau selesai.
+            {isId
+              ? "Dari pesanan yang dikonfirmasi atau selesai."
+              : "From confirmed or completed orders."}
           </p>
         </div>
 
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Produk terjual
+        <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
+            {isId ? "Produk terjual" : "Items sold"}
           </p>
-          <p className="mt-2 font-display text-3xl font-bold text-yumm-lilac">
+          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-lilac sm:mt-2 sm:text-3xl">
             {data.topProducts
               .reduce((sum, p) => sum + p.totalQty, 0)
               .toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Total kuantitas dari {data.topProducts.length} produk teratas.
+            {isId
+              ? `Total kuantitas dari ${data.topProducts.length} produk teratas.`
+              : `Total quantity across top ${data.topProducts.length} dishes.`}
           </p>
         </div>
       </div>
 
-      <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="mb-4 font-display text-base font-bold text-ink">
-          Tren Pendapatan
+      <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+        <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
+          {isId ? "Tren Pendapatan" : "Revenue Trend"}
         </h2>
         <MonthlyRevenueChart
           data={data.monthlyRevenue}
@@ -90,29 +101,37 @@ export default async function AdminReportsPage({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="mb-4 font-display text-base font-bold text-ink">
-            Produk Terlaris — {data.periodLabel}
+        <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+          <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
+            {isId ? "Produk Terlaris" : "Top Dishes"} — {data.periodLabel}
           </h2>
-          <TopProductsTable products={data.topProducts} />
+          <TopProductsTable products={data.topProducts} isId={isId} />
         </div>
 
-        <div className="rounded-yumm-lg border border-neutral-100 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="mb-4 font-display text-base font-bold text-ink">
-            Pelanggan Teratas — {data.periodLabel}
+        <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
+          <h2 className="mb-3 font-display text-sm font-bold text-ink sm:mb-4 sm:text-base">
+            {isId ? "Pelanggan Teratas" : "Top Customers"} — {data.periodLabel}
           </h2>
-          <TopCustomersTable customers={data.topCustomers} />
+          <TopCustomersTable customers={data.topCustomers} isId={isId} />
         </div>
       </div>
     </div>
   );
 }
 
-function TopProductsTable({ products }: { products: TopProduct[] }) {
+function TopProductsTable({
+  products,
+  isId,
+}: {
+  products: TopProduct[];
+  isId: boolean;
+}) {
   if (products.length === 0) {
     return (
       <p className="text-sm text-ink-muted">
-        Belum ada produk terjual di periode ini.
+        {isId
+          ? "Belum ada produk terjual di periode ini."
+          : "No dishes sold during this period."}
       </p>
     );
   }
@@ -156,11 +175,19 @@ function TopProductsTable({ products }: { products: TopProduct[] }) {
   );
 }
 
-function TopCustomersTable({ customers }: { customers: TopCustomer[] }) {
+function TopCustomersTable({
+  customers,
+  isId,
+}: {
+  customers: TopCustomer[];
+  isId: boolean;
+}) {
   if (customers.length === 0) {
     return (
       <p className="text-sm text-ink-muted">
-        Belum ada pelanggan di periode ini.
+        {isId
+          ? "Belum ada pelanggan di periode ini."
+          : "No customers in this period yet."}
       </p>
     );
   }
@@ -170,7 +197,7 @@ function TopCustomersTable({ customers }: { customers: TopCustomer[] }) {
       {customers.map((customer, index) => (
         <div
           key={customer.customerPhone}
-          className="flex items-center justify-between gap-3 rounded-yumm border border-neutral-100 px-4 py-3"
+          className="flex items-center justify-between gap-3 rounded-yumm border border-border-subtle px-4 py-3"
         >
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yumm-lilac/15 font-display text-xs font-bold text-yumm-lilac">
@@ -181,7 +208,8 @@ function TopCustomersTable({ customers }: { customers: TopCustomer[] }) {
                 {customer.customerName}
               </p>
               <p className="truncate text-xs text-ink-muted">
-                {customer.customerPhone} · {customer.orderCount} pesanan
+                {customer.customerPhone} · {customer.orderCount}{" "}
+                {isId ? "pesanan" : "orders"}
               </p>
             </div>
           </div>

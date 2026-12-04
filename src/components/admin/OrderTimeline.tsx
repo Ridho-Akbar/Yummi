@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { OrderStatus } from "@/features/orders/queries";
 import type { OrderTimelineEntry } from "@/features/orders/timeline-types";
 
@@ -12,13 +13,6 @@ interface OrderTimelineProps {
   orderCreatedAt: string;
   customerName: string;
 }
-
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "Pending",
-  confirmed: "Dikonfirmasi",
-  done: "Selesai",
-  cancelled: "Dibatalkan",
-};
 
 const STATUS_COLORS: Record<OrderStatus, string> = {
   pending: "bg-yumm-coral",
@@ -30,7 +24,7 @@ const STATUS_COLORS: Record<OrderStatus, string> = {
 const STATUS_TEXT: Record<OrderStatus, string> = {
   pending: "text-yumm-coral",
   confirmed: "text-yumm-lilac",
-  done: "text-emerald-600",
+  done: "text-emerald-600 dark:text-emerald-400",
   cancelled: "text-ink-muted",
 };
 
@@ -39,18 +33,33 @@ export function OrderTimeline({
   orderCreatedAt,
   customerName,
 }: OrderTimelineProps) {
-  // Default tampilkan maksimal 3 perubahan status terakhir
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const INITIAL_LIMIT = 3;
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Balik urutan: terbaru di paling atas, terlama di bawah
+  const statusLabels: Record<OrderStatus, string> = isId
+    ? {
+        pending: "Pending",
+        confirmed: "Dikonfirmasi",
+        done: "Selesai",
+        cancelled: "Dibatalkan",
+      }
+    : {
+        pending: "Pending",
+        confirmed: "Confirmed",
+        done: "Done",
+        cancelled: "Cancelled",
+      };
+
   const reversedEntries = [...entries].reverse();
   const visibleEntries = isExpanded
     ? reversedEntries
     : reversedEntries.slice(0, INITIAL_LIMIT);
   const hiddenCount = reversedEntries.length - INITIAL_LIMIT;
 
-  const createdAtFormatted = new Date(orderCreatedAt).toLocaleString("id-ID", {
+  const dateLocale = isId ? "id-ID" : "en-US";
+  const createdAtFormatted = new Date(orderCreatedAt).toLocaleString(dateLocale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -60,10 +69,11 @@ export function OrderTimeline({
 
   return (
     <div className="space-y-1">
-      {/* 1. Daftar Status (Terbaru ke Terlama) */}
       {visibleEntries.map((entry) => {
         const actorName =
-          entry.changedByName ?? entry.changedByEmail ?? "Sistem";
+          entry.changedByName ??
+          entry.changedByEmail ??
+          (isId ? "Sistem" : "System");
 
         return (
           <TimelineItem
@@ -71,48 +81,48 @@ export function OrderTimeline({
             dotColor={STATUS_COLORS[entry.toStatus]}
             title={
               <>
-                Diubah ke{" "}
+                {isId ? "Diubah ke" : "Changed to"}{" "}
                 <span className={cn("font-semibold", STATUS_TEXT[entry.toStatus])}>
-                  {STATUS_LABELS[entry.toStatus]}
+                  {statusLabels[entry.toStatus]}
                 </span>
               </>
             }
-            subtitle={`oleh ${actorName}`}
-            timestamp={new Date(entry.createdAt).toLocaleString("id-ID", {
+            subtitle={`${isId ? "oleh" : "by"} ${actorName}`}
+            timestamp={new Date(entry.createdAt).toLocaleString(dateLocale, {
               day: "numeric",
               month: "short",
               year: "numeric",
               hour: "2-digit",
               minute: "2-digit",
             })}
-            isLast={false} // Selalu tarik garis ke bawah, karena selalu ada item di bawahnya
+            isLast={false}
           />
         );
       })}
 
-      {/* 2. Tombol Expand (Lihat Lebih Banyak) */}
       {!isExpanded && hiddenCount > 0 && (
         <div className="relative flex gap-3 py-2 pl-1">
           <span
-            className="absolute left-[10px] top-0 h-full w-0.5 bg-neutral-200"
+            className="absolute left-[10px] top-0 h-full w-0.5 bg-border-subtle"
             aria-hidden
           />
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="relative z-10 flex w-full items-center gap-2 rounded-yumm border border-neutral-200 bg-white py-2 pl-7 pr-3 text-left text-xs font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:text-yumm-pink"
+            className="relative z-10 flex w-full items-center gap-2 rounded-yumm border border-border-subtle bg-surface-elevated py-2 pl-7 pr-3 text-left text-xs font-semibold text-ink-muted transition-colors hover:border-yumm-pink hover:text-yumm-pink"
           >
             <ChevronDown size={ICON_SIZE.sm} strokeWidth={2.5} />
-            Lihat {hiddenCount} riwayat sebelumnya
+            {isId
+              ? `Lihat ${hiddenCount} riwayat sebelumnya`
+              : `Show ${hiddenCount} earlier updates`}
           </button>
         </div>
       )}
 
-      {/* 3. Tombol Collapse (Sembunyikan) */}
       {isExpanded && hiddenCount > 0 && (
         <div className="relative flex gap-3 py-2 pl-1">
           <span
-            className="absolute left-[10px] top-0 h-full w-0.5 bg-neutral-200"
+            className="absolute left-[10px] top-0 h-full w-0.5 bg-border-subtle"
             aria-hidden
           />
           <button
@@ -121,19 +131,18 @@ export function OrderTimeline({
             className="relative z-10 flex w-full items-center gap-2 rounded-yumm border border-transparent py-2 pl-7 pr-3 text-left text-xs font-semibold text-ink-muted transition-colors hover:text-yumm-pink"
           >
             <ChevronUp size={ICON_SIZE.sm} strokeWidth={2.5} />
-            Sembunyikan riwayat lama
+            {isId ? "Sembunyikan riwayat lama" : "Hide older history"}
           </button>
         </div>
       )}
 
-      {/* 4. Entri Paling Awal: Pesanan dibuat (Paling Bawah) */}
       <TimelineItem
         dotColor="bg-yumm-pink"
-        title="Pesanan dibuat"
+        title={isId ? "Pesanan dibuat" : "Order placed"}
         subtitle={customerName}
         timestamp={createdAtFormatted}
-        isFirst // Tetap pakai ring agar terlihat menonjol
-        isLast // Tidak perlu tarik garis ke bawah lagi
+        isFirst
+        isLast
       />
     </div>
   );
@@ -158,15 +167,13 @@ function TimelineItem({
 }: TimelineItemProps) {
   return (
     <div className="relative flex gap-3 pb-4 pl-1 last:pb-0">
-      {/* Garis vertikal yang menyambung ke item di bawahnya */}
       {!isLast && (
         <span
-          className="absolute left-[10px] top-4 h-full w-0.5 bg-neutral-200"
+          className="absolute left-[10px] top-4 h-full w-0.5 bg-border-subtle"
           aria-hidden
         />
       )}
-      
-      {/* Titik (Dot) */}
+
       <span
         className={cn(
           "relative z-10 mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
@@ -175,12 +182,13 @@ function TimelineItem({
         )}
         aria-hidden
       />
-      
-      {/* Konten Teks */}
+
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-ink">{title}</p>
-        <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>
-        <p className="mt-1 font-mono text-[11px] text-ink-muted/70">
+        <p className="break-words text-xs text-ink sm:text-sm">{title}</p>
+        <p className="mt-0.5 truncate text-[11px] text-ink-muted sm:text-xs">
+          {subtitle}
+        </p>
+        <p className="mt-0.5 font-mono text-[10px] text-ink-muted/70 sm:mt-1 sm:text-[11px]">
           {timestamp}
         </p>
       </div>

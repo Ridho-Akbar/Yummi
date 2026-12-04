@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   LayoutDashboard,
   Receipt,
@@ -18,18 +18,45 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { signOut } from "@/features/auth/actions";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { BrandLogoMark } from "@/components/brand/BrandLogo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { CurrentUser } from "@/lib/auth";
 
 const COLLAPSE_STORAGE_KEY = "admin-sidebar-collapsed";
+
+function subscribeCollapsed(callback: () => void) {
+  window.addEventListener("yumm-sidebar-collapse", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("yumm-sidebar-collapse", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getCollapsedSnapshot() {
+  try {
+    return localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function getCollapsedServerSnapshot() {
+  return false;
+}
 
 interface AdminSidebarProps {
   user: CurrentUser;
   reminderCount: number;
   storeName: string;
+  logoUrl?: string | null;
 }
 
 interface NavItem {
@@ -39,70 +66,109 @@ interface NavItem {
   badge?: number;
 }
 
-export function AdminSidebar({ user, reminderCount, storeName }: AdminSidebarProps) {
+export function AdminSidebar({
+  user,
+  reminderCount,
+  storeName,
+  logoUrl,
+}: AdminSidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    if (localStorage.getItem(COLLAPSE_STORAGE_KEY) === "1") setCollapsed(true);
-  }, []);
+  const { dict } = useLanguage();
+  const collapsed = useSyncExternalStore(
+    subscribeCollapsed,
+    getCollapsedSnapshot,
+    getCollapsedServerSnapshot
+  );
 
   const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
+    const next = !collapsed;
+    try {
       localStorage.setItem(COLLAPSE_STORAGE_KEY, next ? "1" : "0");
-      return next;
-    });
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new Event("yumm-sidebar-collapse"));
   };
 
   const openMobileDrawer = () => {
-    setCollapsed(false);
+    try {
+      localStorage.setItem(COLLAPSE_STORAGE_KEY, "0");
+    } catch {
+      // ignore
+    }
+    window.dispatchEvent(new Event("yumm-sidebar-collapse"));
     setOpen((v) => !v);
   };
 
   const navItems: NavItem[] = [
-    { href: "/admin", label: "Dasbor", Icon: LayoutDashboard },
-    { href: "/admin/orders", label: "Pesanan", Icon: Receipt },
-    { href: "/admin/products", label: "Produk", Icon: Package },
-    { href: "/admin/schedule", label: "Jadwal", Icon: CalendarDays },
-    { href: "/admin/reports", label: "Laporan", Icon: BarChart3 },
-    { href: "/admin/users", label: "Pengguna", Icon: Users },
-    { href: "/admin/reminders", label: "Pengingat", Icon: CalendarClock, badge: reminderCount },
-    { href: "/admin/settings", label: "Pengaturan", Icon: Settings },
+    { href: "/admin", label: dict.admin.nav.dashboard, Icon: LayoutDashboard },
+    { href: "/admin/orders", label: dict.admin.nav.orders, Icon: Receipt },
+    { href: "/admin/products", label: dict.admin.nav.products, Icon: Package },
+    { href: "/admin/schedule", label: dict.admin.nav.schedule, Icon: CalendarDays },
+    { href: "/admin/reports", label: dict.admin.nav.reports, Icon: BarChart3 },
+    { href: "/admin/users", label: dict.admin.nav.users, Icon: Users },
+    {
+      href: "/admin/reminders",
+      label: dict.admin.nav.reminders,
+      Icon: CalendarClock,
+      badge: reminderCount,
+    },
+    { href: "/admin/settings", label: dict.admin.nav.settings, Icon: Settings },
+    { href: "/admin/guide", label: dict.admin.nav.guide, Icon: BookOpen },
   ];
 
   return (
     <>
-      <button
-        onClick={openMobileDrawer}
-        className="fixed left-4 top-4 z-40 rounded-yumm bg-white p-2 shadow-md transition-transform duration-200 ease-out active:scale-90 lg:hidden"
-        aria-label={open ? "Tutup menu" : "Buka menu"}
-      >
-        {open ? <X size={ICON_SIZE.lg} /> : <Menu size={ICON_SIZE.lg} />}
-      </button>
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-surface-elevated/95 px-3 pr-14 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={openMobileDrawer}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink transition-transform duration-200 ease-out active:scale-95"
+            aria-label={open ? dict.admin.closeMenu : dict.admin.openMenu}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+          <Link
+            href="/admin"
+            className="inline-flex min-w-0 items-center gap-2 truncate font-display text-base font-bold text-ink"
+            title={storeName}
+          >
+            <BrandLogoMark
+              storeName={storeName}
+              logoUrl={logoUrl}
+              sizeClassName="h-6 w-6"
+            />
+            <span className="truncate">{storeName}</span>
+          </Link>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <LanguageToggle compact />
+          <ThemeToggle />
+        </div>
+      </header>
 
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-ink/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#1B1917]/55 backdrop-blur-sm dark:bg-[#0D0C0B]/75 lg:hidden"
           onClick={() => setOpen(false)}
         />
       )}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-neutral-100 bg-white",
+          "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border-subtle bg-surface-elevated",
           "transition-[width,transform] duration-300 ease-in-out",
           "lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
           collapsed ? "w-[72px]" : "w-64"
         )}
       >
-        {/* HEADER */}
         <div
           className={cn(
-            "flex items-center overflow-hidden border-b border-neutral-100 transition-[padding] duration-300 ease-in-out",
-            collapsed ? "px-2 py-5" : "px-6 py-5"
+            "flex items-center overflow-hidden border-b border-border-subtle transition-[padding] duration-300 ease-in-out",
+            collapsed ? "px-2 py-5" : "px-5 py-5"
           )}
         >
           <div
@@ -110,32 +176,34 @@ export function AdminSidebar({ user, reminderCount, storeName }: AdminSidebarPro
               "grid min-w-0 transition-[grid-template-columns,opacity] duration-300 ease-in-out",
               collapsed
                 ? "grid-cols-[0fr] opacity-0"
-                : "grid-cols-[1fr] flex-1 opacity-100"
+                : "flex-1 grid-cols-[1fr] opacity-100"
             )}
           >
             <div className="overflow-hidden">
               <Link
                 href="/"
-                className="block truncate font-display text-2xl font-bold text-yumm-pink"
+                className="flex items-center gap-2 truncate font-display text-xl font-bold text-ink"
                 title={storeName}
                 onClick={() => setOpen(false)}
               >
-                {storeName}
+                <BrandLogoMark storeName={storeName} logoUrl={logoUrl} />
+                <span className="truncate">{storeName}</span>
               </Link>
               <p className="mt-1 whitespace-nowrap text-xs text-ink-muted">
-                Dashboard Admin
+                {dict.admin.panelSubtitle}
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={toggleCollapsed}
             className={cn(
-              "group ml-auto hidden shrink-0 rounded-yumm p-1.5 lg:block",
+              "group ml-auto hidden shrink-0 rounded-xl p-1.5 lg:block",
               "transition-colors duration-200",
-              "text-ink-muted hover:bg-surface-muted hover:text-yumm-pink"
+              "text-ink-muted hover:bg-surface-muted hover:text-yumm-pink dark:hover:text-[#F07A56]"
             )}
-            aria-label={collapsed ? "Perbesar sidebar" : "Perkecil sidebar"}
-            title={collapsed ? "Perbesar sidebar" : "Perkecil sidebar"}
+            aria-label={collapsed ? dict.admin.expand : dict.admin.collapse}
+            title={collapsed ? dict.admin.expand : dict.admin.collapse}
           >
             <span className="block transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-90">
               {collapsed ? (
@@ -147,7 +215,6 @@ export function AdminSidebar({ user, reminderCount, storeName }: AdminSidebarPro
           </button>
         </div>
 
-        {/* NAV */}
         <nav className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 py-4">
           {navItems.map((item) => {
             const active =
@@ -166,22 +233,23 @@ export function AdminSidebar({ user, reminderCount, storeName }: AdminSidebarPro
           })}
         </nav>
 
-        {/* FOOTER */}
         <div
           className={cn(
-            "overflow-hidden border-t border-neutral-100 transition-[padding] duration-300 ease-in-out",
+            "overflow-hidden border-t border-border-subtle transition-[padding] duration-300 ease-in-out",
             collapsed ? "p-2" : "p-4"
           )}
         >
           {collapsed ? (
             <div className="flex flex-col items-center gap-2">
+              <LanguageToggle compact />
+              <ThemeToggle />
               <UserAvatar user={user} title={user.displayName ?? "Admin"} />
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="group rounded-yumm p-1.5 text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
-                  aria-label="Keluar"
-                  title="Keluar"
+                  className="group rounded-xl p-1.5 text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
+                  aria-label={dict.admin.signOut}
+                  title={dict.admin.signOut}
                 >
                   <LogOut
                     size={ICON_SIZE.md}
@@ -192,21 +260,32 @@ export function AdminSidebar({ user, reminderCount, storeName }: AdminSidebarPro
             </div>
           ) : (
             <>
-              <div className="mb-3 flex items-center gap-3 px-2">
-                <UserAvatar user={user} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-sm font-semibold text-ink">
-                    {user.displayName ?? "Admin"}
-                  </p>
-                  <p className="truncate text-xs text-ink-muted">{user.email}</p>
+              <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                <div className="flex min-w-0 items-center gap-2">
+                  <UserAvatar user={user} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-display text-sm font-semibold text-ink">
+                      {user.displayName ?? "Admin"}
+                    </p>
+                    <p className="truncate text-xs text-ink-muted">
+                      {user.email}
+                    </p>
+                  </div>
                 </div>
+                <ThemeToggle />
+              </div>
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <span className="text-[11px] font-medium text-ink-muted">
+                  Language
+                </span>
+                <LanguageToggle compact />
               </div>
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="w-full rounded-yumm px-4 py-2 text-left text-sm text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
+                  className="w-full rounded-xl px-4 py-2 text-left text-sm font-medium text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
                 >
-                  Keluar
+                  {dict.admin.signOut}
                 </button>
               </form>
             </>
@@ -237,11 +316,11 @@ function SidebarLink({
       onClick={onNavigate}
       title={collapsed ? label : undefined}
       className={cn(
-        "group relative flex items-center rounded-yumm font-display text-sm font-semibold",
+        "group relative flex items-center rounded-xl font-display text-sm font-semibold",
         "transition-colors duration-200",
         collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-4 py-2.5",
         active
-          ? "bg-yumm-pink/10 text-yumm-pink"
+          ? "bg-yumm-pink/12 text-yumm-pink dark:text-[#F07A56]"
           : "text-ink-muted hover:bg-surface-muted hover:text-ink"
       )}
     >
@@ -255,13 +334,13 @@ function SidebarLink({
           "grid whitespace-nowrap transition-[grid-template-columns,opacity] duration-300 ease-in-out",
           collapsed
             ? "grid-cols-[0fr] opacity-0"
-            : "grid-cols-[1fr] flex-1 opacity-100"
+            : "flex-1 grid-cols-[1fr] opacity-100"
         )}
       >
         <span className="overflow-hidden">{label}</span>
       </span>
       {!collapsed && showBadge && (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-yumm-coral px-1.5 font-display text-[10px] font-bold text-white">
+        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-yumm-coral px-1.5 font-mono text-[10px] font-bold text-white">
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -287,7 +366,7 @@ function UserAvatar({ user, title }: { user: CurrentUser; title?: string }) {
   }
   return (
     <span
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yumm-lilac font-display text-sm font-semibold text-white"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yumm-pink font-display text-sm font-semibold text-white"
       title={title}
     >
       {(user.displayName ?? user.email ?? "U").charAt(0).toUpperCase()}

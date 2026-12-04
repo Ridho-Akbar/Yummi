@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const COOKIE_NAME = "yumm_order_view";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
@@ -14,6 +15,8 @@ interface OrderViewTabsProps {
 export function OrderViewTabs({ current }: OrderViewTabsProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { locale } = useLanguage();
+  const isId = locale === "id";
 
   function rememberView(view: "calendar" | "list") {
     if (typeof document !== "undefined") {
@@ -42,20 +45,20 @@ export function OrderViewTabs({ current }: OrderViewTabsProps) {
   const listHref = `${pathname}?${listParams}`;
 
   return (
-    <div className="inline-flex rounded-yumm border border-neutral-200 bg-white p-1">
+    <div className="inline-flex rounded-yumm border border-border-subtle bg-surface-elevated p-1">
       <TabLink
         href={calendarHref}
         active={current === "calendar"}
         onClick={() => rememberView("calendar")}
       >
-        Kalender
+        {isId ? "Kalender" : "Calendar"}
       </TabLink>
       <TabLink
         href={listHref}
         active={current === "list"}
         onClick={() => rememberView("list")}
       >
-        Daftar
+        {isId ? "Daftar" : "List"}
       </TabLink>
     </div>
   );
@@ -74,7 +77,7 @@ function TabLink({ href, active, onClick, children }: TabLinkProps) {
       href={href}
       onClick={onClick}
       className={cn(
-        "rounded-yumm px-5 py-2 font-display text-sm font-semibold transition-colors",
+        "whitespace-nowrap rounded-yumm px-3.5 py-1.5 font-display text-xs font-semibold transition-colors sm:px-5 sm:py-2 sm:text-sm",
         active
           ? "bg-yumm-pink text-white"
           : "text-ink-muted hover:bg-surface-muted hover:text-ink"

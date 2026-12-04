@@ -1,46 +1,80 @@
+import {
+  CalendarCheck2,
+  ChefHat,
+  Clock,
+  MessageSquare,
+  PackageCheck,
+  ShieldCheck,
+} from "lucide-react";
 import type { WhyChooseItem } from "@/features/site/types";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 interface WhyChooseSectionProps {
   items: WhyChooseItem[];
+  dict: Dictionary;
 }
 
-export function WhyChooseSection({ items }: WhyChooseSectionProps) {
-  if (items.length === 0) return null;
+const FEATURE_ICONS = [
+  ChefHat,
+  ShieldCheck,
+  PackageCheck,
+  Clock,
+  CalendarCheck2,
+  MessageSquare,
+];
+
+export function WhyChooseSection({ items, dict }: WhyChooseSectionProps) {
+  const list = items.length > 0 ? items : [...dict.whyChoose.defaultItems];
 
   return (
-    <section className="px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-14 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Kenapa Pilih <span className="text-yumm-pink">Kami?</span>
+    <section className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-8 sm:px-6 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-5 max-w-2xl sm:mb-10">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+            {dict.whyChoose.kicker}
+          </p>
+          <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+            {dict.whyChoose.title}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Bukan sekadar jualan, ini alasan utama mengapa pelanggan mempercayakan acaranya kepada kami.
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:mt-2 sm:text-sm md:text-base">
+            {dict.whyChoose.subtitle}
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className="group relative flex flex-col items-start rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-neutral-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:ring-yumm-pink/30"
-            >
-              {/* Badge Angka */}
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yumm-pink/10 text-yumm-pink transition-all duration-300 group-hover:bg-yumm-pink group-hover:text-white">
-                <span className="font-display text-sm font-bold">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
+        {/* Mobile-first compact horizontal row cards eliminate empty box space */}
+        <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {list.map((item, index) => {
+            const Icon = FEATURE_ICONS[index % FEATURE_ICONS.length];
+            return (
+              <div
+                key={`${item.title}-${index}`}
+                className="flex min-w-0 items-start gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-yumm-pink/35 hover:shadow-md sm:block sm:p-5"
+              >
+                <div className="flex shrink-0 items-center justify-between gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10 text-yumm-pink dark:text-[#F07A56]">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />
+                  </span>
+                  <span className="hidden font-mono text-xs font-semibold tabular-nums text-ink-muted sm:inline">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
 
-              {/* Judul & Deskripsi */}
-              <h3 className="mt-5 font-display text-lg font-bold text-ink">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                {item.desc}
-              </p>
-            </div>
-          ))}
+                <div className="min-w-0 flex-1 sm:mt-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="break-words font-display text-sm font-bold text-ink sm:text-base">
+                      {item.title}
+                    </h3>
+                    <span className="font-mono text-[10px] font-semibold tabular-nums text-ink-muted sm:hidden">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <p className="mt-1 break-words text-xs leading-relaxed text-ink-muted sm:mt-1.5 sm:text-sm">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

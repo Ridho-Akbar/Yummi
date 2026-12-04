@@ -1,22 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import {
   getAllPins,
   getAllProductsForPin,
 } from "@/features/homepage/queries";
 import { getSiteSettings } from "@/features/site/queries";
+import { getLocale } from "@/lib/i18n/server";
 import { HomepagePinManager } from "@/components/admin/homepage/HomepagePinManager";
 
-export const metadata = {
-  title: "Produk Unggulan — Admin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "id" ? "Produk Unggulan — Admin" : "Featured Dishes — Admin",
+  };
+}
 
 export default async function AdminHomepagePage() {
-  const [pins, products, settings] = await Promise.all([
+  const [locale, pins, products, settings] = await Promise.all([
+    getLocale(),
     getAllPins(),
     getAllProductsForPin(),
     getSiteSettings(),
   ]);
+  const isId = locale === "id";
 
   const counts = {
     latest: settings.homepageConfig.latestCount,
@@ -25,33 +31,33 @@ export default async function AdminHomepagePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
         <Link
           href="/admin/settings?tab=homepage"
-          className="inline-flex items-center gap-1.5 text-xs text-ink-muted underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs text-ink-muted underline-offset-4 hover:text-yumm-pink hover:underline"
         >
-          <ArrowLeft size={12} strokeWidth={2.5} />
-          Kembali ke Pengaturan
+          {isId ? "Pengaturan Beranda" : "Homepage Settings"}
         </Link>
-        <h1 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
-          Produk Unggulan
+        <h1 className="mt-1.5 font-display text-xl font-bold text-ink sm:mt-2 sm:text-2xl">
+          {isId ? "Produk Unggulan" : "Featured Dishes"}
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Pin produk tertentu untuk tampil di homepage. Slot yang dikosongkan
-          diisi otomatis oleh sistem.
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
+          {isId
+            ? "Pin produk tertentu untuk tampil di homepage. Slot yang dikosongkan diisi otomatis oleh sistem."
+            : "Pin specific dishes on the homepage. Empty slots fill automatically."}
         </p>
       </header>
 
       {products.length === 0 ? (
-        <div className="rounded-yumm-lg border border-dashed border-neutral-200 bg-white px-4 py-12 text-center">
+        <div className="rounded-yumm-lg border border-dashed border-border-subtle bg-surface-elevated px-4 py-12 text-center">
           <p className="text-sm text-ink-muted">
-            Belum ada produk aktif. Tambahkan produk dulu di{" "}
+            {isId ? "Belum ada produk aktif. Tambahkan produk dulu di " : "No active dishes yet. Add dishes in "}
             <Link
               href="/admin/products"
               className="font-semibold text-yumm-pink underline-offset-4 hover:underline"
             >
-              /admin/products
+              {isId ? "Kelola Produk" : "Products"}
             </Link>
             .
           </p>

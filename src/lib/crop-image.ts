@@ -1,4 +1,14 @@
-export default async function getCroppedImg(imageSrc: string, pixelCrop: any): Promise<File> {
+export interface PixelCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export default async function getCroppedImg(
+  imageSrc: string,
+  pixelCrop: PixelCrop
+): Promise<File> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");

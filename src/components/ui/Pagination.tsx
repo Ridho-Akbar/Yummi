@@ -54,7 +54,7 @@ export function Pagination({
               "rounded-yumm px-3.5 py-2 font-display text-sm font-semibold transition-colors",
               page === currentPage
                 ? "bg-yumm-pink text-white"
-                : "bg-white text-ink-muted hover:text-ink"
+                : "border border-border-subtle bg-surface-elevated text-ink-muted hover:text-ink"
             )}
           >
             {page}
@@ -81,7 +81,7 @@ function PageLink({
 }) {
   if (disabled) {
     return (
-      <span className="rounded-yumm bg-white px-3.5 py-2 font-display text-sm font-semibold text-ink-muted/40">
+      <span className="rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-sm font-semibold text-ink-muted/40">
         {label}
       </span>
     );
@@ -89,7 +89,7 @@ function PageLink({
   return (
     <Link
       href={href}
-      className="rounded-yumm bg-white px-3.5 py-2 font-display text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
+      className="rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
     >
       {label}
     </Link>

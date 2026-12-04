@@ -10,7 +10,8 @@ import type {
 
 export async function getReportData(
   year: number,
-  month: number
+  month: number,
+  locale: "en" | "id" = "en"
 ): Promise<ReportData> {
   const supabase = await createClient();
   const { firstDay, lastDay } = getMonthRange(year, month);
@@ -73,7 +74,7 @@ export async function getReportData(
   );
 
   return {
-    periodLabel: `${getMonthName(month)} ${year}`,
+    periodLabel: `${getMonthName(month, locale)} ${year}`,
     startDate,
     endDate,
     monthlyRevenue,

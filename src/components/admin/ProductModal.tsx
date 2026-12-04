@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 import { PriceInput } from "./PriceInput";
 import { ImageUploadField } from "./ImageUploadField";
@@ -33,12 +34,12 @@ export function ProductModal({ product, trigger }: ProductModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1917]/55 p-3 backdrop-blur-md dark:bg-[#0D0C0B]/75 sm:items-center sm:p-4"
       onClick={() => setOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="scrollbar-yumm max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-yumm-lg bg-white p-6 shadow-xl"
+        className="scrollbar-yumm max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border-subtle bg-surface-elevated p-4 shadow-xl sm:p-6"
       >
         <ProductForm
           key={mountKey}
@@ -58,20 +59,28 @@ interface ProductFormProps {
 const initialState: ProductState = {};
 
 function ProductForm({ product, onClose }: ProductFormProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const action = product ? updateProduct : createProduct;
   const [state, formAction] = useActionState(action, initialState);
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <h2 className="font-display text-xl font-bold text-ink">
-          {product ? "Edit Produk" : "Tambah Produk"}
+      <div className="mb-4 flex items-start justify-between gap-3 sm:mb-6">
+        <h2 className="font-display text-lg font-bold text-ink sm:text-xl">
+          {product
+            ? isEn
+              ? "Edit Product"
+              : "Edit Produk"
+            : isEn
+              ? "Add Product"
+              : "Tambah Produk"}
         </h2>
         <button
           onClick={onClose}
-          aria-label="Tutup"
-          className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
+          aria-label={isEn ? "Close" : "Tutup"}
+          className="rounded-full p-1.5 text-ink-muted transition-colors hover:bg-surface-muted sm:p-2"
         >
           ×
         </button>
@@ -83,19 +92,27 @@ function ProductForm({ product, onClose }: ProductFormProps) {
         )}
 
         <Field
-          label="Nama produk"
+          label={isEn ? "Product name" : "Nama produk"}
           name="name"
           defaultValue={product?.name ?? ""}
-          placeholder="Contoh: Kue Tart Cokelat"
+          placeholder={
+            isEn
+              ? "Example: Chicken Rice Bowl with Herb Sambal"
+              : "Contoh: Nasi Box Ayam Sambal Matah"
+          }
           error={fieldErrors.name?.[0]}
         />
 
         <Field
-          label="Deskripsi"
+          label={isEn ? "Description" : "Deskripsi"}
           name="description"
           textarea
           defaultValue={product?.description ?? ""}
-          placeholder="Deskripsi singkat yang akan dilihat pelanggan"
+          placeholder={
+            isEn
+              ? "Short description shown to customers"
+              : "Deskripsi singkat yang akan dilihat pelanggan"
+          }
           error={fieldErrors.description?.[0]}
         />
 
@@ -108,50 +125,68 @@ function ProductForm({ product, onClose }: ProductFormProps) {
         <PriceInput
           name="price"
           defaultValue={product ? Number(product.price) : undefined}
-          hint="Ketik 150 untuk Rp150.000. Minimal Rp1.000."
+          hint={
+            isEn
+              ? "Type 150 for Rp150,000. Minimum Rp1,000."
+              : "Ketik 150 untuk Rp150.000. Minimal Rp1.000."
+          }
           error={fieldErrors.price?.[0]}
         />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Stok jadi hari ini"
+            label={isEn ? "Ready stock today" : "Stok jadi hari ini"}
             name="readyStock"
             type="number"
             defaultValue={product ? String(product.ready_stock) : "0"}
             placeholder="0"
-            hint="Produk siap jual (walk-in)."
+            hint={
+              isEn
+                ? "Ready-to-ship items (same-day / walk-in)."
+                : "Produk siap jual (walk-in)."
+            }
             error={fieldErrors.readyStock?.[0]}
           />
           <Field
-            label="Kapasitas pre-order / hari"
+            label={isEn ? "Pre-order capacity / day" : "Kapasitas pre-order / hari"}
             name="dailyCapacity"
             type="number"
             defaultValue={product ? String(product.daily_capacity) : "50"}
             placeholder="50"
-            hint="Maksimal pesanan pre-order per hari."
+            hint={
+              isEn
+                ? "Maximum pre-order units per day."
+                : "Maksimal pesanan pre-order per hari."
+            }
             error={fieldErrors.dailyCapacity?.[0]}
           />
         </div>
 
         <Field
-          label="Minimum order (qty)"
+          label={isEn ? "Minimum order (qty)" : "Minimum order (qty)"}
           name="minOrderQty"
           type="number"
           defaultValue={product ? String(product.min_order_qty) : "1"}
           placeholder="1"
-          hint="Jumlah minimal per pesanan. Isi 1 kalau tidak ada minimum."
+          hint={
+            isEn
+              ? "Minimum quantity per order. Enter 1 if no minimum."
+              : "Jumlah minimal per pesanan. Isi 1 kalau tidak ada minimum."
+          }
           error={fieldErrors.minOrderQty?.[0]}
         />
 
-        <label className="flex items-center gap-3 rounded-yumm border border-neutral-100 px-4 py-3">
+        <label className="flex items-center gap-3 rounded-yumm border border-border-subtle px-4 py-3">
           <input
             type="checkbox"
             name="isAvailable"
             defaultChecked={product?.is_available ?? true}
-            className="h-4 w-4 rounded border-neutral-300 text-yumm-pink focus:ring-yumm-pink"
+            className="h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
           />
           <span className="text-sm text-ink">
-            Tampilkan produk di form pesanan
+            {isEn
+              ? "Show product on order form"
+              : "Tampilkan produk di form pesanan"}
           </span>
         </label>
 
@@ -161,7 +196,7 @@ function ProductForm({ product, onClose }: ProductFormProps) {
           </div>
         )}
         {state.success && (
-          <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
             {state.success}
           </div>
         )}
@@ -173,7 +208,7 @@ function ProductForm({ product, onClose }: ProductFormProps) {
             onClick={onClose}
             className="flex-1"
           >
-            Tutup
+            {isEn ? "Close" : "Tutup"}
           </Button>
           <SubmitButton isEdit={!!product} />
         </div>
@@ -204,7 +239,7 @@ function Field({
   error,
 }: FieldProps) {
   const baseClass = cn(
-    "w-full rounded-yumm border border-neutral-200 bg-surface px-4 py-2.5",
+    "w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5",
     "font-body text-sm text-ink placeholder:text-ink-muted/50",
     "focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20",
     error && "border-yumm-coral"
@@ -245,9 +280,22 @@ function Field({
 
 function SubmitButton({ isEdit }: { isEdit: boolean }) {
   const { pending } = useFormStatus();
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+
   return (
     <Button type="submit" disabled={pending} className="flex-1">
-      {pending ? "Menyimpan..." : isEdit ? "Simpan" : "Tambah"}
+      {pending
+        ? isEn
+          ? "Saving..."
+          : "Menyimpan..."
+        : isEdit
+          ? isEn
+            ? "Save"
+            : "Simpan"
+          : isEn
+            ? "Add"
+            : "Tambah"}
     </Button>
   );
 }

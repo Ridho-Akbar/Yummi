@@ -6,6 +6,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { SettingsState } from "@/features/site/actions";
 
 interface RepeaterItem {
@@ -45,6 +46,8 @@ export function RepeaterForm({
   const [items, setItems] = useState<RepeaterItem[]>(
     initialItems.length > 0 ? initialItems : []
   );
+  const { locale } = useLanguage();
+  const isId = locale === "id";
 
   function addItem() {
     if (items.length >= maxItems) return;
@@ -85,7 +88,7 @@ export function RepeaterForm({
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
@@ -119,7 +122,7 @@ export function RepeaterForm({
                     type="button"
                     onClick={() => moveUp(index)}
                     disabled={index === 0}
-                    aria-label="Naikkan"
+                    aria-label={isId ? "Naikkan" : "Move up"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     ↑
@@ -128,7 +131,7 @@ export function RepeaterForm({
                     type="button"
                     onClick={() => moveDown(index)}
                     disabled={index === items.length - 1}
-                    aria-label="Turunkan"
+                    aria-label={isId ? "Turunkan" : "Move down"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     ↓
@@ -137,7 +140,7 @@ export function RepeaterForm({
                     type="button"
                     onClick={() => removeItem(index)}
                     disabled={items.length <= minItems}
-                    aria-label="Hapus item"
+                    aria-label={isId ? "Hapus item" : "Remove item"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-yumm-coral transition-colors hover:bg-yumm-coral/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Trash2 size={14} strokeWidth={2.2} />
@@ -151,7 +154,7 @@ export function RepeaterForm({
                     htmlFor={`item-${index}-title`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    Judul
+                    {isId ? "Judul" : "Title"}
                   </label>
                   <input
                     id={`item-${index}-title`}
@@ -171,7 +174,7 @@ export function RepeaterForm({
                     htmlFor={`item-${index}-desc`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    Deskripsi
+                    {isId ? "Deskripsi" : "Description"}
                   </label>
                   <textarea
                     id={`item-${index}-desc`}
@@ -200,12 +203,14 @@ export function RepeaterForm({
           )}
         >
           <Plus size={ICON_SIZE.sm} strokeWidth={2.5} />
-          Tambah item
+          {isId ? "Tambah item" : "Add item"}
         </button>
       )}
 
       <p className="text-xs text-ink-muted">
-        {items.length} dari maksimal {maxItems} item
+        {isId
+          ? `${items.length} dari maksimal ${maxItems} item`
+          : `${items.length} of max ${maxItems} items`}
       </p>
 
       {state.error && (
@@ -214,23 +219,32 @@ export function RepeaterForm({
         </div>
       )}
       {state.success && (
-        <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {state.success}
         </div>
       )}
 
       <div className="flex justify-end">
-        <SubmitButton />
+        <SubmitButton
+          savingLabel={isId ? "Menyimpan..." : "Saving..."}
+          label={isId ? "Simpan" : "Save"}
+        />
       </div>
     </form>
   );
 }
 
-function SubmitButton() {
+function SubmitButton({
+  savingLabel,
+  label,
+}: {
+  savingLabel: string;
+  label: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

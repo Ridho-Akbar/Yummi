@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 import { formatLongDate } from "@/lib/calendar";
 import { MessageText } from "./BulkScheduleInputStage";
@@ -38,6 +39,8 @@ export function BulkScheduleConfirmStage({
   onBack,
   onClose,
 }: BulkScheduleConfirmStageProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const untouchedCount = totalDates - conflicts.length;
 
   return (
@@ -45,15 +48,17 @@ export function BulkScheduleConfirmStage({
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-yumm-coral">
-            Konfirmasi Diperlukan
+            {isEn ? "Confirmation Required" : "Konfirmasi Diperlukan"}
           </p>
           <h2 className="mt-1 font-display text-lg font-bold text-ink">
-            {conflicts.length} jadwal akan ditimpa
+            {isEn
+              ? `${conflicts.length} schedules will be overwritten`
+              : `${conflicts.length} jadwal akan ditimpa`}
           </h2>
         </div>
         <button
           onClick={onClose}
-          aria-label="Tutup"
+          aria-label={isEn ? "Close" : "Tutup"}
           className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
         >
           <X size={ICON_SIZE.md} />
@@ -83,10 +88,16 @@ export function BulkScheduleConfirmStage({
             className="w-full"
           >
             {isPending
-              ? "Memproses..."
+              ? isEn
+                ? "Processing..."
+                : "Memproses..."
               : untouchedCount === 0
-              ? "Tidak ada tanggal kosong"
-              : `Hanya isi ${untouchedCount} tanggal kosong`}
+                ? isEn
+                  ? "No empty dates"
+                  : "Tidak ada tanggal kosong"
+                : isEn
+                  ? `Fill ${untouchedCount} empty dates only`
+                  : `Hanya isi ${untouchedCount} tanggal kosong`}
           </Button>
 
           <div className="flex gap-2">
@@ -97,7 +108,7 @@ export function BulkScheduleConfirmStage({
               disabled={isPending}
               className="flex-1"
             >
-              Ubah
+              {isEn ? "Change" : "Ubah"}
             </Button>
             <Button
               type="button"
@@ -105,7 +116,13 @@ export function BulkScheduleConfirmStage({
               disabled={isPending}
               className="flex-1 bg-yumm-coral hover:bg-yumm-coral/80"
             >
-              {isPending ? "Menyimpan..." : "Timpa semua"}
+              {isPending
+                ? isEn
+                  ? "Saving..."
+                  : "Menyimpan..."
+                : isEn
+                  ? "Overwrite all"
+                  : "Timpa semua"}
             </Button>
           </div>
         </div>
@@ -131,33 +148,50 @@ function SummaryBox({
   untouchedCount,
   conflictCount,
 }: SummaryBoxProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+
   return (
     <div className="rounded-yumm bg-yumm-lemon/30 px-4 py-3 text-xs text-ink">
       <p className="font-semibold">
-        Rentang: {formatLongDate(startDate)} – {formatLongDate(endDate)}
+        {isEn ? "Range:" : "Rentang:"} {formatLongDate(startDate, locale)} –{" "}
+        {formatLongDate(endDate, locale)}
       </p>
       <p className="mt-1">
-        Status baru: <strong>{isAvailable ? "Tersedia" : "Tidak tersedia"}</strong>
+        {isEn ? "New status:" : "Status baru:"}{" "}
+        <strong>
+          {isAvailable
+            ? isEn
+              ? "Available"
+              : "Tersedia"
+            : isEn
+              ? "Unavailable"
+              : "Tidak tersedia"}
+        </strong>
         {note && (
           <>
             {" "}
-            · Catatan: <em>{note}</em>
+            · {isEn ? "Note:" : "Catatan:"} <em>{note}</em>
           </>
         )}
       </p>
       <p className="mt-1 text-ink-muted">
-        {untouchedCount} tanggal belum punya jadwal, {conflictCount} tanggal
-        akan ditimpa.
+        {isEn
+          ? `${untouchedCount} dates have no custom schedule, ${conflictCount} dates will be overwritten.`
+          : `${untouchedCount} tanggal belum punya jadwal, ${conflictCount} tanggal akan ditimpa.`}
       </p>
     </div>
   );
 }
 
 function ConflictList({ conflicts }: { conflicts: ConflictEntry[] }) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-        Jadwal yang akan ditimpa
+        {isEn ? "Schedules to be overwritten" : "Jadwal yang akan ditimpa"}
       </p>
       <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
         {conflicts.map((c) => (
@@ -167,7 +201,7 @@ function ConflictList({ conflicts }: { conflicts: ConflictEntry[] }) {
           >
             <div className="flex items-center justify-between gap-2">
               <p className="font-display text-sm font-semibold text-ink">
-                {formatLongDate(c.date)}
+                {formatLongDate(c.date, locale)}
               </p>
               <span
                 className={cn(
@@ -177,11 +211,19 @@ function ConflictList({ conflicts }: { conflicts: ConflictEntry[] }) {
                     : "bg-yumm-coral/15 text-yumm-coral"
                 )}
               >
-                {c.isAvailable ? "Tersedia" : "Tutup"}
+                {c.isAvailable
+                  ? isEn
+                    ? "Available"
+                    : "Tersedia"
+                  : isEn
+                    ? "Closed"
+                    : "Tutup"}
               </span>
             </div>
             {c.note && (
-              <p className="mt-1 text-xs italic text-ink-muted">&ldquo;{c.note}&rdquo;</p>
+              <p className="mt-1 text-xs italic text-ink-muted">
+                &ldquo;{c.note}&rdquo;
+              </p>
             )}
           </div>
         ))}

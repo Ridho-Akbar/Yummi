@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { MonthlyRevenue } from "@/features/reports/types";
 
 interface MonthlyRevenueChartProps {
@@ -10,9 +13,14 @@ export function MonthlyRevenueChart({
   data,
   highlightMonthKey,
 }: MonthlyRevenueChartProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
   if (data.length === 0) {
     return (
-      <p className="text-sm text-ink-muted">Belum ada data pendapatan.</p>
+      <p className="text-sm text-ink-muted">
+        {isId ? "Belum ada data pendapatan." : "No revenue data yet."}
+      </p>
     );
   }
 
@@ -50,7 +58,9 @@ export function MonthlyRevenueChart({
               <span
                 className={cn(
                   "max-w-full truncate text-[9px] font-semibold uppercase tracking-tight sm:text-[11px]",
-                  isHighlighted ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink-muted"
+                  isHighlighted
+                    ? "text-yumm-pink dark:text-[#F07A56]"
+                    : "text-ink-muted"
                 )}
               >
                 {month.monthLabel.split(" ")[0]}
@@ -61,7 +71,7 @@ export function MonthlyRevenueChart({
       </div>
 
       <div className="flex justify-between border-t border-border-subtle pt-3 text-xs text-ink-muted">
-        <span>12 bulan terakhir</span>
+        <span>{isId ? "12 bulan terakhir" : "Last 12 months"}</span>
         <span>
           Total:{" "}
           <span className="font-semibold text-ink">

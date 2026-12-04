@@ -22,9 +22,10 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface SettingsTabsProps {
   current: string;
+  onSelectTab?: (tabKey: string) => void;
 }
 
-export function SettingsTabs({ current }: SettingsTabsProps) {
+export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
   const { locale } = useLanguage();
   const isId = locale === "id";
 
@@ -144,6 +145,11 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
             <Link
               key={tab.key}
               href={`/admin/settings?tab=${tab.key}`}
+              onClick={(e) => {
+                if (!onSelectTab) return;
+                e.preventDefault();
+                onSelectTab(tab.key);
+              }}
               className={cn(
                 "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2",
                 "font-display text-xs font-semibold transition-colors",
@@ -171,6 +177,11 @@ export function SettingsTabs({ current }: SettingsTabsProps) {
                 <Link
                   key={tab.key}
                   href={`/admin/settings?tab=${tab.key}`}
+                  onClick={(e) => {
+                    if (!onSelectTab) return;
+                    e.preventDefault();
+                    onSelectTab(tab.key);
+                  }}
                   className={cn(
                     "group flex items-start gap-3 rounded-yumm px-3 py-2.5 transition-colors",
                     active ? "bg-yumm-pink/10" : "hover:bg-surface-elevated"

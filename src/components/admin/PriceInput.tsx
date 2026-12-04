@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface PriceInputProps {
   name: string;
@@ -16,6 +17,8 @@ export function PriceInput({
   error,
   hint,
 }: PriceInputProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [value, setValue] = useState(
     defaultValue !== undefined && defaultValue > 0 ? String(defaultValue) : ""
   );
@@ -33,8 +36,6 @@ export function PriceInput({
       return;
     }
 
-    // Kalau nilai di bawah Rp1.000, anggap user mengetik dalam ribuan.
-    // Contoh: 23 → 23.000, 500 → 500.000. Nilai ≥ 1.000 dibiarkan.
     const final = num < 1000 ? num * 1000 : num;
     setValue(String(final));
   }
@@ -45,7 +46,7 @@ export function PriceInput({
         htmlFor={name}
         className="block font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
       >
-        Harga (Rp)
+        {isEn ? "Price (Rp)" : "Harga (Rp)"}
       </label>
       <input
         id={name}
@@ -54,7 +55,11 @@ export function PriceInput({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onBlur={handleBlur}
-        placeholder="Ketik 150 untuk Rp150.000, atau 150000"
+        placeholder={
+          isEn
+            ? "Type 150 for Rp150,000, or 150000"
+            : "Ketik 150 untuk Rp150.000, atau 150000"
+        }
         className={cn(
           "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
           "font-body text-sm text-ink placeholder:text-ink-muted/50",

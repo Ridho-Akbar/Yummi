@@ -28,7 +28,7 @@ export default async function AdminReportsPage({
   const month =
     params.month !== undefined ? Number(params.month) : now.getMonth();
 
-  const data = await getReportData(year, month);
+  const data = await getReportData(year, month, locale);
   const currentMonthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
 
   const exportHref = `/api/admin/reports/export?year=${year}&month=${month}`;

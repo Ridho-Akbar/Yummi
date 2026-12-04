@@ -1,197 +1,133 @@
 # Yumm!
 
-Website pre-order makanan viral. Pelanggan memesan untuk tanggal acara tertentu. Admin mengelola pesanan, produk, jadwal, pembayaran, dan laporan dari satu dashboard.
+Platform pre-order makanan harian & katering rumahan dengan dukungan dwibahasa (English default / Bahasa Indonesia), mode gelap/terang, katalog menu siap antar, kalender ketersediaan dapur, dan dashboard admin terintegrasi.
 
-**Dokumentasi lengkap:** buka halaman berikut saat aplikasi berjalan.
+> **Panduan Admin** kini terintegrasi langsung di dalam dashboard pada rute `/admin/guide` dan hanya dapat diakses oleh akun ber-role `admin` atau `superadmin`.
 
-- [`/documentation/features`](http://localhost:3000/documentation/features) — daftar fitur untuk calon pengguna
-- [`/documentation/admin-guide`](http://localhost:3000/documentation/admin-guide) — panduan penggunaan dashboard untuk admin non-teknis
-- [`/documentation/developer`](http://localhost:3000/documentation/developer) — panduan setup, query SQL penting, dan cara recovery
+---
 
 ## Tech Stack
 
-| Komponen | Versi | Peran |
+| Komponen | Versi / Layanan | Peran |
 |---|---|---|
-| Next.js | 16.3.8 (App Router, Turbopack) | Framework utama |
+| Next.js | 16.3.8 (App Router) | Framework utama & streaming SSR |
 | React | 19.2.8 | UI library |
-| TypeScript | 5.x (strict) | Bahasa utama |
-| Tailwind CSS | 4.x | Styling, theme tokens di CSS |
-| Supabase | — | Postgres + Auth + Storage + RLS |
-| Google OAuth | via Supabase | Login |
-| lucide-react | terbaru | Ikon |
-| Telegram Bot API | — | Notifikasi real-time |
-| bcryptjs | — | Hash sandi order |
-| Zod | — | Validasi input |
-| pnpm | 10+ | Package manager |
+| TypeScript | 5.x (strict) | Type-safety penuh |
+| Tailwind CSS | 4.x | Styling, light/dark mode tokens |
+| Supabase | Postgres + Auth + Storage + RLS | Database, Google OAuth, Upload gambar |
+| lucide-react | Terbaru | Ikonografi UI |
+| bcryptjs | Terbaru | Hash sandi akses pesanan tamu |
+| Zod | 4.x | Validasi input form & server action |
+| Telegram Bot API | Opsional | Notifikasi real-time pesanan baru |
 
 **Runtime minimum:** Node.js 20.19+
 
-## Mulai Cepat
+---
+
+## Panduan Setup Lengkap (Developer)
+
+### 1. Instalasi & Environment Variables
+
+Salin berkas `.env.example` menjadi `.env.local` lalu jalankan aplikasi secara lokal:
 
 ```bash
-pnpm install
-cp .env.example .env.local   # lalu isi nilainya
-pnpm dev
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-Setup database lengkap, environment variables, dan Google OAuth dijelaskan di halaman `/documentation/developer` setelah aplikasi berjalan. Semua query SQL penting tersedia di sana sebagai blok yang bisa dibuka-tutup.
-
-## Standar Development
-
-Standar ini berlaku untuk semua kontribusi. Konsistensi lebih penting daripada preferensi pribadi.
-
-### Struktur Folder
-
-```text
-src/
-├── app/                    # Routes (App Router)
-│   ├── (documentation)/    # Halaman dokumentasi (mudah dihapus)
-│   ├── admin/              # Dashboard admin
-│   ├── order/              # Form pesanan
-│   └── ...
-├── components/             # Komponen presentasional
-│   ├── ui/                 # Komponen dasar (Button, Pagination)
-│   ├── admin/              # Komponen khusus admin
-│   ├── home/               # Komponen halaman depan
-│   └── documentation/      # Komponen dokumentasi
-├── features/               # Logic per domain
-│   ├── orders/
-│   │   ├── schema.ts       # Validasi Zod
-│   │   ├── queries.ts      # Fungsi baca data
-│   │   ├── actions.ts      # Server Action mutasi
-│   │   └── types.ts        # Tipe domain
-│   └── ...
-├── lib/                    # Helper lintas fitur
-│   ├── supabase/           # Client (browser, server, admin)
-│   ├── auth.ts             # getCurrentUser, requireAdmin
-│   ├── password.ts         # bcrypt helper
-│   └── utils.ts            # cn()
-├── types/                  # Tipe global + generated Supabase
-└── proxy.ts                # Refresh session Supabase
-```
-
-### Aturan File dan Penamaan
-
-- Satu file, satu tanggung jawab. Maksimal 200 baris. Kalau lebih, pecah.
-- Nama file dan folder: bahasa Inggris, lowercase. Contoh: `order-form.tsx`, bukan `form-pesanan.tsx`.
-- Nama komponen: PascalCase. Contoh: `OrderForm`, `ProductModal`.
-- Nama file komponen: sama dengan nama komponen. Contoh: `OrderForm.tsx`.
-- Nama fungsi: camelCase, kata kerja di depan. Contoh: `getAvailableProducts`, `updateOrderStatus`.
-- Nama variabel: camelCase, deskriptif. Hindari singkatan yang tidak jelas.
-- Teks yang dilihat user: bahasa Indonesia. Contoh: `"Pesan Sekarang"`, `"Belum dikonfirmasi"`.
-- Kode, komentar, dan commit message: bahasa Inggris.
-
-### Server Component vs Client Component
-
-- Default: Server Component. Tidak ada `"use client"` di atas file.
-- Tambahkan `"use client"` hanya kalau butuh:
-  - State (`useState`, `useReducer`)
-  - Effect (`useEffect`)
-  - Event handler (`onClick`, `onChange`)
-  - API browser (`window`, `localStorage`, `navigator`)
-- Letakkan batas client sedalam mungkin. Kalau hanya satu tombol butuh interaktif, jadikan tombol itu Client Component, bukan seluruh halaman.
-
-### Layering
-
-- Query data → `features/*/queries.ts`. Selalu import `"server-only"` di atas file.
-- Mutasi data → `features/*/actions.ts`. File diawali `"use server"`.
-- Validasi → `features/*/schema.ts`. Pakai Zod.
-- Tipe domain → `features/*/types.ts`.
-- Komponen presentasional → `components/`. Tidak ada query atau Server Action di dalamnya.
-- Helper generik → `lib/`. Hanya kalau dipakai lintas fitur.
-
-### Server Action dan Keamanan
-
-- Setiap Server Action admin wajib panggil `requireAdmin()`. Jangan hanya andalkan cek role di layout.
-- Validasi input dengan Zod sebelum eksekusi. Jangan percaya data dari client.
-- Ambil `user.id` dari session, bukan dari input form. Cegah spoofing.
-- Untuk query yang butuh bypass RLS, pakai `createAdminClient()`. Hanya di server, tidak pernah di Client Component.
-
-### Komponen Client
-
-- Form dengan validasi server pakai controlled inputs (`value` + `onChange`), bukan `defaultValue`. Mencegah data hilang saat submit gagal.
-- Modal dengan notifikasi pakai pola `mountKey`. Wrapper yang urus buka/tutup, form di-render dengan `key` yang berubah setiap buka. Mencegah notif lama muncul lagi.
-- Loader/tombol submit pakai `useFormStatus`. Jangan buat state loading manual.
-
-### Styling
-
-- Tailwind utility-first. Jangan buat kelas CSS baru kecuali terpaksa.
-- Token warna, radius, font didefinisikan di `@theme` dalam `globals.css`. Jangan hardcode hex/rgb di className.
-- Nama token berdasarkan fungsi, bukan nilai. Contoh: `--color-surface`, bukan `--color-gray-100`.
-- Urutan kelas Tailwind:
-  1. Layout (`display`, `position`, `z-index`, `overflow`)
-  2. Flex dan grid
-  3. Gap
-  4. Sizing
-  5. Spacing (`padding`, `margin`)
-  6. Typography
-  7. Warna
-  8. Border dan radius
-  9. Efek (`shadow`, `opacity`, `transition`)
-  10. State (`hover`, `focus`, `active`, `disabled`)
-  11. Responsive prefix (`sm`, `md`, `lg`, `xl`, `2xl`)
-
-### Ikon
-
-- Selalu pakai `lucide-react`.
-- Pakai konstanta `ICON_SIZE` dari `@/lib/icons`. Jangan hardcode angka.
-  - `sm` = 16 px
-  - `md` = 18 px
-  - `lg` = 20 px
-- Ikon brand (Instagram, TikTok, Facebook, dll) tidak ada di lucide. Pakai SVG inline yang ada di `components/home/SocialIcon.tsx`.
-
-### Komentar
-
-- Komentar hanya untuk hal yang tidak jelas dari kode: alasan keputusan, batasan, jebakan.
-- Jangan komentari hal yang sudah jelas.
-- Tulis komentar dalam bahasa Inggris.
-
-### Git
-
-- Commit message: bahasa Inggris, mood imperatif.
-  - `add order edit modal`, bukan `added order edit modal`
-  - `fix payment status calculation`
-  - `refactor sidebar to use lucide icons`
-- Satu commit satu perubahan logis. Kalau menyentuh tiga fitur berbeda, pecah jadi tiga commit.
-- Jangan commit `.env.local`. Sudah ada di `.gitignore`.
-
-## Environment Variables
+Isi seluruh variabel berikut di `.env.local` (dan di dashboard hosting produksi seperti Vercel):
 
 | Variabel | Kegunaan | Eksposur |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase | Publik |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Anon key untuk client | Publik |
-| `SUPABASE_SERVICE_ROLE_KEY` | Bypass RLS, hanya server | Server |
-| `IP_HASH_SALT` | Salt untuk hash IP rate limit | Server |
-| `NEXT_PUBLIC_SITE_URL` | Base URL untuk link notifikasi | Publik |
-| `TELEGRAM_BOT_TOKEN` | Token bot Telegram | Server |
-| `TELEGRAM_CHAT_ID` | Chat ID tujuan notifikasi | Server |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase Anda | Publik |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Anon / Publishable key Supabase | Publik |
+| `SUPABASE_SERVICE_ROLE_KEY` | Bypass RLS untuk rate limit & sinkronisasi server | **Hanya Server** |
+| `IP_HASH_SALT` | String acak panjang untuk hashing IP rate limiting | **Hanya Server** |
+| `NEXT_PUBLIC_SITE_URL` | URL domain utama aplikasi untuk link notifikasi | Publik |
+| `TELEGRAM_BOT_TOKEN` | Token bot Telegram dari `@BotFather` (opsional) | **Hanya Server** |
+| `TELEGRAM_CHAT_ID` | ID chat/grup tujuan notifikasi pesanan (opsional) | **Hanya Server** |
 
-Jangan pernah memberi prefix `NEXT_PUBLIC_` pada variabel yang berisi rahasia.
+> **Keamanan:** Jangan pernah memberi prefix `NEXT_PUBLIC_` pada variabel rahasia (`SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `TELEGRAM_BOT_TOKEN`). Rotasi service role key secara berkala.
+
+---
+
+### 2. Setup Database Supabase (1 Kali Eksekusi)
+
+Seluruh struktur database tersedia dalam satu file siap pakai di **`supabase/schema.sql`** — Anda tidak perlu menjalankan query secara terpisah.
+
+Langkah pemasangan:
+1. Buat project baru di [Supabase Dashboard](https://supabase.com/dashboard).
+2. Buka menu **SQL Editor** → **New query**.
+3. Salin seluruh isi file **`supabase/schema.sql`** dari repository ini dan tempelkan ke SQL Editor.
+4. Klik **Run** satu kali.
+
+File `supabase/schema.sql` tersebut secara otomatis membuat:
+- **17 tabel inti**: profil pengguna (`profiles`), produk (`products`), jadwal (`schedule`), pesanan (`orders`), rate limit & percobaan sandi, log perubahan status/pembayaran/role, notifikasi admin, peringatan kapasitas, pengaturan situs (`site_settings`), FAQ, link sosial media, pin produk beranda (`homepage_pins`), carousel menu (`carousel_images`), dan audit log.
+- **Seluruh Index, View publik (`public_orders`)**, serta **Trigger** pembuat profil otomatis dan generator kode pesanan (`YUM-YYYYMM-XXXX`).
+- **Seluruh fungsi RPC Postgres** untuk perhitungan kapasitas harian, laporan pendapatan bulanan, produk terlaris, pelanggan teratas, timeline pesanan, dan manajemen role.
+- **Kebijakan Row Level Security (RLS)** yang memisahkan akses publik, pelanggan login, admin, dan superadmin.
+- **Storage Bucket `product-images`** beserta kebijakan akses baca publik & unggah admin.
+- **Data awal pengaturan situs (`site_settings`)** agar halaman depan langsung siap digunakan.
+
+---
+
+### 3. Konfigurasi Google OAuth di Supabase
+
+1. Buat kredensial **OAuth Client ID** (Web Application) di Google Cloud Console dengan Authorized Redirect URI menuju URL callback proyek Supabase Anda.
+2. Buka **Supabase Dashboard → Authentication → Providers → Google**, aktifkan provider lalu masukkan Client ID dan Client Secret.
+3. Pada **Authentication → URL Configuration**, tambahkan Site URL serta Redirect URL aplikasi Anda (`/api/auth/callback`).
+
+---
+
+### 4. Menjadikan Akun Pertama sebagai Superadmin
+
+Sistem memisahkan role `user`, `admin`, dan `superadmin` untuk mencegah pencabutan akses admin secara tidak sengaja:
+
+1. Jalankan aplikasi lalu login **minimal 1 kali** menggunakan tombol **Sign in with Google** (aksi ini otomatis membuat baris profil Anda di tabel `profiles`).
+2. Buka **Supabase Dashboard → Table Editor → tabel `profiles`**.
+3. Cari baris milik email Anda, lalu ubah nilai kolom **`role`** dari `user` menjadi **`superadmin`** dan simpan.
+4. Segarkan halaman web; menu **Admin Dashboard** akan muncul pada menu akun Anda. Dari dalam `/admin/users`, superadmin dapat menaikkan atau menurunkan role admin lain.
+
+---
+
+### 5. Storage Gambar & Cleanup Otomatis
+
+- **Batas Ukuran Gambar**: Bucket `product-images` dibuat otomatis oleh `supabase/schema.sql`. Untuk menyesuaikan batas ukuran unggahan per file (default Supabase gratis 50 MB), ubah di **Supabase Dashboard → Storage → Settings**.
+- **Pembersihan Data Lama (Opsional)**: Untuk proyek produksi jangka panjang, aktifkan ekstensi `pg_cron` melalui **Supabase Dashboard → Database → Extensions** dan jadwalkan pembersihan rutin tabel `password_attempts`, `order_rate_limit`, serta `notifications` yang sudah dibaca di atas 30 hari.
+
+---
+
+## Catatan Arsitektur
+
+- **Menu & Keranjang Melayang**: Halaman `/menu` menggunakan state lokal untuk memilih beberapa hidangan sekaligus, kemudian meneruskan parameter URL terstruktur menuju `/order` agar form langsung terisi otomatis.
+- **Navigasi Non-Blocking**: Setiap rute publik maupun admin dilengkapi berkas `loading.tsx` dan batas `<Suspense>` agar transisi halaman langsung merespons tanpa menunggu seluruh kueri selesai.
+- **Pengaturan Dinamis Tanpa Kode**: Nama toko, logo kustom, hero section (judul, gambar, metrik, janji layanan), testimoni pelanggan, FAQ, carousel 21:9, pin produk unggulan, serta sandi akses tamu semuanya dapat diubah melalui `/admin/settings`.
+
+---
 
 ## Daftar Halaman Utama
 
 | URL | Deskripsi | Akses |
 |---|---|---|
-| `/` | Beranda dengan 8 section + kalender | Publik |
-| `/order` | Form pesanan | Publik |
-| `/order/success` | Konfirmasi pesanan | Publik |
-| `/login` | Login Google | Publik |
-| `/terms` | Ketentuan layanan | Publik |
-| `/documentation/features` | Fitur produk | Publik |
-| `/documentation/admin-guide` | Panduan admin | Publik |
-| `/documentation/developer` | Panduan developer | Publik |
-| `/admin` | Dashboard admin | Admin |
-| `/admin/orders` | Kelola pesanan | Admin |
-| `/admin/products` | Kelola produk | Admin |
-| `/admin/schedule` | Kelola jadwal | Admin |
-| `/admin/reports` | Laporan | Admin |
-| `/admin/users` | Kelola pengguna | Admin |
-| `/admin/reminders` | Pengingat otomatis | Admin |
-| `/admin/homepage` | Produk unggulan | Admin |
-| `/admin/faqs` | Kelola FAQ | Admin |
-| `/admin/settings` | Pengaturan konten | Admin |
+| `/` | Beranda dinamis, hidangan favorit, testimoni & kalender | Publik |
+| `/menu` | Katalog menu, carousel promo & keranjang melayang | Publik |
+| `/order` | Formulir pemesanan (akun Google atau tamu dengan sandi) | Publik |
+| `/order/success` | Halaman konfirmasi & kode pesanan | Publik |
+| `/login` | Login Google atau lanjut pesan sebagai tamu | Publik |
+| `/terms` | Syarat ketentuan & kebijakan privasi | Publik |
+| `/admin` | Dashboard statistik, pesanan hari ini & alert kapasitas | Admin |
+| `/admin/orders` | Kelola pesanan (tampilan kalender, daftar, edit & ekspor CSV) | Admin |
+| `/admin/products` | Kelola katalog hidangan, harga, stok ready & kuota harian | Admin |
+| `/admin/schedule` | Atur ketersediaan tanggal & penutupan rentang libur | Admin |
+| `/admin/reports` | Grafik pendapatan 12 bulan, produk & pelanggan teratas | Admin |
+| `/admin/users` | Manajemen pengguna & riwayat perubahan role | Admin |
+| `/admin/reminders` | Pengingat otomatis H-2, H-1, Hari-H & terlewat | Admin |
+| `/admin/settings` | Pengaturan logo, hero, testimoni, FAQ, carousel & keamanan | Admin |
+| `/admin/guide` | Panduan operasional harian dashboard admin | Admin |
+
+---
 
 ## Lisensi
 
-Proyek privat. Tidak untuk didistribusikan tanpa izin.
+Proyek privat. Tidak untuk didistribusikan ulang tanpa izin.

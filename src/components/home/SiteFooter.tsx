@@ -183,14 +183,6 @@ export function SiteFooter({
                   {dict.footer.preOrder}
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/documentation/features"
-                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
-                >
-                  {dict.footer.appGuide}
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

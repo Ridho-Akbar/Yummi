@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { AlertCircle, KeyRound, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateOrderPassword,
   type SettingsState,
@@ -22,11 +23,13 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
     updateOrderPassword,
     initialState
   );
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const fieldErrors = state.fieldErrors ?? {};
 
   const hasPassword = Boolean(initial.passwordHash);
   const updatedAt = initial.updatedAt
-    ? new Date(initial.updatedAt).toLocaleString("id-ID", {
+    ? new Date(initial.updatedAt).toLocaleString(isId ? "id-ID" : "en-US", {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -38,15 +41,15 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
     >
       <header>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <span
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full",
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
               hasPassword
-                ? "bg-yumm-mint/30 text-emerald-700"
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                 : "bg-yumm-coral/15 text-yumm-coral"
             )}
           >
@@ -58,10 +61,12 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
           </span>
           <div>
             <h2 className="font-display text-base font-bold text-ink">
-              Sandi Akses Order
+              {isId ? "Sandi Akses Order" : "Guest Order Access Passcode"}
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Sandi yang diberikan ke pelanggan anonim supaya bisa memesan.
+              {isId
+                ? "Sandi yang diberikan ke pelanggan tanpa akun agar bisa memesan."
+                : "Passcode given to guest customers so they can submit orders without signing in."}
             </p>
           </div>
         </div>
@@ -71,24 +76,34 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
         className={cn(
           "rounded-yumm border px-4 py-3 text-xs",
           hasPassword
-            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
             : "border-yumm-coral/30 bg-yumm-coral/10 text-yumm-coral"
         )}
       >
         {hasPassword ? (
           <>
-            <strong>Sandi sudah diatur.</strong>
+            <strong>
+              {isId ? "Sandi sudah diatur." : "Passcode configured."}
+            </strong>
             {updatedAt && (
-              <span className="ml-1 text-emerald-700">
-                Terakhir diperbarui: {updatedAt}.
+              <span className="ml-1 opacity-85">
+                {isId
+                  ? `Terakhir diperbarui: ${updatedAt}.`
+                  : `Last updated: ${updatedAt}.`}
               </span>
             )}
           </>
+        ) : isId ? (
+          <>
+            <strong>Belum ada sandi kustom.</strong> Sistem masih memakai nilai
+            dari environment <code>ADMIN_ORDER_PASSWORD</code>. Isi form di
+            bawah untuk memindahkannya ke database.
+          </>
         ) : (
           <>
-            <strong>Belum ada sandi kustom.</strong> Sistem masih memakai
-            nilai dari environment <code>ADMIN_ORDER_PASSWORD</code>. Isi
-            form di bawah untuk memindahkannya ke database.
+            <strong>No custom passcode set.</strong> Using fallback{" "}
+            <code>ADMIN_ORDER_PASSWORD</code> environment variable. Set a
+            passcode below to store it in the database.
           </>
         )}
       </div>
@@ -100,14 +115,14 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
             className="flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
           >
             <KeyRound size={12} strokeWidth={2.5} />
-            Sandi baru
+            {isId ? "Sandi baru" : "New passcode"}
           </label>
           <input
             id="newPassword"
             name="newPassword"
             type="password"
             autoComplete="new-password"
-            placeholder="Minimal 6 karakter"
+            placeholder={isId ? "Minimal 6 karakter" : "Minimum 6 characters"}
             className={cn(
               "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
@@ -128,14 +143,14 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
             className="flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-wide text-ink-muted"
           >
             <KeyRound size={12} strokeWidth={2.5} />
-            Konfirmasi sandi baru
+            {isId ? "Konfirmasi sandi baru" : "Confirm new passcode"}
           </label>
           <input
             id="confirmPassword"
             name="confirmPassword"
             type="password"
             autoComplete="new-password"
-            placeholder="Ulangi sandi baru"
+            placeholder={isId ? "Ulangi sandi baru" : "Repeat new passcode"}
             className={cn(
               "w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5",
               "font-body text-sm text-ink placeholder:text-ink-muted/50",
@@ -152,9 +167,10 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
       </div>
 
       <div className="rounded-yumm bg-surface-muted px-4 py-3 text-xs text-ink-muted">
-        <strong>Tips:</strong> Setelah menyimpan, segera beritahu pelanggan
-        yang butuh sandi baru lewat WhatsApp. Sandi lama akan otomatis tidak
-        berlaku.
+        <strong>Tips:</strong>{" "}
+        {isId
+          ? "Setelah menyimpan, segera beritahu pelanggan yang butuh sandi baru lewat WhatsApp. Sandi lama otomatis tidak berlaku."
+          : "After saving, share the updated passcode with guest customers via WhatsApp. The previous passcode stops working immediately."}
       </div>
 
       {state.error && (
@@ -163,27 +179,40 @@ export function OrderPasswordForm({ initial }: OrderPasswordFormProps) {
         </div>
       )}
       {state.success && (
-        <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {state.success}
         </div>
       )}
 
       <div className="flex justify-end">
-        <SubmitButton hasPassword={hasPassword} />
+        <SubmitButton
+          savingLabel={isId ? "Menyimpan..." : "Saving..."}
+          label={
+            hasPassword
+              ? isId
+                ? "Perbarui sandi"
+                : "Update passcode"
+              : isId
+              ? "Simpan sandi"
+              : "Save passcode"
+          }
+        />
       </div>
     </form>
   );
 }
 
-function SubmitButton({ hasPassword }: { hasPassword: boolean }) {
+function SubmitButton({
+  savingLabel,
+  label,
+}: {
+  savingLabel: string;
+  label: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending
-        ? "Menyimpan..."
-        : hasPassword
-        ? "Perbarui sandi"
-        : "Simpan sandi"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

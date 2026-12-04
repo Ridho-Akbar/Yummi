@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ProductModal } from "./ProductModal";
 import { formatLongDate } from "@/lib/calendar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { Product } from "@/types";
 import type { CapacityAlertGroup } from "@/features/admin/queries";
 
@@ -25,6 +26,8 @@ export function CapacityAlertPanel({
   products,
 }: CapacityAlertPanelProps) {
   const [expanded, setExpanded] = useState(false);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const productMap = new Map(products.map((p) => [p.id, p]));
 
   const totalItems = groups.reduce((sum, g) => sum + g.items.length, 0);
@@ -41,15 +44,16 @@ export function CapacityAlertPanel({
         </div>
         <p className="min-w-0 text-xs text-ink-muted sm:text-sm">
           <span className="font-display font-semibold text-ink">
-            Kapasitas aman.
+            {isId ? "Kapasitas aman." : "Capacity healthy."}
           </span>{" "}
-          Tidak ada produk yang hampir limit.
+          {isId
+            ? "Tidak ada produk yang hampir limit."
+            : "No dishes are close to their daily limit."}
         </p>
       </div>
     );
   }
 
-  // Preview: tampilkan maksimal 3 item pertama secara ringkas
   const flatItems = groups.flatMap((g) =>
     g.items.map((item) => ({
       ...item,
@@ -75,14 +79,14 @@ export function CapacityAlertPanel({
             />
           </span>
           <span className="truncate font-display text-xs font-bold text-ink sm:text-sm">
-            Produk Hampir Limit
+            {isId ? "Produk Hampir Limit" : "High Capacity Utilization"}
           </span>
           <span className="shrink-0 rounded-full bg-yumm-lemon/60 px-2 py-0.5 font-mono text-[10px] font-bold text-ink">
             {totalItems}
           </span>
         </div>
         <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-ink-muted sm:text-xs">
-          {expanded ? "Tutup" : "Detail"}
+          {expanded ? (isId ? "Tutup" : "Close") : isId ? "Detail" : "Details"}
           {expanded ? (
             <ChevronDown size={14} strokeWidth={2.5} />
           ) : (
@@ -110,7 +114,7 @@ export function CapacityAlertPanel({
                     {item.productName}
                   </span>{" "}
                   <span className="text-ink-muted">
-                    · {formatLongDate(item.date)}
+                    · {formatLongDate(item.date, locale)}
                   </span>
                 </span>
                 <span
@@ -119,14 +123,20 @@ export function CapacityAlertPanel({
                     isFull ? "text-yumm-coral" : "text-ink-muted"
                   )}
                 >
-                  {isFull ? "PENUH" : `${remaining} sisa`}
+                  {isFull
+                    ? isId
+                      ? "PENUH"
+                      : "FULL"
+                    : isId
+                    ? `${remaining} sisa`
+                    : `${remaining} left`}
                 </span>
               </div>
             );
           })}
           {remainingCount > 0 && (
             <p className="pt-1 text-[11px] text-ink-muted">
-              + {remainingCount} lainnya
+              + {remainingCount} {isId ? "lainnya" : "more"}
             </p>
           )}
         </div>
@@ -137,7 +147,7 @@ export function CapacityAlertPanel({
           {groups.map((group) => (
             <div key={group.date} className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                {formatLongDate(group.date)}
+                {formatLongDate(group.date, locale)}
               </p>
               <div className="space-y-1.5">
                 {group.items.map((item) => {
@@ -160,12 +170,19 @@ export function CapacityAlertPanel({
                         <p className="mt-0.5 text-xs text-ink-muted">
                           {isFull ? (
                             <span className="font-semibold text-yumm-coral">
-                              Penuh — {item.usedQty} dari {item.dailyCapacity}
+                              {isId
+                                ? `Penuh — ${item.usedQty} dari ${item.dailyCapacity}`
+                                : `Full — ${item.usedQty} of ${item.dailyCapacity}`}
                             </span>
-                          ) : (
+                          ) : isId ? (
                             <>
                               {item.usedQty} dari {item.dailyCapacity} · sisa{" "}
                               {remaining}
+                            </>
+                          ) : (
+                            <>
+                              {item.usedQty} of {item.dailyCapacity} ·{" "}
+                              {remaining} left
                             </>
                           )}
                         </p>
@@ -177,7 +194,7 @@ export function CapacityAlertPanel({
                           trigger={
                             <button
                               type="button"
-                              title="Naikkan kapasitas"
+                              title={isId ? "Naikkan kapasitas" : "Increase capacity"}
                               className={cn(
                                 "inline-flex shrink-0 items-center gap-1.5 rounded-yumm border px-2.5 py-1.5",
                                 "font-display text-[11px] font-semibold transition-colors",
@@ -204,7 +221,7 @@ export function CapacityAlertPanel({
               href="/admin/products"
               className="text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline"
             >
-              Kelola produk →
+              {isId ? "Kelola produk →" : "Manage dishes →"}
             </Link>
           </div>
         </div>

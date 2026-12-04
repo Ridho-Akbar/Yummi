@@ -3,13 +3,20 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Plus, Trash2, Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ImageCropper } from "./ImageCropper";
 import { uploadProductImage, deleteProductImage } from "@/lib/supabase/storage";
 import { saveCarouselImage, deleteCarouselImage } from "@/features/carousel/actions";
 import type { CarouselImage } from "@/features/carousel/queries";
 import { useRouter } from "next/navigation";
 
-export function CarouselManager({ initialImages }: { initialImages: CarouselImage[] }) {
+export function CarouselManager({
+  initialImages,
+}: {
+  initialImages: CarouselImage[];
+}) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [images, setImages] = useState(initialImages);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -35,7 +42,9 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
     const res = await uploadProductImage(croppedFile);
 
     if (res.error || !res.url) {
-      setUploadError(res.error || "Gagal upload gambar.");
+      setUploadError(
+        res.error || (isEn ? "Failed to upload image." : "Gagal upload gambar.")
+      );
       setIsUploading(false);
       return;
     }
@@ -77,7 +86,6 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        {/* Tombol Tambah */}
         <label className="flex aspect-[21/9] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-surface-elevated transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5">
           {isUploading ? (
             <Loader2 size={22} className="animate-spin text-yumm-pink" />
@@ -87,7 +95,7 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
                 <Plus size={18} className="text-yumm-pink" />
               </div>
               <span className="font-display text-xs font-semibold text-ink-muted">
-                Upload Gambar
+                {isEn ? "Upload Image" : "Upload Gambar"}
               </span>
             </>
           )}
@@ -100,7 +108,6 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
           />
         </label>
 
-        {/* List Gambar */}
         {images.map((img) => (
           <div
             key={img.id}
@@ -113,23 +120,21 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
               className="object-cover"
             />
 
-            {/* Overlay Hover & Tombol Hapus */}
             <div className="absolute inset-0 bg-[#1B1917]/30 opacity-0 transition-opacity lg:group-hover:opacity-100" />
             <button
               type="button"
               onClick={() => setDeletingId(img.id)}
               className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-yumm-coral shadow-md transition-all hover:scale-110 lg:opacity-0 lg:group-hover:opacity-100"
-              title="Hapus gambar"
-              aria-label="Hapus gambar"
+              title={isEn ? "Delete image" : "Hapus gambar"}
+              aria-label={isEn ? "Delete image" : "Hapus gambar"}
             >
               <Trash2 size={14} />
             </button>
 
-            {/* Dialog Konfirmasi Kustom di dalam Card */}
             {deletingId === img.id && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#121110]/80 p-3 text-center backdrop-blur-md">
                 <p className="text-xs font-semibold text-white">
-                  Hapus gambar ini?
+                  {isEn ? "Delete this image?" : "Hapus gambar ini?"}
                 </p>
                 <div className="mt-3 flex gap-2">
                   <button
@@ -138,7 +143,7 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
                     disabled={isDeleting}
                     className="rounded-full bg-white/20 px-3 py-1.5 text-[10px] font-bold text-white hover:bg-white/30 disabled:opacity-50"
                   >
-                    Batal
+                    {isEn ? "Cancel" : "Batal"}
                   </button>
                   <button
                     type="button"
@@ -148,6 +153,8 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
                   >
                     {isDeleting ? (
                       <Loader2 size={10} className="animate-spin" />
+                    ) : isEn ? (
+                      "Delete"
                     ) : (
                       "Hapus"
                     )}
@@ -159,7 +166,6 @@ export function CarouselManager({ initialImages }: { initialImages: CarouselImag
         ))}
       </div>
 
-      {/* Modal Cropper */}
       {selectedImage && (
         <ImageCropper
           imageSrc={selectedImage}

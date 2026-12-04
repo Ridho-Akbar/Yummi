@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateOrderPayment,
   type UpdatePaymentState,
@@ -21,12 +22,6 @@ interface PaymentChangerProps {
   currentAmount: number;
   orderTotal: number;
 }
-
-const STATUS_LABELS: Record<PaymentStatus, string> = {
-  unpaid: "Belum bayar",
-  dp: "DP",
-  paid: "Lunas",
-};
 
 const STATUS_STYLES: Record<PaymentStatus, string> = {
   unpaid: "bg-yumm-coral/15 text-yumm-coral",
@@ -46,6 +41,12 @@ export function PaymentChanger({
 }: PaymentChangerProps) {
   const [open, setOpen] = useState(false);
   const [mountKey, setMountKey] = useState(0);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const statusLabels: Record<PaymentStatus, string> = isId
+    ? { unpaid: "Belum bayar", dp: "DP", paid: "Lunas" }
+    : { unpaid: "Unpaid", dp: "Deposit", paid: "Paid" };
 
   function handleOpen() {
     setMountKey((k) => k + 1);
@@ -62,7 +63,7 @@ export function PaymentChanger({
               STATUS_STYLES[currentStatus]
             )}
           >
-            {STATUS_LABELS[currentStatus]}
+            {statusLabels[currentStatus]}
           </span>
           {currentStatus !== "unpaid" && (
             <span className="font-display text-sm font-semibold text-ink">
@@ -73,13 +74,14 @@ export function PaymentChanger({
 
         {currentStatus === "unpaid" && (
           <p className="text-xs text-ink-muted">
-            Belum ada pembayaran diterima.
+            {isId ? "Belum ada pembayaran diterima." : "No payment recorded yet."}
           </p>
         )}
 
         {currentStatus === "dp" && (
           <p className="text-xs text-ink-muted">
-            Sisa: Rp{(orderTotal - currentAmount).toLocaleString("id-ID")}
+            {isId ? "Sisa:" : "Balance:"} Rp
+            {(orderTotal - currentAmount).toLocaleString("id-ID")}
           </p>
         )}
 
@@ -89,7 +91,7 @@ export function PaymentChanger({
           onClick={handleOpen}
           className="w-full border border-border-subtle"
         >
-          Ubah status pembayaran
+          {isId ? "Ubah status pembayaran" : "Update payment status"}
         </Button>
       </div>
 
@@ -122,6 +124,8 @@ function PaymentModal({
   orderTotal,
   onClose,
 }: PaymentModalProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [state, formAction] = useActionState(
     updateOrderPayment,
     initialState
@@ -185,15 +189,16 @@ function PaymentModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              Status Pembayaran
+              {isId ? "Status Pembayaran" : "Payment Status"}
             </p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink">
-              Total pesanan: Rp{orderTotal.toLocaleString("id-ID")}
+              {isId ? "Total pesanan:" : "Order total:"} Rp
+              {orderTotal.toLocaleString("id-ID")}
             </h2>
           </div>
           <button
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={isId ? "Tutup" : "Close"}
             className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
           >
             <X size={ICON_SIZE.md} />
@@ -217,7 +222,7 @@ function PaymentModal({
               <StatusOption
                 active={status === "unpaid"}
                 activeClass="border-yumm-coral bg-yumm-coral/10 text-yumm-coral"
-                label="Belum bayar"
+                label={isId ? "Belum bayar" : "Unpaid"}
                 onClick={() => {
                   setStatus("unpaid");
                   setAmount("");
@@ -226,13 +231,13 @@ function PaymentModal({
               <StatusOption
                 active={status === "dp"}
                 activeClass="border-yumm-lemon bg-yumm-lemon/30 text-ink"
-                label="DP"
+                label={isId ? "DP" : "Deposit"}
                 onClick={() => setStatus("dp")}
               />
               <StatusOption
                 active={status === "paid"}
-                activeClass="border-emerald-500 bg-yumm-mint/30 text-emerald-700"
-                label="Lunas"
+                activeClass="border-emerald-500 bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300"
+                label={isId ? "Lunas" : "Paid"}
                 onClick={() => {
                   setStatus("paid");
                   setAmount("");
@@ -248,7 +253,7 @@ function PaymentModal({
                   htmlFor="amount"
                   className="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
                 >
-                  Nominal DP (Rp)
+                  {isId ? "Nominal DP (Rp)" : "Deposit Amount (Rp)"}
                 </label>
                 <input
                   id="amount"
@@ -259,7 +264,9 @@ function PaymentModal({
                     setAmount(e.target.value.replace(/\D/g, ""))
                   }
                   onBlur={handleBlur}
-                  placeholder="Ketik 300 untuk Rp300.000"
+                  placeholder={
+                    isId ? "Ketik 300 untuk Rp300.000" : "Type 300 for Rp300,000"
+                  }
                   autoFocus
                   className={cn(
                     "w-full rounded-yumm border bg-surface px-4 py-2.5",
@@ -274,7 +281,7 @@ function PaymentModal({
 
               <div className="space-y-1.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                  Pilih cepat
+                  {isId ? "Pilih cepat" : "Quick presets"}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {DP_PRESETS.map((preset) => {
@@ -296,7 +303,8 @@ function PaymentModal({
                             : "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink"
                         )}
                       >
-                        Rp{(preset / 1000).toLocaleString("id-ID")}rb
+                        Rp{(preset / 1000).toLocaleString("id-ID")}
+                        {isId ? "rb" : "k"}
                       </button>
                     );
                   })}
@@ -305,18 +313,21 @@ function PaymentModal({
 
               {isDpTooLow && (
                 <p className="text-xs text-yumm-coral">
-                  Minimal Rp{MIN_DP_AMOUNT.toLocaleString("id-ID")}.
+                  {isId
+                    ? `Minimal Rp${MIN_DP_AMOUNT.toLocaleString("id-ID")}.`
+                    : `Minimum Rp${MIN_DP_AMOUNT.toLocaleString("id-ID")}.`}
                 </p>
               )}
               {isDpTooHigh && (
                 <p className="text-xs text-yumm-coral">
-                  Harus lebih kecil dari total. Pakai status Lunas kalau
-                  sudah penuh.
+                  {isId
+                    ? "Harus lebih kecil dari total. Pakai status Lunas kalau sudah penuh."
+                    : "Must be less than total. Choose Paid for full payment."}
                 </p>
               )}
               {!isDpTooLow && !isDpTooHigh && numericAmount > 0 && (
                 <p className="text-xs text-ink-muted">
-                  Sisa yang harus dibayar:{" "}
+                  {isId ? "Sisa yang harus dibayar:" : "Remaining balance:"}{" "}
                   <span className="font-semibold text-yumm-pink">
                     Rp{Math.max(remaining, 0).toLocaleString("id-ID")}
                   </span>
@@ -326,16 +337,34 @@ function PaymentModal({
           )}
 
           {status === "paid" && (
-            <div className="rounded-yumm bg-yumm-mint/20 px-4 py-3 text-xs text-emerald-800">
-              Menandai pesanan sebagai <strong>Lunas</strong>. Nominal
-              otomatis diset sama dengan total pesanan.
+            <div className="rounded-yumm bg-emerald-500/15 px-4 py-3 text-xs text-emerald-800 dark:text-emerald-200">
+              {isId ? (
+                <>
+                  Menandai pesanan sebagai <strong>Lunas</strong>. Nominal
+                  otomatis diset sama dengan total pesanan.
+                </>
+              ) : (
+                <>
+                  Marks order as <strong>Paid</strong>. Amount paid is
+                  automatically set to the full order total.
+                </>
+              )}
             </div>
           )}
 
           {status === "unpaid" && (
             <div className="rounded-yumm bg-yumm-coral/10 px-4 py-3 text-xs text-yumm-coral">
-              Menandai pesanan sebagai <strong>Belum bayar</strong>. Nominal
-              pembayaran akan direset ke 0.
+              {isId ? (
+                <>
+                  Menandai pesanan sebagai <strong>Belum bayar</strong>. Nominal
+                  pembayaran akan direset ke 0.
+                </>
+              ) : (
+                <>
+                  Marks order as <strong>Unpaid</strong>. Recorded payment
+                  amount resets to 0.
+                </>
+              )}
             </div>
           )}
 
@@ -343,7 +372,9 @@ function PaymentModal({
             <p className="text-xs text-yumm-coral">{state.error}</p>
           )}
           {state.success && (
-            <p className="text-xs text-emerald-600">{state.success}</p>
+            <p className="text-xs text-emerald-600 dark:text-emerald-400">
+              {state.success}
+            </p>
           )}
 
           <div className="flex gap-2 pt-1">
@@ -353,10 +384,12 @@ function PaymentModal({
               onClick={onClose}
               className="flex-1"
             >
-              Batal
+              {isId ? "Batal" : "Cancel"}
             </Button>
             <SaveButton
               disabled={status === "dp" && (isDpTooLow || isDpTooHigh)}
+              savingLabel={isId ? "Menyimpan..." : "Saving..."}
+              label={isId ? "Simpan" : "Save"}
             />
           </div>
         </form>
@@ -394,11 +427,19 @@ function StatusOption({
   );
 }
 
-function SaveButton({ disabled }: { disabled: boolean }) {
+function SaveButton({
+  disabled,
+  savingLabel,
+  label,
+}: {
+  disabled: boolean;
+  savingLabel: string;
+  label: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending || disabled} className="flex-1">
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

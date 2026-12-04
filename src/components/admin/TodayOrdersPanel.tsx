@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,52 +10,60 @@ import {
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type {
-  TodayOrderItem,
-} from "@/features/admin/queries";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import type { TodayOrderItem } from "@/features/admin/queries";
 import type { OrderStatus } from "@/features/orders/queries";
 
 interface TodayOrdersPanelProps {
   orders: TodayOrderItem[];
 }
 
-const STATUS_META: Record<
-  OrderStatus,
-  { label: string; Icon: typeof CircleDashed; color: string; bg: string }
-> = {
-  pending: {
-    label: "Pending",
-    Icon: CircleDashed,
-    color: "text-yumm-coral",
-    bg: "bg-yumm-coral/10",
-  },
-  confirmed: {
-    label: "Siap kirim",
-    Icon: Truck,
-    color: "text-yumm-lilac",
-    bg: "bg-yumm-lilac/15",
-  },
-  done: {
-    label: "Selesai",
-    Icon: CheckCircle2,
-    color: "text-emerald-700",
-    bg: "bg-yumm-mint/30",
-  },
-  cancelled: {
-    label: "Batal",
-    Icon: XCircle,
-    color: "text-ink-muted",
-    bg: "bg-neutral-200",
-  },
-};
-
-const PAYMENT_META: Record<string, { label: string; color: string }> = {
-  unpaid: { label: "Belum bayar", color: "text-yumm-coral" },
-  dp: { label: "DP", color: "text-ink" },
-  paid: { label: "Lunas", color: "text-emerald-700" },
-};
-
 export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const statusMeta: Record<
+    OrderStatus,
+    { label: string; Icon: typeof CircleDashed; color: string; bg: string }
+  > = {
+    pending: {
+      label: "Pending",
+      Icon: CircleDashed,
+      color: "text-yumm-coral",
+      bg: "bg-yumm-coral/10",
+    },
+    confirmed: {
+      label: isId ? "Siap kirim" : "Ready",
+      Icon: Truck,
+      color: "text-yumm-lilac",
+      bg: "bg-yumm-lilac/15",
+    },
+    done: {
+      label: isId ? "Selesai" : "Done",
+      Icon: CheckCircle2,
+      color: "text-emerald-700 dark:text-emerald-300",
+      bg: "bg-yumm-mint/30",
+    },
+    cancelled: {
+      label: isId ? "Batal" : "Cancelled",
+      Icon: XCircle,
+      color: "text-ink-muted",
+      bg: "bg-surface-muted",
+    },
+  };
+
+  const paymentMetaMap: Record<string, { label: string; color: string }> = {
+    unpaid: {
+      label: isId ? "Belum bayar" : "Unpaid",
+      color: "text-yumm-coral",
+    },
+    dp: { label: isId ? "DP" : "Deposit", color: "text-ink" },
+    paid: {
+      label: isId ? "Lunas" : "Paid",
+      color: "text-emerald-700 dark:text-emerald-300",
+    },
+  };
+
   if (orders.length === 0) {
     return (
       <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
@@ -67,10 +77,12 @@ export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
           </div>
           <div className="min-w-0">
             <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-              Pesanan Hari Ini
+              {isId ? "Pesanan Hari Ini" : "Today's Deliveries"}
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Tidak ada pesanan yang harus dikirim hari ini.
+              {isId
+                ? "Tidak ada pesanan yang harus dikirim hari ini."
+                : "No orders scheduled for delivery today."}
             </p>
           </div>
         </div>
@@ -90,33 +102,37 @@ export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
               <Truck size={13} strokeWidth={2.5} />
             </span>
             <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-              Pesanan Hari Ini
+              {isId ? "Pesanan Hari Ini" : "Today's Deliveries"}
             </h2>
             <span className="rounded-full bg-yumm-coral px-2 py-0.5 font-mono text-[10px] font-bold text-white">
               {actionable.length}
             </span>
           </div>
           <p className="mt-1 text-xs text-ink-muted sm:mt-1.5">
-            {actionable.length > 0
-              ? `${actionable.length} pesanan perlu ditangani, ${doneCount} sudah selesai.`
-              : `${doneCount} pesanan sudah selesai. Mantap!`}
+            {isId
+              ? actionable.length > 0
+                ? `${actionable.length} pesanan perlu ditangani, ${doneCount} sudah selesai.`
+                : `${doneCount} pesanan sudah selesai. Mantap!`
+              : actionable.length > 0
+              ? `${actionable.length} orders to fulfill, ${doneCount} completed.`
+              : `All ${doneCount} orders completed!`}
           </p>
         </div>
         <Link
           href="/admin/orders?view=list&date=today"
           className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-yumm border border-yumm-pink/30 bg-surface-elevated px-3 py-1.5 font-display text-xs font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:text-[#F07A56]"
         >
-          Lihat semua
+          {isId ? "Lihat semua" : "View all"}
           <ArrowRight size={12} strokeWidth={2.5} />
         </Link>
       </header>
 
       <div className="grid gap-2 sm:grid-cols-2">
         {orders.map((order) => {
-          const meta = STATUS_META[order.status];
+          const meta = statusMeta[order.status];
           const StatusIcon = meta.Icon;
           const paymentMeta =
-            PAYMENT_META[order.paymentStatus] ?? PAYMENT_META.unpaid;
+            paymentMetaMap[order.paymentStatus] ?? paymentMetaMap.unpaid;
           const remaining = order.total - order.amountPaid;
           const isActionable = order.status !== "done";
 
@@ -163,7 +179,7 @@ export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
                   </span>
                   {order.paymentStatus === "dp" && remaining > 0 && (
                     <span className="ml-1.5 text-ink-muted">
-                      · sisa Rp{remaining.toLocaleString("id-ID")}
+                      · {isId ? "sisa" : "bal."} Rp{remaining.toLocaleString("id-ID")}
                     </span>
                   )}
                 </div>
@@ -173,7 +189,7 @@ export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
               </div>
 
               <p className="mt-1 text-[10px] text-ink-muted">
-                {order.itemCount} item
+                {order.itemCount} {isId ? "item" : order.itemCount === 1 ? "item" : "items"}
               </p>
             </Link>
           );

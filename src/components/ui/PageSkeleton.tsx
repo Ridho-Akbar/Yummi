@@ -256,20 +256,56 @@ export function AdminDetailPageSkeleton() {
   );
 }
 
+export function SettingsPanelSkeleton() {
+  return (
+    <div className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6">
+      <div className="space-y-2 border-b border-border-subtle pb-4">
+        <Block className="h-5 w-44 rounded-lg" />
+        <Block className="h-3.5 w-72 max-w-full rounded-md" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Block className="h-3.5 w-28 rounded-md" />
+          <Block className="h-10 w-full rounded-xl" />
+        </div>
+        <div className="space-y-2">
+          <Block className="h-3.5 w-32 rounded-md" />
+          <Block className="h-10 w-full rounded-xl" />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Block className="h-3.5 w-36 rounded-md" />
+        <Block className="h-24 w-full rounded-xl" />
+      </div>
+      <div className="flex justify-end gap-2 pt-2">
+        <Block className="h-10 w-24 rounded-xl" />
+        <Block className="h-10 w-32 rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
 export function AdminSettingsSkeleton() {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
         <Block className="h-7 w-40 rounded-xl" />
-        <Block className="h-4 w-72 rounded-md" />
+        <Block className="h-4 w-72 max-w-full rounded-md" />
       </div>
-      <div className="flex flex-col gap-5 lg:flex-row">
-        <div className="hidden w-64 space-y-2 lg:block">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Block key={i} className="h-11 rounded-xl" />
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:hidden">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Block key={i} className="h-9 w-28 shrink-0 rounded-xl" />
           ))}
         </div>
-        <Block className="h-96 flex-1 rounded-2xl" />
+        <div className="hidden w-64 shrink-0 space-y-2 lg:block">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Block key={i} className="h-12 rounded-xl" />
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <SettingsPanelSkeleton />
+        </div>
       </div>
     </div>
   );

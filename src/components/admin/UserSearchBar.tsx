@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ICON_SIZE } from "@/lib/icons";
 import type { UserRole } from "@/features/users/types";
 
@@ -12,22 +13,24 @@ interface UserSearchBarProps {
   initialRole: UserRole | undefined;
 }
 
-const ROLE_FILTERS: { value: UserRole | undefined; label: string }[] = [
-  { value: undefined, label: "Semua" },
-  { value: "superadmin", label: "Superadmin" },
-  { value: "admin", label: "Admin" },
-  { value: "user", label: "User" },
-];
-
 export function UserSearchBar({
   initialQuery,
   initialRole,
 }: UserSearchBarProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [query, setQuery] = useState(initialQuery);
   const [role, setRole] = useState<UserRole | undefined>(initialRole);
   const isFirstRender = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const roleFilters: { value: UserRole | undefined; label: string }[] = [
+    { value: undefined, label: isEn ? "All" : "Semua" },
+    { value: "superadmin", label: "Superadmin" },
+    { value: "admin", label: "Admin" },
+    { value: "user", label: "User" },
+  ];
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -86,7 +89,9 @@ export function UserSearchBar({
           inputMode="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari nama atau email..."
+          placeholder={
+            isEn ? "Search name or email..." : "Cari nama atau email..."
+          }
           className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2.5 pl-10 pr-10 font-body text-xs text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20 sm:px-4 sm:py-3 sm:pl-11 sm:pr-14 sm:text-sm"
         />
         <Search
@@ -101,7 +106,7 @@ export function UserSearchBar({
               inputRef.current?.focus();
             }}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted transition-colors hover:bg-surface-muted"
-            aria-label="Hapus pencarian"
+            aria-label={isEn ? "Clear search" : "Hapus pencarian"}
           >
             <X size={ICON_SIZE.sm} />
           </button>
@@ -113,7 +118,7 @@ export function UserSearchBar({
       </div>
 
       <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:gap-2 sm:pb-0">
-        {ROLE_FILTERS.map((filter) => {
+        {roleFilters.map((filter) => {
           const active = role === filter.value;
           return (
             <button

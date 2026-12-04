@@ -28,7 +28,6 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
     { href: "/menu", label: dict.nav.menu },
     { href: "/#kalender", label: dict.nav.schedule },
     { href: "/#cara-pesan", label: dict.nav.howToOrder },
-    { href: "/documentation/features", label: dict.nav.guide },
   ];
 
   return (

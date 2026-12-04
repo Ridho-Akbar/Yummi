@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   saveSocialLinks,
   type SocialLinkState,
@@ -34,6 +35,8 @@ function toDraft(links: SocialLink[]): SocialLinkDraft[] {
 export function SocialLinksForm({ initial }: SocialLinksFormProps) {
   const [state, formAction] = useActionState(saveSocialLinks, initialState);
   const [items, setItems] = useState<SocialLinkDraft[]>(toDraft(initial));
+  const { locale } = useLanguage();
+  const isId = locale === "id";
 
   function addItem() {
     setItems((prev) => [
@@ -77,21 +80,25 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
+      className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
     >
       <header>
         <h2 className="font-display text-base font-bold text-ink">
-          Sosial Media
+          {isId ? "Sosial Media" : "Social Links"}
         </h2>
         <p className="mt-1 text-xs text-ink-muted">
-          Link ke akun sosial media. Tampil di footer halaman depan.
+          {isId
+            ? "Link ke akun sosial media. Tampil di footer halaman depan."
+            : "Social profile URLs displayed in the storefront footer."}
         </p>
       </header>
 
       {items.length === 0 ? (
         <div className="rounded-yumm border border-dashed border-border-subtle px-4 py-8 text-center">
           <p className="text-sm text-ink-muted">
-            Belum ada sosial media. Tambah link pertama.
+            {isId
+              ? "Belum ada sosial media. Tambah link pertama."
+              : "No social links yet. Add your first link."}
           </p>
         </div>
       ) : (
@@ -116,7 +123,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                     type="button"
                     onClick={() => moveUp(index)}
                     disabled={index === 0}
-                    aria-label="Naikkan"
+                    aria-label={isId ? "Naikkan" : "Move up"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ChevronUp size={14} strokeWidth={2.5} />
@@ -125,7 +132,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                     type="button"
                     onClick={() => moveDown(index)}
                     disabled={index === items.length - 1}
-                    aria-label="Turunkan"
+                    aria-label={isId ? "Turunkan" : "Move down"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ChevronDown size={14} strokeWidth={2.5} />
@@ -133,7 +140,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
-                    aria-label="Hapus"
+                    aria-label={isId ? "Hapus" : "Remove"}
                     className="flex h-7 w-7 items-center justify-center rounded-full text-yumm-coral transition-colors hover:bg-yumm-coral/10"
                   >
                     <Trash2 size={14} strokeWidth={2.2} />
@@ -181,7 +188,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                     onChange={(e) =>
                       updateItem(index, "url", e.target.value)
                     }
-                    placeholder="https://instagram.com/yummi"
+                    placeholder="https://instagram.com/yummkitchen"
                     className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
@@ -195,10 +202,10 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                   onChange={(e) =>
                     updateItem(index, "isActive", e.target.checked)
                   }
-                  className="h-4 w-4 rounded border-neutral-300 text-yumm-pink focus:ring-yumm-pink"
+                  className="h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
                 />
                 <span className="text-xs text-ink-muted">
-                  Tampilkan di footer
+                  {isId ? "Tampilkan di footer" : "Show in footer"}
                 </span>
               </label>
             </div>
@@ -217,7 +224,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
           )}
         >
           <Plus size={ICON_SIZE.sm} strokeWidth={2.5} />
-          Tambah sosial media
+          {isId ? "Tambah sosial media" : "Add social link"}
         </button>
       )}
 
@@ -227,23 +234,26 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
         </div>
       )}
       {state.success && (
-        <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {state.success}
         </div>
       )}
 
       <div className="flex justify-end">
-        <SubmitButton />
+        <SubmitButton
+          savingLabel={isId ? "Menyimpan..." : "Saving..."}
+          label={isId ? "Simpan" : "Save"}
+        />
       </div>
     </form>
   );
 }
 
-function SubmitButton() {
+function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

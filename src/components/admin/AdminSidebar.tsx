@@ -18,6 +18,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
@@ -114,6 +115,7 @@ export function AdminSidebar({
       badge: reminderCount,
     },
     { href: "/admin/settings", label: dict.admin.nav.settings, Icon: Settings },
+    { href: "/admin/guide", label: dict.admin.nav.guide, Icon: BookOpen },
   ];
 
   return (

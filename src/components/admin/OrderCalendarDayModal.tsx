@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { formatLongDate } from "@/lib/calendar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type {
   AdminOrderListItem,
   PaymentStatus,
@@ -15,24 +16,11 @@ interface OrderCalendarDayModalProps {
   onClose: () => void;
 }
 
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  confirmed: "Dikonfirmasi",
-  done: "Selesai",
-  cancelled: "Dibatalkan",
-};
-
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-yumm-coral/15 text-yumm-coral",
   confirmed: "bg-yumm-lilac/15 text-yumm-lilac",
   done: "bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300",
   cancelled: "bg-surface-muted text-ink-muted",
-};
-
-const PAYMENT_LABELS: Record<PaymentStatus, string> = {
-  unpaid: "Belum bayar",
-  dp: "DP",
-  paid: "Lunas",
 };
 
 const PAYMENT_COLORS: Record<PaymentStatus, string> = {
@@ -46,6 +34,17 @@ export function OrderCalendarDayModal({
   orders,
   onClose,
 }: OrderCalendarDayModalProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const statusLabels: Record<string, string> = isId
+    ? { pending: "Pending", confirmed: "Dikonfirmasi", done: "Selesai", cancelled: "Dibatalkan" }
+    : { pending: "Pending", confirmed: "Confirmed", done: "Done", cancelled: "Cancelled" };
+
+  const paymentLabels: Record<PaymentStatus, string> = isId
+    ? { unpaid: "Belum bayar", dp: "DP", paid: "Lunas" }
+    : { unpaid: "Unpaid", dp: "Deposit", paid: "Paid" };
+
   useEffect(() => {
     function handleEsc(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -78,21 +77,21 @@ export function OrderCalendarDayModal({
         <div className="mb-4 flex items-start justify-between gap-3 sm:mb-5">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-              {orders.length} pesanan
+              {orders.length} {isId ? "pesanan" : "orders"}
             </p>
             <h2 className="mt-0.5 break-words font-display text-base font-bold text-ink sm:mt-1 sm:text-lg">
-              {formatLongDate(date)}
+              {formatLongDate(date, locale)}
             </h2>
             {totalRevenue > 0 && (
               <div className="mt-1 space-y-0.5 text-xs text-ink-muted">
                 <p>
-                  Total nilai:{" "}
+                  {isId ? "Total nilai:" : "Total value:"}{" "}
                   <span className="font-mono font-semibold text-ink">
                     Rp{totalRevenue.toLocaleString("id-ID")}
                   </span>
                 </p>
                 <p>
-                  Sudah dibayar:{" "}
+                  {isId ? "Sudah dibayar:" : "Amount paid:"}{" "}
                   <span className="font-mono font-semibold text-yumm-pink dark:text-[#F07A56]">
                     Rp{totalPaid.toLocaleString("id-ID")}
                   </span>
@@ -102,7 +101,7 @@ export function OrderCalendarDayModal({
           </div>
           <button
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={isId ? "Tutup" : "Close"}
             className="shrink-0 rounded-full p-1.5 text-ink-muted transition-colors hover:bg-surface-muted sm:p-2"
           >
             ×
@@ -127,7 +126,7 @@ export function OrderCalendarDayModal({
                       PAYMENT_COLORS[order.paymentStatus]
                     )}
                   >
-                    {PAYMENT_LABELS[order.paymentStatus]}
+                    {paymentLabels[order.paymentStatus]}
                   </span>
                   <span
                     className={cn(
@@ -135,7 +134,7 @@ export function OrderCalendarDayModal({
                       STATUS_COLORS[order.status]
                     )}
                   >
-                    {STATUS_LABELS[order.status]}
+                    {statusLabels[order.status]}
                   </span>
                 </div>
               </div>
@@ -151,7 +150,7 @@ export function OrderCalendarDayModal({
                 </p>
                 {order.paymentStatus === "dp" && (
                   <p className="text-[11px] text-ink-muted">
-                    Dibayar: Rp{order.amountPaid.toLocaleString("id-ID")}
+                    {isId ? "Dibayar:" : "Paid:"} Rp{order.amountPaid.toLocaleString("id-ID")}
                   </p>
                 )}
               </div>

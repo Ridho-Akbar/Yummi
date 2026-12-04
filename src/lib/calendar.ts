@@ -59,25 +59,31 @@ export function isPast(date: Date, todayStr?: string): boolean {
   return toDateString(date) < ref;
 }
 
-const MONTH_NAMES = [
+const MONTH_NAMES_EN = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+const MONTH_NAMES_ID = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
-const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const DAY_NAMES_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_NAMES_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-export function getMonthName(month: number): string {
-  return MONTH_NAMES[month];
+export function getMonthName(month: number, locale: "en" | "id" = "en"): string {
+  return locale === "id" ? MONTH_NAMES_ID[month] : MONTH_NAMES_EN[month];
 }
 
-export function getDayNames(): string[] {
-  return DAY_NAMES;
+export function getDayNames(locale: "en" | "id" = "en"): string[] {
+  return locale === "id" ? DAY_NAMES_ID : DAY_NAMES_EN;
 }
 
-export function formatLongDate(dateStr: string): string {
+export function formatLongDate(dateStr: string, locale: "en" | "id" = "en"): string {
   const [y, m, d] = dateStr.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString("id-ID", {
+  return date.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",

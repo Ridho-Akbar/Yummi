@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { Search, UtensilsCrossed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ProductModal } from "./ProductModal";
 import { InlineStockEditor } from "./InlineStockEditor";
 import { toggleProductAvailability } from "@/features/products/actions";
@@ -16,6 +17,8 @@ interface AdminProductsClientProps {
 }
 
 export function AdminProductsClient({ products }: AdminProductsClientProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [optimisticProducts, updateOptimistic] = useOptimistic(
@@ -59,17 +62,23 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
   }, [optimisticProducts, filter, query]);
 
   const filterTabs: { id: ProductFilter; label: string; count: number }[] = [
-    { id: "all", label: "Semua", count: counts.all },
-    { id: "active", label: "Aktif", count: counts.active },
-    { id: "low_stock", label: "Stok Menipis", count: counts.low_stock },
-    { id: "inactive", label: "Nonaktif", count: counts.inactive },
+    { id: "all", label: isEn ? "All" : "Semua", count: counts.all },
+    { id: "active", label: isEn ? "Active" : "Aktif", count: counts.active },
+    {
+      id: "low_stock",
+      label: isEn ? "Low Stock" : "Stok Menipis",
+      count: counts.low_stock,
+    },
+    { id: "inactive", label: isEn ? "Inactive" : "Nonaktif", count: counts.inactive },
   ];
 
   if (products.length === 0) {
     return (
       <div className="rounded-2xl border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
         <p className="text-xs text-ink-muted sm:text-sm">
-          Belum ada produk. Tambah produk pertama untuk mulai berjualan.
+          {isEn
+            ? "No products yet. Add your first product to start selling."
+            : "Belum ada produk. Tambah produk pertama untuk mulai berjualan."}
         </p>
       </div>
     );
@@ -77,7 +86,6 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
-      {/* Search + Quick Filter Strip */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search
@@ -89,14 +97,14 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
             inputMode="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nama produk..."
+            placeholder={isEn ? "Search product name..." : "Cari nama produk..."}
             className="w-full rounded-xl border border-border-subtle bg-surface-elevated py-2 pl-9 pr-8 text-xs text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20 sm:text-sm"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="Hapus pencarian"
+              aria-label={isEn ? "Clear search" : "Hapus pencarian"}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted hover:bg-surface-muted"
             >
               <X size={13} />
@@ -137,7 +145,9 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm">
           <p className="text-xs text-ink-muted sm:text-sm">
-            Tidak ada produk yang cocok dengan filter ini.
+            {isEn
+              ? "No products match this filter."
+              : "Tidak ada produk yang cocok dengan filter ini."}
           </p>
           <button
             type="button"
@@ -147,12 +157,11 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
             }}
             className="mt-2.5 text-xs font-semibold text-yumm-pink hover:underline dark:text-[#F07A56]"
           >
-            Reset filter
+            {isEn ? "Reset filter" : "Reset filter"}
           </button>
         </div>
       ) : (
         <>
-          {/* Mobile: Kartu */}
           <div className="space-y-2.5 md:hidden">
             {filtered.map((product) => (
               <ProductMobileCard
@@ -165,16 +174,15 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
             ))}
           </div>
 
-          {/* Desktop: Tabel */}
           <div className="hidden overflow-hidden rounded-2xl border border-border-subtle bg-surface-elevated shadow-sm md:block">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] text-sm">
                 <thead className="bg-surface-muted">
                   <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                    <th className="px-4 py-3">Produk</th>
-                    <th className="px-4 py-3">Harga</th>
-                    <th className="px-4 py-3">Stok Jadi</th>
-                    <th className="px-4 py-3">Max Pre-Order</th>
+                    <th className="px-4 py-3">{isEn ? "Product" : "Produk"}</th>
+                    <th className="px-4 py-3">{isEn ? "Price" : "Harga"}</th>
+                    <th className="px-4 py-3">{isEn ? "Ready Stock" : "Stok Jadi"}</th>
+                    <th className="px-4 py-3">{isEn ? "Max Pre-Order" : "Max Pre-Order"}</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="w-16 px-4 py-3"></th>
                   </tr>
@@ -235,7 +243,7 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
                               : "text-ink"
                           )}
                         >
-                          {product.daily_capacity} / hari
+                          {product.daily_capacity} / {isEn ? "day" : "hari"}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -282,6 +290,9 @@ function ProductMobileCard({
   product: Product;
   onToggle: (next: boolean) => void;
 }) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
+
   return (
     <div className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 shadow-sm">
       <div className="flex items-start gap-3">
@@ -326,7 +337,7 @@ function ProductMobileCard({
         <div className="flex items-center gap-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
-              Stok Jadi
+              {isEn ? "Ready Stock" : "Stok Jadi"}
             </p>
             <div className="mt-0.5">
               <InlineStockEditor
@@ -345,7 +356,7 @@ function ProductMobileCard({
                 product.daily_capacity < 5 ? "text-yumm-coral" : "text-ink"
               )}
             >
-              {product.daily_capacity}/hr
+              {product.daily_capacity}/{isEn ? "day" : "hr"}
             </p>
           </div>
         </div>
@@ -375,6 +386,8 @@ function AvailabilityToggle({
   isAvailable: boolean;
   onOptimisticToggle: (next: boolean) => void;
 }) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [isPending, startTransition] = useTransition();
 
   function handleClick() {
@@ -390,7 +403,11 @@ function AvailabilityToggle({
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      title="Klik untuk aktif/nonaktifkan produk"
+      title={
+        isEn
+          ? "Click to toggle product availability"
+          : "Klik untuk aktif/nonaktifkan produk"
+      }
       className={cn(
         "shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-60",
         isAvailable
@@ -398,7 +415,13 @@ function AvailabilityToggle({
           : "bg-surface-muted text-ink-muted hover:text-ink"
       )}
     >
-      {isAvailable ? "Aktif" : "Nonaktif"}
+      {isAvailable
+        ? isEn
+          ? "Active"
+          : "Aktif"
+        : isEn
+          ? "Inactive"
+          : "Nonaktif"}
     </button>
   );
 }

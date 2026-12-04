@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const COOKIE_NAME = "yumm_order_view";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
@@ -14,6 +15,8 @@ interface OrderViewTabsProps {
 export function OrderViewTabs({ current }: OrderViewTabsProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { locale } = useLanguage();
+  const isId = locale === "id";
 
   function rememberView(view: "calendar" | "list") {
     if (typeof document !== "undefined") {
@@ -48,14 +51,14 @@ export function OrderViewTabs({ current }: OrderViewTabsProps) {
         active={current === "calendar"}
         onClick={() => rememberView("calendar")}
       >
-        Kalender
+        {isId ? "Kalender" : "Calendar"}
       </TabLink>
       <TabLink
         href={listHref}
         active={current === "list"}
         onClick={() => rememberView("list")}
       >
-        Daftar
+        {isId ? "Daftar" : "List"}
       </TabLink>
     </div>
   );

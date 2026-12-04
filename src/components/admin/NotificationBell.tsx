@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Bell, ShoppingBag, UserCog, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   markNotificationRead,
   markAllNotificationsRead,
@@ -41,6 +42,8 @@ export function NotificationBell({
   buttonClassName,
 }: NotificationBellProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
@@ -115,7 +118,11 @@ export function NotificationBell({
           "relative flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface-elevated shadow-sm transition-transform hover:scale-105 active:scale-95 lg:h-10 lg:w-10 lg:shadow-md",
           buttonClassName
         )}
-        aria-label={`Notifikasi${currentUnread > 0 ? `, ${currentUnread} baru` : ""}`}
+        aria-label={
+          isId
+            ? `Notifikasi${currentUnread > 0 ? `, ${currentUnread} baru` : ""}`
+            : `Notifications${currentUnread > 0 ? `, ${currentUnread} unread` : ""}`
+        }
       >
         <Bell size={18} className="text-ink lg:h-5 lg:w-5" strokeWidth={2.2} />
         {currentUnread > 0 && (
@@ -137,12 +144,16 @@ export function NotificationBell({
             <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface-elevated px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="min-w-0">
                 <h2 className="font-display text-base font-bold text-ink sm:text-lg">
-                  Notifikasi
+                  {isId ? "Notifikasi" : "Notifications"}
                 </h2>
                 <p className="mt-0.5 text-[11px] text-ink-muted sm:text-xs">
                   {currentUnread > 0
-                    ? `${currentUnread} belum dibaca`
-                    : "Semua sudah dibaca"}
+                    ? isId
+                      ? `${currentUnread} belum dibaca`
+                      : `${currentUnread} unread`
+                    : isId
+                    ? "Semua sudah dibaca"
+                    : "All caught up"}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -153,7 +164,7 @@ export function NotificationBell({
                     disabled={isPending}
                     className="whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50 sm:px-3 sm:text-xs dark:text-[#F07A56]"
                   >
-                    Tandai dibaca
+                    {isId ? "Tandai dibaca" : "Mark read"}
                   </button>
                 )}
                 {localItems.length > 0 && (
@@ -163,13 +174,13 @@ export function NotificationBell({
                     disabled={isPending}
                     className="whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-coral transition-colors hover:bg-yumm-coral/10 disabled:opacity-50 sm:px-3 sm:text-xs"
                   >
-                    Hapus semua
+                    {isId ? "Hapus semua" : "Clear all"}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Tutup"
+                  aria-label={isId ? "Tutup" : "Close"}
                   className="rounded-xl p-1.5 text-ink-muted transition-colors hover:bg-surface-muted sm:p-2"
                 >
                   <X size={ICON_SIZE.md} />
@@ -184,10 +195,12 @@ export function NotificationBell({
                     <Bell size={28} className="text-ink-muted" />
                   </div>
                   <p className="mt-4 font-display text-base font-semibold text-ink">
-                    Tidak ada notifikasi
+                    {isId ? "Tidak ada notifikasi" : "No notifications"}
                   </p>
                   <p className="mt-1 text-sm text-ink-muted">
-                    Aktivitas terbaru akan muncul di sini.
+                    {isId
+                      ? "Aktivitas terbaru akan muncul di sini."
+                      : "Recent kitchen updates will appear here."}
                   </p>
                 </div>
               ) : (
@@ -229,12 +242,15 @@ export function NotificationBell({
                               </p>
                             )}
                             <p className="mt-1 text-[10px] text-ink-muted">
-                              {new Date(n.createdAt).toLocaleString("id-ID", {
-                                day: "numeric",
-                                month: "short",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
+                              {new Date(n.createdAt).toLocaleString(
+                                isId ? "id-ID" : "en-US",
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
                             </p>
                             {n.linkUrl && (
                               <button
@@ -242,7 +258,7 @@ export function NotificationBell({
                                 onClick={() => handleNavigate(n)}
                                 className="mt-1.5 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
                               >
-                                Lihat →
+                                {isId ? "Lihat →" : "Open →"}
                               </button>
                             )}
                           </div>
@@ -250,7 +266,7 @@ export function NotificationBell({
                         <button
                           type="button"
                           onClick={() => handleDelete(n.id)}
-                          aria-label="Hapus"
+                          aria-label={isId ? "Hapus" : "Delete"}
                           className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-ink-muted opacity-0 transition-all hover:bg-surface-muted focus:opacity-100 group-hover:opacity-100"
                         >
                           <X size={12} strokeWidth={2.5} />

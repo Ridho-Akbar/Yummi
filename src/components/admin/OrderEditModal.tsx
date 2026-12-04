@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateOrder,
   type UpdateOrderState,
@@ -74,6 +75,8 @@ interface FormFields {
 const initialState: UpdateOrderState = {};
 
 function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const itemsLocked = order.status !== "pending";
 
   const [state, formAction] = useActionState(updateOrder, initialState);
@@ -141,7 +144,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Edit Pesanan
+            {isId ? "Edit Pesanan" : "Edit Order"}
           </p>
           <p className="mt-1 inline-block rounded-md bg-surface-muted px-2.5 py-1 font-mono text-sm font-semibold text-ink">
             {order.orderCode}
@@ -149,7 +152,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
         </div>
         <button
           onClick={onClose}
-          aria-label="Tutup"
+          aria-label={isId ? "Tutup" : "Close"}
           className="rounded-full p-2 text-ink-muted transition-colors hover:bg-surface-muted"
         >
           <X size={ICON_SIZE.md} />
@@ -160,17 +163,17 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
         <input type="hidden" name="orderId" value={order.id} />
         <input type="hidden" name="items" value={JSON.stringify(items)} />
 
-        <Section title="Data pelanggan">
+        <Section title={isId ? "Data pelanggan" : "Customer details"}>
           <div className="space-y-4">
             <Field
-              label="Nama lengkap"
+              label={isId ? "Nama lengkap" : "Recipient name"}
               name="customerName"
               value={fields.customerName}
               onChange={(v) => setField("customerName", v)}
               error={fieldErrors.customerName?.[0]}
             />
             <Field
-              label="Nomor HP / WhatsApp"
+              label={isId ? "Nomor HP / WhatsApp" : "WhatsApp / Phone"}
               name="customerPhone"
               type="tel"
               value={fields.customerPhone}
@@ -178,7 +181,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
               error={fieldErrors.customerPhone?.[0]}
             />
             <Field
-              label="Alamat pengiriman"
+              label={isId ? "Alamat pengiriman" : "Delivery address"}
               name="customerAddress"
               textarea
               value={fields.customerAddress}
@@ -186,7 +189,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
               error={fieldErrors.customerAddress?.[0]}
             />
             <Field
-              label="Catatan"
+              label={isId ? "Catatan" : "Notes"}
               name="note"
               textarea
               value={fields.note}
@@ -194,7 +197,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
               error={fieldErrors.note?.[0]}
             />
             <Field
-              label="Tanggal pengiriman"
+              label={isId ? "Tanggal pengiriman" : "Delivery date"}
               name="orderDate"
               type="date"
               value={fields.orderDate}
@@ -204,12 +207,22 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
           </div>
         </Section>
 
-        <Section title="Produk">
+        <Section title={isId ? "Produk" : "Dishes"}>
           {itemsLocked && (
-            <div className="mb-4 rounded-yumm bg-yumm-lemon/30 px-4 py-3 text-xs text-ink">
-              Item terkunci karena status sudah <strong>{order.status}</strong>.
-              Untuk mengubah item, ubah status ke <strong>pending</strong>{" "}
-              dulu.
+            <div className="mb-4 rounded-yumm bg-amber-500/15 px-4 py-3 text-xs text-ink">
+              {isId ? (
+                <>
+                  Item terkunci karena status sudah{" "}
+                  <strong>{order.status}</strong>. Untuk mengubah item, ubah
+                  status ke <strong>pending</strong> dulu.
+                </>
+              ) : (
+                <>
+                  Items are locked because order status is{" "}
+                  <strong>{order.status}</strong>. Switch status back to{" "}
+                  <strong>pending</strong> to edit items.
+                </>
+              )}
             </div>
           )}
 
@@ -255,7 +268,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
           {!itemsLocked && (
             <div className="mt-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                Tambah produk
+                {isId ? "Tambah produk" : "Add dish"}
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {products.map((product) => (
@@ -293,7 +306,7 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
           </div>
         )}
         {state.success && (
-          <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
             {state.success}
           </div>
         )}
@@ -305,9 +318,12 @@ function OrderEditForm({ order, products, onClose }: OrderEditFormProps) {
             onClick={onClose}
             className="flex-1"
           >
-            Batal
+            {isId ? "Batal" : "Cancel"}
           </Button>
-          <SubmitButton />
+          <SubmitButton
+            savingLabel={isId ? "Menyimpan..." : "Saving..."}
+            label={isId ? "Simpan perubahan" : "Save changes"}
+          />
         </div>
       </form>
     </>
@@ -387,11 +403,17 @@ function Field({
   );
 }
 
-function SubmitButton() {
+function SubmitButton({
+  savingLabel,
+  label,
+}: {
+  savingLabel: string;
+  label: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} className="flex-1">
-      {pending ? "Menyimpan..." : "Simpan perubahan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

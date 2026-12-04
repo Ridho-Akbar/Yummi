@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { getMonthName } from "@/lib/calendar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface ReportsPeriodFilterProps {
   year: number;
@@ -13,6 +14,7 @@ export function ReportsPeriodFilter({
   month,
 }: ReportsPeriodFilterProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
   const now = new Date();
 
   const years: number[] = [];
@@ -33,7 +35,7 @@ export function ReportsPeriodFilter({
       >
         {Array.from({ length: 12 }, (_, i) => (
           <option key={i} value={i}>
-            {getMonthName(i)}
+            {getMonthName(i, locale)}
           </option>
         ))}
       </select>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { OrderCalendarDayModal } from "./OrderCalendarDayModal";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   getCalendarGrid,
   getDayNames,
@@ -64,6 +65,8 @@ export function OrderCalendar({
   totalCount,
 }: OrderCalendarProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const grid = getCalendarGrid(year, month);
   const summaryMap = new Map(summary.map((s) => [s.date, s]));
 
@@ -83,15 +86,15 @@ export function OrderCalendar({
           href={`/admin/orders?year=${prevYear}&month=${prevMonth}`}
           className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          ← <span className="hidden sm:inline">Sebelumnya</span>
+          ← <span className="hidden sm:inline">{isId ? "Sebelumnya" : "Previous"}</span>
         </Link>
         <div className="min-w-0 text-center">
           <p className="truncate font-display text-sm font-bold text-ink sm:text-base">
-            {getMonthName(month)} {year}
+            {getMonthName(month, locale)} {year}
           </p>
           {totalCount > 0 && (
             <p className="mt-0.5 truncate text-[11px] text-ink-muted sm:text-xs">
-              {totalCount} pesanan ·{" "}
+              {totalCount} {isId ? "pesanan" : "orders"} ·{" "}
               <span className="font-mono font-semibold text-yumm-pink dark:text-[#F07A56]">
                 Rp{totalRevenue.toLocaleString("id-ID")}
               </span>
@@ -102,13 +105,13 @@ export function OrderCalendar({
           href={`/admin/orders?year=${nextYear}&month=${nextMonth}`}
           className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
         >
-          <span className="hidden sm:inline">Berikutnya</span> →
+          <span className="hidden sm:inline">{isId ? "Berikutnya" : "Next"}</span> →
         </Link>
       </div>
 
       <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3 shadow-sm sm:p-6">
         <div className="mb-2 grid grid-cols-7 gap-1">
-          {getDayNames().map((name) => (
+          {getDayNames(locale).map((name) => (
             <div
               key={name}
               className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:py-2 sm:text-xs"
@@ -155,10 +158,13 @@ export function OrderCalendar({
         </div>
 
         <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-ink-muted">
-          <Legend color="bg-yumm-pink/30" label="Ada pending" />
-          <Legend color="bg-yumm-lilac/25" label="Dikonfirmasi" />
-          <Legend color="bg-yumm-mint/50" label="Selesai" />
-          <Legend color="bg-surface-muted border border-border-subtle" label="Dibatalkan" />
+          <Legend color="bg-yumm-pink/30" label="Pending" />
+          <Legend color="bg-yumm-lilac/25" label={isId ? "Dikonfirmasi" : "Confirmed"} />
+          <Legend color="bg-yumm-mint/50" label={isId ? "Selesai" : "Done"} />
+          <Legend
+            color="bg-surface-muted border border-border-subtle"
+            label={isId ? "Dibatalkan" : "Cancelled"}
+          />
         </div>
       </div>
 

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateOrderStatus,
   type UpdateStatusState,
@@ -25,13 +26,6 @@ interface StatusChangerProps {
   currentStatus: OrderStatus;
 }
 
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "Pending",
-  confirmed: "Dikonfirmasi",
-  done: "Selesai",
-  cancelled: "Dibatalkan",
-};
-
 const STATUS_ICONS: Record<OrderStatus, typeof Clock> = {
   pending: Clock,
   confirmed: CheckCircle2,
@@ -45,19 +39,24 @@ const STATUS_STYLES: Record<
 > = {
   pending: {
     active: "border-yumm-coral bg-yumm-coral/10 text-yumm-coral",
-    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-coral hover:text-yumm-coral",
+    inactive:
+      "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-coral hover:text-yumm-coral",
   },
   confirmed: {
     active: "border-yumm-lilac bg-yumm-lilac/15 text-yumm-lilac",
-    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-lilac hover:text-yumm-lilac",
+    inactive:
+      "border-border-subtle bg-surface-elevated text-ink-muted hover:border-yumm-lilac hover:text-yumm-lilac",
   },
   done: {
-    active: "border-emerald-500 bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300",
-    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300",
+    active:
+      "border-emerald-500 bg-yumm-mint/30 text-emerald-700 dark:text-emerald-300",
+    inactive:
+      "border-border-subtle bg-surface-elevated text-ink-muted hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300",
   },
   cancelled: {
     active: "border-border-subtle bg-surface-muted text-ink",
-    inactive: "border-border-subtle bg-surface-elevated text-ink-muted hover:border-ink-muted hover:text-ink",
+    inactive:
+      "border-border-subtle bg-surface-elevated text-ink-muted hover:border-ink-muted hover:text-ink",
   },
 };
 
@@ -71,13 +70,29 @@ export function StatusChanger({
     updateOrderStatus,
     initialState
   );
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const statusLabels: Record<OrderStatus, string> = isId
+    ? {
+        pending: "Pending",
+        confirmed: "Dikonfirmasi",
+        done: "Selesai",
+        cancelled: "Dibatalkan",
+      }
+    : {
+        pending: "Pending",
+        confirmed: "Confirmed",
+        done: "Done",
+        cancelled: "Cancelled",
+      };
 
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="orderId" value={orderId} />
 
       <p className="font-display text-xs font-semibold uppercase tracking-wide text-ink-muted">
-        Ubah status
+        {isId ? "Ubah status" : "Change status"}
       </p>
 
       <div className="grid grid-cols-2 gap-2">
@@ -85,6 +100,8 @@ export function StatusChanger({
           <StatusButton
             key={status}
             status={status}
+            label={statusLabels[status]}
+            processingLabel={isId ? "Memproses..." : "Updating..."}
             isActive={currentStatus === status}
           />
         ))}
@@ -94,7 +111,9 @@ export function StatusChanger({
         <p className="text-xs text-yumm-coral">{state.error}</p>
       )}
       {state.success && (
-        <p className="text-xs text-emerald-600">{state.success}</p>
+        <p className="text-xs text-emerald-600 dark:text-emerald-400">
+          {state.success}
+        </p>
       )}
     </form>
   );
@@ -102,17 +121,21 @@ export function StatusChanger({
 
 interface StatusButtonProps {
   status: OrderStatus;
+  label: string;
+  processingLabel: string;
   isActive: boolean;
 }
 
-function StatusButton({ status, isActive }: StatusButtonProps) {
+function StatusButton({
+  status,
+  label,
+  processingLabel,
+  isActive,
+}: StatusButtonProps) {
   const { pending, data } = useFormStatus();
 
-  // Cek apakah tombol INI yang sedang diklik
   const isThisButtonSubmitting =
     pending && data?.get("status") === status;
-
-  // Disable semua tombol jika ada form yang sedang submit
   const disabled = isActive || pending;
 
   const Icon = STATUS_ICONS[status];
@@ -128,7 +151,7 @@ function StatusButton({ status, isActive }: StatusButtonProps) {
         "relative flex items-center justify-center gap-2 rounded-yumm border-2 px-3 py-2.5",
         "font-display text-xs font-semibold transition-all duration-150",
         isActive ? styles.active : styles.inactive,
-        disabled && !isThisButtonSubmitting && "opacity-50 cursor-not-allowed",
+        disabled && !isThisButtonSubmitting && "cursor-not-allowed opacity-50",
         isThisButtonSubmitting && "opacity-100"
       )}
     >
@@ -139,12 +162,12 @@ function StatusButton({ status, isActive }: StatusButtonProps) {
             className="animate-spin"
             strokeWidth={2.5}
           />
-          <span>Memproses...</span>
+          <span>{processingLabel}</span>
         </>
       ) : (
         <>
           <Icon size={ICON_SIZE.sm} strokeWidth={2.5} />
-          <span>{STATUS_LABELS[status]}</span>
+          <span>{label}</span>
         </>
       )}
     </button>

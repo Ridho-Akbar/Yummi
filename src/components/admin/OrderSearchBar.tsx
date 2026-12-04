@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type {
   OrderStatus,
   PaymentStatus,
@@ -18,28 +19,6 @@ interface OrderSearchBarProps {
   initialDateFilter: DateFilter;
 }
 
-const STATUS_FILTERS: { value: OrderStatus | undefined; label: string }[] = [
-  { value: undefined, label: "Semua status" },
-  { value: "pending", label: "Pending" },
-  { value: "confirmed", label: "Dikonfirmasi" },
-  { value: "done", label: "Selesai" },
-  { value: "cancelled", label: "Dibatalkan" },
-];
-
-const PAYMENT_FILTERS: { value: PaymentStatus | undefined; label: string }[] = [
-  { value: undefined, label: "Semua bayar" },
-  { value: "unpaid", label: "Belum bayar" },
-  { value: "dp", label: "DP" },
-  { value: "paid", label: "Lunas" },
-];
-
-const DATE_FILTERS: { value: DateFilter; label: string }[] = [
-  { value: "all", label: "Semua waktu" },
-  { value: "today", label: "Hari ini" },
-  { value: "week", label: "Minggu ini" },
-  { value: "month", label: "Bulan ini" },
-];
-
 export function OrderSearchBar({
   initialQuery,
   initialStatus,
@@ -47,6 +26,8 @@ export function OrderSearchBar({
   initialDateFilter,
 }: OrderSearchBarProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState<OrderStatus | undefined>(initialStatus);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | undefined>(
@@ -55,6 +36,50 @@ export function OrderSearchBar({
   const [dateFilter, setDateFilter] = useState<DateFilter>(initialDateFilter);
   const isFirstRender = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const statusFilters: { value: OrderStatus | undefined; label: string }[] = isId
+    ? [
+        { value: undefined, label: "Semua status" },
+        { value: "pending", label: "Pending" },
+        { value: "confirmed", label: "Dikonfirmasi" },
+        { value: "done", label: "Selesai" },
+        { value: "cancelled", label: "Dibatalkan" },
+      ]
+    : [
+        { value: undefined, label: "All status" },
+        { value: "pending", label: "Pending" },
+        { value: "confirmed", label: "Confirmed" },
+        { value: "done", label: "Done" },
+        { value: "cancelled", label: "Cancelled" },
+      ];
+
+  const paymentFilters: { value: PaymentStatus | undefined; label: string }[] = isId
+    ? [
+        { value: undefined, label: "Semua bayar" },
+        { value: "unpaid", label: "Belum bayar" },
+        { value: "dp", label: "DP" },
+        { value: "paid", label: "Lunas" },
+      ]
+    : [
+        { value: undefined, label: "All payment" },
+        { value: "unpaid", label: "Unpaid" },
+        { value: "dp", label: "Deposit" },
+        { value: "paid", label: "Paid" },
+      ];
+
+  const dateFilters: { value: DateFilter; label: string }[] = isId
+    ? [
+        { value: "all", label: "Semua waktu" },
+        { value: "today", label: "Hari ini" },
+        { value: "week", label: "Minggu ini" },
+        { value: "month", label: "Bulan ini" },
+      ]
+    : [
+        { value: "all", label: "All time" },
+        { value: "today", label: "Today" },
+        { value: "week", label: "This week" },
+        { value: "month", label: "This month" },
+      ];
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -122,7 +147,11 @@ export function OrderSearchBar({
             inputMode="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari kode, nama, HP, atau alamat..."
+            placeholder={
+              isId
+                ? "Cari kode, nama, HP, atau alamat..."
+                : "Search order code, name, phone, or address..."
+            }
             className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2.5 pl-10 pr-10 font-body text-xs text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20 sm:px-4 sm:py-3 sm:pl-11 sm:pr-14 sm:text-sm"
           />
           <Search
@@ -137,7 +166,7 @@ export function OrderSearchBar({
                 inputRef.current?.focus();
               }}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted transition-colors hover:bg-surface-muted"
-              aria-label="Hapus pencarian"
+              aria-label={isId ? "Hapus pencarian" : "Clear search"}
             >
               <X size={ICON_SIZE.sm} />
             </button>
@@ -166,8 +195,8 @@ export function OrderSearchBar({
 
       <div className="space-y-1.5 sm:space-y-2">
         <FilterRow
-          label="Waktu"
-          filters={DATE_FILTERS}
+          label={isId ? "Waktu" : "Time"}
+          filters={dateFilters}
           activeValue={dateFilter}
           onSelect={(value) => {
             if (value) setDateFilter(value);
@@ -176,8 +205,8 @@ export function OrderSearchBar({
         />
 
         <FilterRow
-          label="Bayar"
-          filters={PAYMENT_FILTERS}
+          label={isId ? "Bayar" : "Pay"}
+          filters={paymentFilters}
           activeValue={paymentStatus}
           onSelect={setPaymentStatus}
           activeClass="bg-emerald-600 text-white"
@@ -185,7 +214,7 @@ export function OrderSearchBar({
 
         <FilterRow
           label="Status"
-          filters={STATUS_FILTERS}
+          filters={statusFilters}
           activeValue={status}
           onSelect={setStatus}
           activeClass="bg-yumm-lilac text-white"

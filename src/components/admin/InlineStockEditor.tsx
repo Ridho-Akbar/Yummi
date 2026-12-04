@@ -3,6 +3,7 @@
 import { useState, useTransition, useRef, useEffect } from "react";
 import { Loader2, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { adjustReadyStock, updateReadyStock } from "@/features/products/actions";
 
 interface InlineStockEditorProps {
@@ -14,6 +15,8 @@ export function InlineStockEditor({
   productId,
   currentStock,
 }: InlineStockEditorProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState(String(currentStock));
   const [isPending, startTransition] = useTransition();
@@ -28,7 +31,7 @@ export function InlineStockEditor({
 
   function handleAdjust(delta: number) {
     if (currentStock + delta < 0) return;
-    
+
     startTransition(async () => {
       await adjustReadyStock(productId, delta);
     });
@@ -100,7 +103,7 @@ export function InlineStockEditor({
             "h-7 w-9 rounded-md font-display text-sm font-bold transition-colors hover:bg-surface-muted",
             currentStock < 3 ? "text-yumm-coral" : "text-ink"
           )}
-          title="Klik untuk ubah manual"
+          title={isEn ? "Click to edit manually" : "Klik untuk ubah manual"}
         >
           {currentStock}
         </button>

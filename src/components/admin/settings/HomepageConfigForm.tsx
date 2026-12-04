@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateHomepageConfig,
   type SettingsState,
@@ -18,33 +19,41 @@ interface HomepageConfigFormProps {
 
 const initialState: SettingsState = {};
 
-const CATEGORIES: {
-  key: keyof HomepageConfig;
-  label: string;
-  description: string;
-}[] = [
-  {
-    key: "latestCount",
-    label: "Terbaru",
-    description: "Produk yang baru ditambahkan.",
-  },
-  {
-    key: "bestSellerCount",
-    label: "Best Seller",
-    description: "Produk paling laris sepanjang masa.",
-  },
-  {
-    key: "terlarisCount",
-    label: "Terlaris",
-    description: "Produk paling banyak dipesan dalam 30 hari terakhir.",
-  },
-];
-
 export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
   const [state, formAction] = useActionState(
     updateHomepageConfig,
     initialState
   );
+  const { locale } = useLanguage();
+  const isId = locale === "id";
+
+  const categories: {
+    key: keyof HomepageConfig;
+    label: string;
+    description: string;
+  }[] = [
+    {
+      key: "latestCount",
+      label: isId ? "Terbaru" : "New Arrivals",
+      description: isId
+        ? "Produk yang baru ditambahkan."
+        : "Recently added kitchen dishes.",
+    },
+    {
+      key: "bestSellerCount",
+      label: isId ? "Best Seller" : "Chef's Favorites",
+      description: isId
+        ? "Produk paling laris sepanjang masa."
+        : "Signature dishes our regulars love.",
+    },
+    {
+      key: "terlarisCount",
+      label: isId ? "Terlaris" : "Most Ordered",
+      description: isId
+        ? "Produk paling banyak dipesan dalam 30 hari terakhir."
+        : "Top ordered dishes over the last 30 days.",
+    },
+  ];
 
   const total =
     initial.latestCount + initial.terlarisCount + initial.bestSellerCount;
@@ -53,19 +62,21 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
     <div className="space-y-5">
       <form
         action={formAction}
-        className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6"
+        className="space-y-5 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6"
       >
         <header>
           <h2 className="font-display text-base font-bold text-ink">
-            Jumlah Produk di Homepage
+            {isId ? "Jumlah Produk di Homepage" : "Homepage Featured Dish Limits"}
           </h2>
           <p className="mt-1 text-xs text-ink-muted">
-            Atur berapa banyak produk yang tampil per kategori.
+            {isId
+              ? "Atur berapa banyak produk yang tampil per kategori."
+              : "Configure how many dishes appear per category on the landing page."}
           </p>
         </header>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <div
               key={cat.key}
               className="rounded-yumm border border-border-subtle bg-surface/50 p-4"
@@ -94,10 +105,11 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
           ))}
         </div>
 
-        <div className="rounded-yumm bg-yumm-lemon/20 px-4 py-3 text-xs text-ink">
-          <strong>Catatan:</strong> Setiap kategori minimal 0 dan maksimal 6
-          produk. Set 0 kalau ingin menyembunyikan kategori tersebut. Total
-          saat ini: {total} produk.
+        <div className="rounded-yumm bg-amber-500/10 px-4 py-3 text-xs text-ink">
+          <strong>{isId ? "Catatan:" : "Note:"}</strong>{" "}
+          {isId
+            ? `Setiap kategori minimal 0 dan maksimal 6 produk. Set 0 kalau ingin menyembunyikan kategori tersebut. Total saat ini: ${total} produk.`
+            : `Each category accepts 0 to 6 dishes. Set to 0 to hide a category. Current total shown: ${total} dishes.`}
         </div>
 
         {state.error && (
@@ -106,32 +118,36 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
           </div>
         )}
         {state.success && (
-          <div className="rounded-yumm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-yumm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
             {state.success}
           </div>
         )}
 
         <div className="flex justify-end">
-          <SubmitButton />
+          <SubmitButton
+            savingLabel={isId ? "Menyimpan..." : "Saving..."}
+            label={isId ? "Simpan" : "Save"}
+          />
         </div>
       </form>
 
-      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-5 shadow-sm sm:p-6">
-        <div className="flex items-start justify-between gap-3">
+      <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-6">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h3 className="font-display text-base font-bold text-ink">
-              Pin Produk Tertentu
+              {isId ? "Pin Produk Tertentu" : "Pin Specific Dishes"}
             </h3>
             <p className="mt-1 text-xs text-ink-muted">
-              Pilih produk spesifik untuk tampil di homepage. Slot yang
-              dikosongkan akan diisi otomatis oleh sistem.
+              {isId
+                ? "Pilih produk spesifik untuk tampil di homepage. Slot kosong diisi otomatis oleh sistem."
+                : "Choose exact dishes pinned on the storefront. Remaining slots fill automatically."}
             </p>
           </div>
           <Link
-            href="/admin/homepage"
+            href="/admin/settings?tab=pins"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-yumm bg-yumm-pink px-4 py-2 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-coral"
           >
-            Atur Pin
+            {isId ? "Atur Pin" : "Manage Pins"}
             <ArrowRight size={12} strokeWidth={2.5} />
           </Link>
         </div>
@@ -140,11 +156,11 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
   );
 }
 
-function SubmitButton() {
+function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? savingLabel : label}
     </Button>
   );
 }

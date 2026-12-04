@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { BulkScheduleInputStage } from "./BulkScheduleInputStage";
 import { BulkScheduleConfirmStage } from "./BulkScheduleConfirmStage";
 import {
@@ -21,6 +22,8 @@ export interface ModalMessage {
 type Stage = "input" | "confirm";
 
 export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const today = new Date().toISOString().slice(0, 10);
 
   const [open, setOpen] = useState(false);
@@ -83,7 +86,7 @@ export function BulkScheduleModal({ trigger }: BulkScheduleModalProps) {
       }
       setMessage({
         type: "success",
-        text: applied.success ?? "Berhasil.",
+        text: applied.success ?? (isEn ? "Success." : "Berhasil."),
       });
       setTimeout(() => resetAndClose(), 1200);
     });

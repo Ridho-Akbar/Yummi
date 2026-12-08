@@ -15,6 +15,7 @@ import {
   History,
   ImageIcon,
   HelpCircle,
+  Loader2,
   Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,10 +23,15 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface SettingsTabsProps {
   current: string;
+  pendingTab?: string | null;
   onSelectTab?: (tabKey: string) => void;
 }
 
-export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
+export function SettingsTabs({
+  current,
+  pendingTab,
+  onSelectTab,
+}: SettingsTabsProps) {
   const { locale } = useLanguage();
   const isId = locale === "id";
 
@@ -141,6 +147,7 @@ export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
         {navGroups.flatMap((g) => g.items).map((tab) => {
           const active = current === tab.key;
+          const isLoading = pendingTab === tab.key;
           return (
             <Link
               key={tab.key}
@@ -158,7 +165,11 @@ export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
                   : "border border-border-subtle bg-surface-elevated text-ink-muted hover:bg-surface-muted hover:text-ink"
               )}
             >
-              <tab.Icon size={13} strokeWidth={active ? 2.5 : 2} />
+              {isLoading ? (
+                <Loader2 size={13} className="animate-spin" strokeWidth={2.5} />
+              ) : (
+                <tab.Icon size={13} strokeWidth={active ? 2.5 : 2} />
+              )}
               {tab.label}
             </Link>
           );
@@ -173,6 +184,7 @@ export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
             </h3>
             {group.items.map((tab) => {
               const active = current === tab.key;
+              const isLoading = pendingTab === tab.key;
               return (
                 <Link
                   key={tab.key}
@@ -195,7 +207,11 @@ export function SettingsTabs({ current, onSelectTab }: SettingsTabsProps) {
                         : "bg-surface-muted text-ink-muted group-hover:bg-border-subtle"
                     )}
                   >
-                    <tab.Icon size={14} strokeWidth={2.5} />
+                    {isLoading ? (
+                      <Loader2 size={14} className="animate-spin" strokeWidth={2.5} />
+                    ) : (
+                      <tab.Icon size={14} strokeWidth={2.5} />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <p

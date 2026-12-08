@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,11 +8,13 @@ import {
 } from "@/features/orders/queries";
 import { getOrderTimeline } from "@/features/orders/timeline-queries";
 import { getLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/types";
 import { StatusChanger } from "@/components/admin/StatusChanger";
 import { PaymentChanger } from "@/components/admin/PaymentChanger";
 import { OrderEditModal } from "@/components/admin/OrderEditModal";
 import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
 import { OrderTimeline } from "@/components/admin/OrderTimeline";
+import { AdminDetailContentSkeleton } from "@/components/ui/PageSkeleton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -28,6 +31,39 @@ export default async function AdminOrderDetailPage({
   params,
 }: OrderDetailPageProps) {
   const [{ orderCode }, locale] = await Promise.all([params, getLocale()]);
+  const isId = locale === "id";
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="min-w-0">
+        <Link
+          href="/admin/orders"
+          className="text-xs text-ink-muted underline-offset-4 hover:text-yumm-pink hover:underline"
+        >
+          {isId ? "← Daftar Pesanan" : "← Orders List"}
+        </Link>
+        <h1 className="mt-1.5 font-display text-xl font-bold text-ink sm:mt-2 sm:text-2xl">
+          {isId ? "Detail Pesanan" : "Order Details"}
+        </h1>
+        <p className="mt-1 inline-block rounded-md bg-surface-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-ink sm:py-1 sm:text-sm">
+          {orderCode}
+        </p>
+      </div>
+
+      <Suspense key={orderCode} fallback={<AdminDetailContentSkeleton />}>
+        <OrderDetailContent orderCode={orderCode} locale={locale} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function OrderDetailContent({
+  orderCode,
+  locale,
+}: {
+  orderCode: string;
+  locale: Locale;
+}) {
   const isId = locale === "id";
   const dateFmt = isId ? "id-ID" : "en-US";
 
@@ -60,21 +96,7 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <Link
-            href="/admin/orders"
-            className="text-xs text-ink-muted underline-offset-4 hover:text-yumm-pink hover:underline"
-          >
-            {isId ? "← Daftar Pesanan" : "← Orders List"}
-          </Link>
-          <h1 className="mt-1.5 font-display text-xl font-bold text-ink sm:mt-2 sm:text-2xl">
-            {isId ? "Detail Pesanan" : "Order Details"}
-          </h1>
-          <p className="mt-1 inline-block rounded-md bg-surface-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-ink sm:py-1 sm:text-sm">
-            {order.orderCode}
-          </p>
-        </div>
+      <div className="flex justify-end">
         <a
           href={waLink}
           target="_blank"

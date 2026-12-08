@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getAllProducts } from "@/features/products/queries";
 import { ProductModal } from "@/components/admin/ProductModal";
 import { AdminProductsClient } from "@/components/admin/AdminProductsClient";
+import { AdminGridContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminProductsPage() {
-  const [locale, products] = await Promise.all([getLocale(), getAllProducts()]);
+  const locale = await getLocale();
   const isId = locale === "id";
 
   return (
@@ -24,8 +26,8 @@ export default async function AdminProductsPage() {
           </h1>
           <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
             {isId
-              ? `${products.length} produk terdaftar.`
-              : `${products.length} listed dishes.`}
+              ? "Kelola daftar menu, stok harian, dan ketersediaan."
+              : "Manage menu dishes, daily capacity, and availability."}
           </p>
         </div>
 
@@ -41,6 +43,22 @@ export default async function AdminProductsPage() {
         />
       </header>
 
+      <Suspense fallback={<AdminGridContentSkeleton cards={6} />}>
+        <ProductsContent isId={isId} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ProductsContent({ isId }: { isId: boolean }) {
+  const products = await getAllProducts();
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-ink-muted sm:text-sm">
+        {isId
+          ? `${products.length} produk terdaftar.`
+          : `${products.length} listed dishes.`}
+      </p>
       <AdminProductsClient products={products} />
     </div>
   );

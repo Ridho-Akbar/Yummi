@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, CalendarClock, CheckCircle2, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
+import { AdminRemindersContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/types";
 import {
   getAdminReminders,
   countReminders,
@@ -88,14 +91,8 @@ const SEVERITY_COLORS: Record<ReminderSeverity, string> = {
 };
 
 export default async function AdminRemindersPage() {
-  const [locale, reminders] = await Promise.all([
-    getLocale(),
-    getAdminReminders(),
-  ]);
+  const locale = await getLocale();
   const isId = locale === "id";
-  const categoryMeta = CATEGORY_META_BY_LOCALE[locale];
-  const totalCount = countReminders(reminders);
-  const todayCount = reminders.h.length;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -110,6 +107,22 @@ export default async function AdminRemindersPage() {
         </p>
       </header>
 
+      <Suspense fallback={<AdminRemindersContentSkeleton />}>
+        <RemindersContent locale={locale} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function RemindersContent({ locale }: { locale: Locale }) {
+  const reminders = await getAdminReminders();
+  const isId = locale === "id";
+  const categoryMeta = CATEGORY_META_BY_LOCALE[locale];
+  const totalCount = countReminders(reminders);
+  const todayCount = reminders.h.length;
+
+  return (
+    <>
       {totalCount === 0 ? (
         <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yumm-mint/30 sm:h-16 sm:w-16">
@@ -246,6 +259,6 @@ export default async function AdminRemindersPage() {
             : `${todayCount} order(s) scheduled for handling today.`}
         </p>
       )}
-    </div>
+    </>
   );
 }

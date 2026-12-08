@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useTransition } from "react";
+import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
 import type { CurrentUser } from "@/lib/auth";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -12,9 +14,11 @@ interface UserMenuProps {
 }
 
 export function UserMenu({ user }: UserMenuProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [isNavigating, startTransition] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
-  const { dict } = useLanguage();
+  const { dict, locale } = useLanguage();
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -74,23 +78,50 @@ export function UserMenu({ user }: UserMenuProps) {
           </div>
           <hr className="my-1 border-border-subtle" />
           {isAdmin && (
-            <Link
-              href="/admin"
-              className="block rounded-xl px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-muted"
+            <button
+              type="button"
+              disabled={isNavigating}
+              onClick={() => {
+                startTransition(() => {
+                  router.push("/admin");
+                });
+              }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
             >
-              {dict.nav.adminDashboard}
-            </Link>
+              {isNavigating && (
+                <Loader2 size={14} className="shrink-0 animate-spin text-yumm-pink" />
+              )}
+              <span>{dict.nav.adminDashboard}</span>
+            </button>
           )}
           <form action={signOut}>
-            <button
-              type="submit"
-              className="w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-yumm-pink transition-colors hover:bg-surface-muted dark:text-[#F07A56]"
-            >
-              {dict.common.signOut}
-            </button>
+            <SignOutMenuButton
+              label={dict.common.signOut}
+              pendingLabel={locale === "id" ? "Keluar..." : "Signing out..."}
+            />
           </form>
         </div>
       )}
     </div>
+  );
+}
+
+function SignOutMenuButton({
+  label,
+  pendingLabel,
+}: {
+  label: string;
+  pendingLabel: string;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-yumm-pink transition-colors hover:bg-surface-muted disabled:opacity-60 dark:text-[#F07A56]"
+    >
+      {pending && <Loader2 size={14} className="shrink-0 animate-spin" />}
+      <span>{pending ? pendingLabel : label}</span>
+    </button>
   );
 }

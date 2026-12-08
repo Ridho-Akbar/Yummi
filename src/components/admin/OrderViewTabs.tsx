@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -14,14 +15,23 @@ interface OrderViewTabsProps {
 
 export function OrderViewTabs({ current }: OrderViewTabsProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { locale } = useLanguage();
   const isId = locale === "id";
+  const [isPending, startTransition] = useTransition();
+  const [pendingView, setPendingView] = useState<"calendar" | "list" | null>(
+    null
+  );
 
-  function rememberView(view: "calendar" | "list") {
+  function switchView(view: "calendar" | "list", href: string) {
     if (typeof document !== "undefined") {
       document.cookie = `${COOKIE_NAME}=${view};path=/;max-age=${COOKIE_MAX_AGE};SameSite=Lax`;
     }
+    setPendingView(view);
+    startTransition(() => {
+      router.push(href);
+    });
   }
 
   const calendarParams = new URLSearchParams();
@@ -46,44 +56,55 @@ export function OrderViewTabs({ current }: OrderViewTabsProps) {
 
   return (
     <div className="inline-flex rounded-yumm border border-border-subtle bg-surface-elevated p-1">
-      <TabLink
-        href={calendarHref}
+      <TabButton
         active={current === "calendar"}
-        onClick={() => rememberView("calendar")}
+        loading={isPending && pendingView === "calendar"}
+        disabled={isPending}
+        onClick={() => switchView("calendar", calendarHref)}
       >
         {isId ? "Kalender" : "Calendar"}
-      </TabLink>
-      <TabLink
-        href={listHref}
+      </TabButton>
+      <TabButton
         active={current === "list"}
-        onClick={() => rememberView("list")}
+        loading={isPending && pendingView === "list"}
+        disabled={isPending}
+        onClick={() => switchView("list", listHref)}
       >
         {isId ? "Daftar" : "List"}
-      </TabLink>
+      </TabButton>
     </div>
   );
 }
 
-interface TabLinkProps {
-  href: string;
+interface TabButtonProps {
   active: boolean;
+  loading: boolean;
+  disabled: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }
 
-function TabLink({ href, active, onClick, children }: TabLinkProps) {
+function TabButton({
+  active,
+  loading,
+  disabled,
+  onClick,
+  children,
+}: TabButtonProps) {
   return (
-    <Link
-      href={href}
+    <button
+      type="button"
+      disabled={disabled}
       onClick={onClick}
       className={cn(
-        "whitespace-nowrap rounded-yumm px-3.5 py-1.5 font-display text-xs font-semibold transition-colors sm:px-5 sm:py-2 sm:text-sm",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-yumm px-3.5 py-1.5 font-display text-xs font-semibold transition-colors disabled:opacity-70 sm:px-5 sm:py-2 sm:text-sm",
         active
           ? "bg-yumm-pink text-white"
           : "text-ink-muted hover:bg-surface-muted hover:text-ink"
       )}
     >
+      {loading && <Loader2 size={13} className="shrink-0 animate-spin" />}
       {children}
-    </Link>
+    </button>
   );
 }

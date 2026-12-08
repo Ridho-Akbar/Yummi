@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
+  Loader2,
   Minus,
   MoveHorizontal,
   Plus,
@@ -25,11 +26,13 @@ type MobileViewMode = "scroll" | "grid";
 export function MenuClient({ products }: { products: MenuProduct[] }) {
   const router = useRouter();
   const railRef = useRef<HTMLDivElement>(null);
-  const { dict } = useLanguage();
+  const { dict, locale } = useLanguage();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterType>("all");
   const [mobileView, setMobileView] = useState<MobileViewMode>("scroll");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [isPending, startTransition] = useTransition();
+  const [pendingNav, setPendingNav] = useState<string | null>(null);
 
   const filters: { id: FilterType; label: string }[] = [
     { id: "all", label: dict.menu.filters.all },
@@ -109,7 +112,17 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
     if (cartItems.length === 0) return;
     const today = toDateString(new Date());
     const query = cartItems.map(([id, qty]) => `${id}:${qty}`).join(",");
-    router.push(`/order?date=${today}&items=${query}`);
+    setPendingNav("checkout");
+    startTransition(() => {
+      router.push(`/order?date=${today}&items=${query}`);
+    });
+  }
+
+  function handlePreOrder(productId: string) {
+    setPendingNav(`preorder:${productId}`);
+    startTransition(() => {
+      router.push(`/order?product=${productId}`);
+    });
   }
 
   return (
@@ -314,10 +327,14 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                     {isOut ? (
                       <button
                         type="button"
-                        onClick={() => router.push(`/order?product=${p.id}`)}
-                        className="h-8 w-full truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink dark:hover:text-[#F07A56]"
+                        disabled={isPending}
+                        onClick={() => handlePreOrder(p.id)}
+                        className="flex h-8 w-full items-center justify-center gap-1.5 truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink disabled:opacity-60 dark:hover:text-[#F07A56]"
                       >
-                        {dict.menu.preOrderLabel}
+                        {isPending && pendingNav === `preorder:${p.id}` && (
+                          <Loader2 size={11} className="shrink-0 animate-spin" />
+                        )}
+                        <span className="truncate">{dict.menu.preOrderLabel}</span>
                       </button>
                     ) : qtyInCart > 0 ? (
                       <div className="flex h-8 items-center justify-between rounded-lg border border-yumm-pink/30 bg-yumm-pink/10 px-1.5">
@@ -363,12 +380,17 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
         <div className="fixed bottom-3 left-0 right-0 z-50 flex justify-center px-3 sm:bottom-4 sm:px-4">
           <button
             type="button"
+            disabled={isPending}
             onClick={handleCheckout}
-            className="flex w-full max-w-lg items-center justify-between gap-3 rounded-2xl border border-white/15 bg-yumm-pink px-4 py-2.5 text-white shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.99] sm:px-5 sm:py-3"
+            className="flex w-full max-w-lg items-center justify-between gap-3 rounded-2xl border border-white/15 bg-yumm-pink px-4 py-2.5 text-white shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-80 sm:px-5 sm:py-3"
           >
             <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:h-9 sm:w-9">
-                <ShoppingBag size={15} />
+                {isPending && pendingNav === "checkout" ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <ShoppingBag size={15} />
+                )}
                 <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] font-bold tabular-nums text-yumm-pink sm:h-5 sm:min-w-5">
                   {totalItems}
                 </span>
@@ -382,8 +404,15 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                 </p>
               </div>
             </div>
-            <span className="shrink-0 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 font-display text-xs font-bold text-yumm-pink sm:px-4 sm:py-2 sm:text-sm">
-              {dict.menu.proceedOrder}
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 font-display text-xs font-bold text-yumm-pink sm:px-4 sm:py-2 sm:text-sm">
+              {isPending && pendingNav === "checkout" && (
+                <Loader2 size={12} className="animate-spin" />
+              )}
+              {isPending && pendingNav === "checkout"
+                ? locale === "id"
+                  ? "Memuat..."
+                  : "Loading..."
+                : dict.menu.proceedOrder}
             </span>
           </button>
         </div>

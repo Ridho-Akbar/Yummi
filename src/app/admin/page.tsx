@@ -1,21 +1,18 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { getDashboardStats } from "@/features/admin/queries";
 import { getAvailableProducts } from "@/features/orders/queries";
 import { TodayOrdersPanel } from "@/components/admin/TodayOrdersPanel";
 import { CapacityAlertPanel } from "@/components/admin/CapacityAlertPanel";
+import { AdminDashboardContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/types";
 
 export default async function AdminDashboardPage() {
-  const [locale, stats, products] = await Promise.all([
-    getLocale(),
-    getDashboardStats(),
-    getAvailableProducts(),
-  ]);
+  const locale = await getLocale();
   const dict = getDictionary(locale);
   const isId = locale === "id";
-  const now = new Date();
-  const monthLabel = dict.calendar.months[now.getMonth()];
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -28,6 +25,25 @@ export default async function AdminDashboardPage() {
         </p>
       </header>
 
+      <Suspense fallback={<AdminDashboardContentSkeleton />}>
+        <AdminDashboardContent locale={locale} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function AdminDashboardContent({ locale }: { locale: Locale }) {
+  const [stats, products] = await Promise.all([
+    getDashboardStats(),
+    getAvailableProducts(),
+  ]);
+  const dict = getDictionary(locale);
+  const isId = locale === "id";
+  const now = new Date();
+  const monthLabel = dict.calendar.months[now.getMonth()];
+
+  return (
+    <>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <StatCard
           href="/admin/orders?view=list"
@@ -114,7 +130,7 @@ export default async function AdminDashboardPage() {
           />
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

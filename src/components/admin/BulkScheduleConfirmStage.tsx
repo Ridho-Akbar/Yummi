@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { Button } from "@/components/ui/Button";
@@ -42,6 +43,7 @@ export function BulkScheduleConfirmStage({
   const { locale } = useLanguage();
   const isEn = locale === "en";
   const untouchedCount = totalDates - conflicts.length;
+  const [activeAction, setActiveAction] = useState<"skip" | "all" | null>(null);
 
   return (
     <>
@@ -82,12 +84,16 @@ export function BulkScheduleConfirmStage({
         <div className="space-y-2">
           <Button
             type="button"
-            onClick={onConfirmSkip}
+            onClick={() => {
+              setActiveAction("skip");
+              onConfirmSkip();
+            }}
+            loading={isPending && activeAction === "skip"}
             disabled={isPending || untouchedCount === 0}
             variant="secondary"
             className="w-full"
           >
-            {isPending
+            {isPending && activeAction === "skip"
               ? isEn
                 ? "Processing..."
                 : "Memproses..."
@@ -112,11 +118,15 @@ export function BulkScheduleConfirmStage({
             </Button>
             <Button
               type="button"
-              onClick={onConfirmAll}
+              onClick={() => {
+                setActiveAction("all");
+                onConfirmAll();
+              }}
+              loading={isPending && activeAction === "all"}
               disabled={isPending}
               className="flex-1 bg-yumm-coral hover:bg-yumm-coral/80"
             >
-              {isPending
+              {isPending && activeAction === "all"
                 ? isEn
                   ? "Saving..."
                   : "Menyimpan..."

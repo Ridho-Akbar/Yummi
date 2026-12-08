@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
+import { useFormStatus } from "react-dom";
 import {
   LayoutDashboard,
   Receipt,
@@ -19,6 +20,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   BookOpen,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
@@ -74,12 +76,21 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { dict } = useLanguage();
+  const [pendingTarget, setPendingTarget] = useState<{
+    href: string;
+    fromPath: string;
+  } | null>(null);
+  const { dict, locale } = useLanguage();
   const collapsed = useSyncExternalStore(
     subscribeCollapsed,
     getCollapsedSnapshot,
     getCollapsedServerSnapshot
   );
+
+  const pendingHref =
+    pendingTarget && pendingTarget.fromPath === pathname
+      ? pendingTarget.href
+      : null;
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -221,13 +232,20 @@ export function AdminSidebar({
               item.href === "/admin"
                 ? pathname === "/admin"
                 : pathname.startsWith(item.href);
+            const isLoading = pendingHref === item.href && !active;
             return (
               <SidebarLink
                 key={item.href}
                 item={item}
                 active={active}
+                isLoading={isLoading}
                 collapsed={collapsed}
-                onNavigate={() => setOpen(false)}
+                onNavigate={() => {
+                  if (!active) {
+                    setPendingTarget({ href: item.href, fromPath: pathname });
+                  }
+                  setOpen(false);
+                }}
               />
             );
           })}
@@ -245,17 +263,7 @@ export function AdminSidebar({
               <ThemeToggle />
               <UserAvatar user={user} title={user.displayName ?? "Admin"} />
               <form action={signOut}>
-                <button
-                  type="submit"
-                  className="group rounded-xl p-1.5 text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
-                  aria-label={dict.admin.signOut}
-                  title={dict.admin.signOut}
-                >
-                  <LogOut
-                    size={ICON_SIZE.md}
-                    className="transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-90"
-                  />
-                </button>
+                <SignOutButton collapsed label={dict.admin.signOut} />
               </form>
             </div>
           ) : (
@@ -276,17 +284,16 @@ export function AdminSidebar({
               </div>
               <div className="mb-2.5 flex items-center justify-between px-1">
                 <span className="text-[11px] font-medium text-ink-muted">
-                  Language
+                  {locale === "id" ? "Bahasa" : "Language"}
                 </span>
                 <LanguageToggle compact />
               </div>
               <form action={signOut}>
-                <button
-                  type="submit"
-                  className="w-full rounded-xl px-4 py-2 text-left text-sm font-medium text-yumm-coral transition-colors duration-200 hover:bg-surface-muted"
-                >
-                  {dict.admin.signOut}
-                </button>
+                <SignOutButton
+                  collapsed={false}
+                  label={dict.admin.signOut}
+                  pendingLabel={locale === "id" ? "Keluar..." : "Signing out..."}
+                />
               </form>
             </>
           )}
@@ -296,14 +303,58 @@ export function AdminSidebar({
   );
 }
 
+function SignOutButton({
+  collapsed,
+  label,
+  pendingLabel,
+}: {
+  collapsed: boolean;
+  label: string;
+  pendingLabel?: string;
+}) {
+  const { pending } = useFormStatus();
+  if (collapsed) {
+    return (
+      <button
+        type="submit"
+        disabled={pending}
+        className="group rounded-xl p-1.5 text-yumm-coral transition-colors duration-200 hover:bg-surface-muted disabled:opacity-60"
+        aria-label={label}
+        title={label}
+      >
+        {pending ? (
+          <Loader2 size={ICON_SIZE.md} className="animate-spin" />
+        ) : (
+          <LogOut
+            size={ICON_SIZE.md}
+            className="transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-90"
+          />
+        )}
+      </button>
+    );
+  }
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex w-full items-center gap-2 rounded-xl px-4 py-2 text-left text-sm font-medium text-yumm-coral transition-colors duration-200 hover:bg-surface-muted disabled:opacity-60"
+    >
+      {pending && <Loader2 size={14} className="shrink-0 animate-spin" />}
+      <span>{pending ? pendingLabel ?? label : label}</span>
+    </button>
+  );
+}
+
 function SidebarLink({
   item,
   active,
+  isLoading,
   collapsed,
   onNavigate,
 }: {
   item: NavItem;
   active: boolean;
+  isLoading: boolean;
   collapsed: boolean;
   onNavigate: () => void;
 }) {
@@ -321,14 +372,23 @@ function SidebarLink({
         collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-4 py-2.5",
         active
           ? "bg-yumm-pink/12 text-yumm-pink dark:text-[#F07A56]"
-          : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+          : isLoading
+            ? "bg-surface-muted text-ink"
+            : "text-ink-muted hover:bg-surface-muted hover:text-ink"
       )}
     >
-      <Icon
-        size={ICON_SIZE.md}
-        strokeWidth={active ? 2.5 : 2}
-        className="shrink-0 transition-transform duration-200 ease-out group-hover:scale-110"
-      />
+      {isLoading ? (
+        <Loader2
+          size={ICON_SIZE.md}
+          className="shrink-0 animate-spin text-yumm-pink"
+        />
+      ) : (
+        <Icon
+          size={ICON_SIZE.md}
+          strokeWidth={active ? 2.5 : 2}
+          className="shrink-0 transition-transform duration-200 ease-out group-hover:scale-110"
+        />
+      )}
       <span
         className={cn(
           "grid whitespace-nowrap transition-[grid-template-columns,opacity] duration-300 ease-in-out",

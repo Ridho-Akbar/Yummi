@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { saveFaqList, type FaqState } from "@/features/faqs/actions";
 import type { Faq, FaqDraft } from "@/features/faqs/types";
 
@@ -186,15 +187,13 @@ export function FaqManager({ initial }: FaqManagerProps) {
                   />
                 </div>
 
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
+                <label className="flex cursor-pointer items-center gap-2.5">
+                  <Checkbox
                     name={`items[${index}].isActive`}
                     checked={item.isActive}
                     onChange={(e) =>
                       updateItem(index, "isActive", e.target.checked)
                     }
-                    className="h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
                   />
                   <span className="text-xs text-ink-muted">
                     {isEn
@@ -250,7 +249,7 @@ function SubmitButton() {
   const isEn = locale === "en";
 
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" loading={pending}>
       {pending
         ? isEn
           ? "Saving..."

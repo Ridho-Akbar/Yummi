@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OrderCalendarDayModal } from "./OrderCalendarDayModal";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -64,7 +65,10 @@ export function OrderCalendar({
   totalRevenue,
   totalCount,
 }: OrderCalendarProps) {
+  const router = useRouter();
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const [navDir, setNavDir] = useState<"prev" | "next" | null>(null);
   const { locale } = useLanguage();
   const isId = locale === "id";
   const grid = getCalendarGrid(year, month);
@@ -75,6 +79,13 @@ export function OrderCalendar({
   const nextMonth = month === 11 ? 0 : month + 1;
   const nextYear = month === 11 ? year + 1 : year;
 
+  function goToMonth(targetYear: number, targetMonth: number, dir: "prev" | "next") {
+    setNavDir(dir);
+    startTransition(() => {
+      router.push(`/admin/orders?year=${targetYear}&month=${targetMonth}`);
+    });
+  }
+
   const selectedOrders = selectedDate
     ? ordersByDate[selectedDate] ?? []
     : [];
@@ -82,15 +93,27 @@ export function OrderCalendar({
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <Link
-          href={`/admin/orders?year=${prevYear}&month=${prevMonth}`}
-          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => goToMonth(prevYear, prevMonth, "prev")}
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted disabled:opacity-60 sm:px-4 sm:py-2 sm:text-sm"
         >
-          ← <span className="hidden sm:inline">{isId ? "Sebelumnya" : "Previous"}</span>
-        </Link>
+          {isPending && navDir === "prev" ? (
+            <Loader2 size={14} className="animate-spin text-yumm-pink" />
+          ) : (
+            <ChevronLeft size={14} strokeWidth={2.3} />
+          )}
+          <span className="hidden sm:inline">{isId ? "Sebelumnya" : "Previous"}</span>
+        </button>
         <div className="min-w-0 text-center">
-          <p className="truncate font-display text-sm font-bold text-ink sm:text-base">
-            {getMonthName(month, locale)} {year}
+          <p className="flex items-center justify-center gap-1.5 truncate font-display text-sm font-bold text-ink sm:text-base">
+            <span>
+              {getMonthName(month, locale)} {year}
+            </span>
+            {isPending && (
+              <Loader2 size={13} className="shrink-0 animate-spin text-yumm-pink" />
+            )}
           </p>
           {totalCount > 0 && (
             <p className="mt-0.5 truncate text-[11px] text-ink-muted sm:text-xs">
@@ -101,12 +124,19 @@ export function OrderCalendar({
             </p>
           )}
         </div>
-        <Link
-          href={`/admin/orders?year=${nextYear}&month=${nextMonth}`}
-          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => goToMonth(nextYear, nextMonth, "next")}
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted disabled:opacity-60 sm:px-4 sm:py-2 sm:text-sm"
         >
-          <span className="hidden sm:inline">{isId ? "Berikutnya" : "Next"}</span> →
-        </Link>
+          <span className="hidden sm:inline">{isId ? "Berikutnya" : "Next"}</span>
+          {isPending && navDir === "next" ? (
+            <Loader2 size={14} className="animate-spin text-yumm-pink" />
+          ) : (
+            <ChevronRight size={14} strokeWidth={2.3} />
+          )}
+        </button>
       </div>
 
       <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3 shadow-sm sm:p-6">

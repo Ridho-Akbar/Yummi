@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Trash2 } from "lucide-react";
@@ -6,6 +7,10 @@ import { OrderCalendar } from "@/components/admin/OrderCalendar";
 import { OrderSearchBar } from "@/components/admin/OrderSearchBar";
 import { OrderList } from "@/components/admin/OrderList";
 import { Pagination } from "@/components/ui/Pagination";
+import {
+  AdminOrdersCalendarContentSkeleton,
+  AdminOrdersListContentSkeleton,
+} from "@/components/ui/PageSkeleton";
 import { ICON_SIZE } from "@/lib/icons";
 import { getLocale } from "@/lib/i18n/server";
 import type { Locale } from "@/lib/i18n/types";
@@ -56,6 +61,8 @@ export default async function AdminOrdersPage({
   const [params, locale] = await Promise.all([searchParams, getLocale()]);
   const isId = locale === "id";
   const view = params.view === "list" ? "list" : "calendar";
+  const calendarKey = `cal-${params.year ?? ""}-${params.month ?? ""}`;
+  const listKey = `list-${params.q ?? ""}-${params.status ?? ""}-${params.payment ?? ""}-${params.date ?? ""}-${params.page ?? "1"}`;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -87,9 +94,16 @@ export default async function AdminOrdersPage({
       </header>
 
       {view === "calendar" ? (
-        <CalendarView params={params} />
+        <Suspense
+          key={calendarKey}
+          fallback={<AdminOrdersCalendarContentSkeleton />}
+        >
+          <CalendarView params={params} />
+        </Suspense>
       ) : (
-        <ListView params={params} locale={locale} />
+        <Suspense key={listKey} fallback={<AdminOrdersListContentSkeleton />}>
+          <ListView params={params} locale={locale} />
+        </Suspense>
       )}
     </div>
   );

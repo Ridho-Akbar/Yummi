@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -16,6 +17,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { getSiteSettings } from "@/features/site/queries";
+import { AdminGuideContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,9 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminGuidePage() {
-  const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
+  const locale = await getLocale();
   const isId = locale === "id";
-  const storeName = settings.storeInfo.name;
 
   const quickLinks = [
     { href: "#login", label: isId ? "Akses" : "Access", Icon: LogIn },
@@ -47,6 +48,51 @@ export default async function AdminGuidePage() {
     { href: "#reminders", label: isId ? "Pengingat" : "Reminders", Icon: Bell },
     { href: "#faq", label: "FAQ", Icon: HelpCircle },
   ];
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <header>
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-yumm-pink dark:text-[#F07A56]">
+          {isId ? "Internal Admin" : "Admin Only"}
+        </p>
+        <h1 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
+          {isId ? "Panduan Penggunaan Dashboard" : "Admin Operations Guide"}
+        </h1>
+        <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
+          {isId
+            ? "Panduan operasional harian untuk mengelola dapur dan storefront tanpa istilah teknis."
+            : "Day-to-day operational guide for running your kitchen and storefront from the admin panel."}
+        </p>
+      </header>
+
+      <nav className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3.5 shadow-sm sm:p-4">
+        <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
+          {isId ? "Langsung ke bagian" : "Jump to section"}
+        </p>
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
+          {quickLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-surface-muted px-3 py-1.5 font-display text-[11px] font-semibold text-ink-muted transition-colors hover:bg-yumm-pink hover:text-white sm:px-3.5 sm:text-xs"
+            >
+              <link.Icon size={12} strokeWidth={2.5} />
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <Suspense fallback={<AdminGuideContentSkeleton />}>
+        <GuideBodyContent isId={isId} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function GuideBodyContent({ isId }: { isId: boolean }) {
+  const settings = await getSiteSettings();
+  const storeName = settings.storeInfo.name;
 
   const faqs = isId
     ? [
@@ -95,39 +141,7 @@ export default async function AdminGuidePage() {
       ];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <header>
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-yumm-pink dark:text-[#F07A56]">
-          {isId ? "Internal Admin" : "Admin Only"}
-        </p>
-        <h1 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
-          {isId ? "Panduan Penggunaan Dashboard" : "Admin Operations Guide"}
-        </h1>
-        <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
-          {isId
-            ? `Panduan operasional harian untuk mengelola ${storeName} tanpa istilah teknis.`
-            : `Day-to-day operational guide for running ${storeName} from the admin panel.`}
-        </p>
-      </header>
-
-      <nav className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3.5 shadow-sm sm:p-4">
-        <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
-          {isId ? "Langsung ke bagian" : "Jump to section"}
-        </p>
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
-          {quickLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-surface-muted px-3 py-1.5 font-display text-[11px] font-semibold text-ink-muted transition-colors hover:bg-yumm-pink hover:text-white sm:px-3.5 sm:text-xs"
-            >
-              <link.Icon size={12} strokeWidth={2.5} />
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </nav>
-
+    <div className="space-y-4 sm:space-y-5">
       <div className="space-y-4 sm:space-y-5">
         <GuideSection
           id="login"

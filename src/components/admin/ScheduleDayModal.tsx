@@ -263,7 +263,7 @@ function SaveSubmitButton({ isDefaultState }: { isDefaultState: boolean }) {
       ? "Save"
       : "Simpan";
   return (
-    <Button type="submit" disabled={pending} className="w-full">
+    <Button type="submit" loading={pending} className="w-full">
       {pending ? (isEn ? "Saving..." : "Menyimpan...") : label}
     </Button>
   );
@@ -276,7 +276,7 @@ function DeleteSubmitButton() {
   return (
     <Button
       type="submit"
-      disabled={pending}
+      loading={pending}
       className="flex-1 bg-yumm-coral hover:bg-yumm-coral/80"
     >
       {pending

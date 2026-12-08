@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -34,6 +34,7 @@ export function OrderSearchBar({
     initialPaymentStatus
   );
   const [dateFilter, setDateFilter] = useState<DateFilter>(initialDateFilter);
+  const [isPending, startTransition] = useTransition();
   const isFirstRender = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -94,7 +95,9 @@ export function OrderSearchBar({
       if (status) params.set("status", status);
       if (paymentStatus) params.set("payment", paymentStatus);
       if (dateFilter !== "all") params.set("date", dateFilter);
-      router.replace(`/admin/orders?${params.toString()}`);
+      startTransition(() => {
+        router.replace(`/admin/orders?${params.toString()}`);
+      });
     }, 350);
 
     return () => clearTimeout(timer);
@@ -154,10 +157,17 @@ export function OrderSearchBar({
             }
             className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2.5 pl-10 pr-10 font-body text-xs text-ink placeholder:text-ink-muted/60 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20 sm:px-4 sm:py-3 sm:pl-11 sm:pr-14 sm:text-sm"
           />
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted sm:left-4"
-          />
+          {isPending ? (
+            <Loader2
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 animate-spin text-yumm-pink sm:left-4"
+            />
+          ) : (
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted sm:left-4"
+            />
+          )}
           {query ? (
             <button
               type="button"

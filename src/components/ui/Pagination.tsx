@@ -1,4 +1,8 @@
-import Link from "next/link";
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PaginationProps {
@@ -14,6 +18,10 @@ export function Pagination({
   baseUrl,
   searchParams,
 }: PaginationProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
+
   if (totalPages <= 1) return null;
 
   function buildHref(page: number): string {
@@ -26,6 +34,13 @@ export function Pagination({
     return qs ? `${baseUrl}?${qs}` : baseUrl;
   }
 
+  function navigateTo(targetKey: string, page: number) {
+    setPendingTarget(targetKey);
+    startTransition(() => {
+      router.push(buildHref(page));
+    });
+  }
+
   const pages = getVisiblePages(currentPage, totalPages);
 
   return (
@@ -33,9 +48,10 @@ export function Pagination({
       className="flex items-center justify-center gap-1 pt-4"
       aria-label="Pagination"
     >
-      <PageLink
-        href={buildHref(currentPage - 1)}
-        disabled={currentPage <= 1}
+      <PageNavButton
+        disabled={currentPage <= 1 || isPending}
+        loading={isPending && pendingTarget === "prev"}
+        onClick={() => navigateTo("prev", currentPage - 1)}
         label="←"
       />
       {pages.map((page, index) =>
@@ -47,52 +63,61 @@ export function Pagination({
             ...
           </span>
         ) : (
-          <Link
+          <button
             key={page}
-            href={buildHref(page)}
+            type="button"
+            disabled={isPending || page === currentPage}
+            onClick={() => navigateTo(String(page), page)}
             className={cn(
-              "rounded-yumm px-3.5 py-2 font-display text-sm font-semibold transition-colors",
+              "inline-flex min-w-9 items-center justify-center gap-1 rounded-yumm px-3.5 py-2 font-display text-sm font-semibold transition-colors disabled:opacity-80",
               page === currentPage
                 ? "bg-yumm-pink text-white"
                 : "border border-border-subtle bg-surface-elevated text-ink-muted hover:text-ink"
             )}
           >
-            {page}
-          </Link>
+            {isPending && pendingTarget === String(page) ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              page
+            )}
+          </button>
         )
       )}
-      <PageLink
-        href={buildHref(currentPage + 1)}
-        disabled={currentPage >= totalPages}
+      <PageNavButton
+        disabled={currentPage >= totalPages || isPending}
+        loading={isPending && pendingTarget === "next"}
+        onClick={() => navigateTo("next", currentPage + 1)}
         label="→"
       />
     </nav>
   );
 }
 
-function PageLink({
-  href,
+function PageNavButton({
   disabled,
+  loading,
+  onClick,
   label,
 }: {
-  href: string;
   disabled: boolean;
+  loading: boolean;
+  onClick: () => void;
   label: string;
 }) {
-  if (disabled) {
-    return (
-      <span className="rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-sm font-semibold text-ink-muted/40">
-        {label}
-      </span>
-    );
-  }
   return (
-    <Link
-      href={href}
-      className="rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-w-9 items-center justify-center rounded-yumm border border-border-subtle bg-surface-elevated px-3.5 py-2 font-display text-sm font-semibold transition-colors",
+        disabled
+          ? "cursor-default text-ink-muted/40"
+          : "text-ink-muted hover:text-ink"
+      )}
     >
-      {label}
-    </Link>
+      {loading ? <Loader2 size={14} className="animate-spin" /> : label}
+    </button>
   );
 }
 

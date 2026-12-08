@@ -85,7 +85,7 @@ export function ImageCropper({
           onChange={(e) => setZoom(Number(e.target.value))}
           className="w-64"
         />
-        <Button onClick={handleSave} disabled={isProcessing}>
+        <Button onClick={handleSave} loading={isProcessing}>
           {isProcessing
             ? isEn
               ? "Processing..."

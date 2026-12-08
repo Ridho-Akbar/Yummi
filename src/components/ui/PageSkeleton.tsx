@@ -168,40 +168,57 @@ export function EditorialPageSkeleton() {
   );
 }
 
-export function AdminDashboardSkeleton() {
+export function AdminDashboardContentSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <Block className="h-7 w-44 rounded-xl" />
-        <Block className="h-4 w-72 rounded-md" />
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Block key={i} className="h-24 rounded-2xl" />
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Block className="h-72 rounded-2xl" />
-        <Block className="h-72 rounded-2xl" />
-      </div>
+      <Block className="h-52 rounded-2xl" />
+      <Block className="h-44 rounded-2xl" />
+      <Block className="h-28 rounded-2xl" />
+      <Block className="h-24 rounded-2xl" />
     </div>
   );
 }
 
-export function AdminTablePageSkeleton() {
+export function AdminDashboardSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-2">
+        <Block className="h-7 w-44 rounded-xl" />
+        <Block className="h-4 w-72 max-w-full rounded-md" />
+      </div>
+      <AdminDashboardContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminOrdersCalendarContentSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Block className="h-9 w-48 rounded-xl" />
+        <Block className="h-9 w-40 rounded-xl" />
+      </div>
+      <Block className="h-[460px] w-full rounded-2xl" />
+    </div>
+  );
+}
+
+export function AdminOrdersListContentSkeleton() {
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-2">
-          <Block className="h-7 w-48 rounded-xl" />
-          <Block className="h-4 w-64 rounded-md" />
-        </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Block className="h-10 flex-1 rounded-xl" />
+        <Block className="h-10 w-36 rounded-xl" />
         <Block className="h-10 w-36 rounded-xl" />
       </div>
-      <div className="flex gap-2">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Block key={i} className="h-9 w-24 rounded-xl" />
-        ))}
+      <div className="flex items-center justify-between gap-3">
+        <Block className="h-4 w-64 max-w-full rounded-md" />
+        <Block className="h-9 w-28 rounded-xl" />
       </div>
       <div className="space-y-2.5">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -212,23 +229,81 @@ export function AdminTablePageSkeleton() {
   );
 }
 
+export function AdminOrdersSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <Block className="h-7 w-32 rounded-xl" />
+          <Block className="h-4 w-64 max-w-full rounded-md" />
+        </div>
+        <div className="flex gap-2">
+          <Block className="h-9 w-20 rounded-xl" />
+          <Block className="h-9 w-40 rounded-xl" />
+        </div>
+      </div>
+      <AdminOrdersCalendarContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminTableContentSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div className="space-y-2.5">
+      {Array.from({ length: rows }).map((_, i) => (
+        <Block key={i} className="h-16 w-full rounded-2xl" />
+      ))}
+    </div>
+  );
+}
+
+export function AdminTablePageSkeleton() {
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-2">
+          <Block className="h-7 w-48 rounded-xl" />
+          <Block className="h-4 w-64 max-w-full rounded-md" />
+        </div>
+        <Block className="h-10 w-36 rounded-xl" />
+      </div>
+      <div className="flex gap-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Block key={i} className="h-9 w-24 rounded-xl" />
+        ))}
+      </div>
+      <AdminTableContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminGridContentSkeleton({ cards = 6 }: { cards?: number }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: cards }).map((_, i) => (
+        <Block key={i} className="h-56 rounded-2xl" />
+      ))}
+    </div>
+  );
+}
+
 export function AdminGridPageSkeleton() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
           <Block className="h-7 w-44 rounded-xl" />
-          <Block className="h-4 w-64 rounded-md" />
+          <Block className="h-4 w-64 max-w-full rounded-md" />
         </div>
         <Block className="h-10 w-36 rounded-xl" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Block key={i} className="h-56 rounded-2xl" />
-        ))}
-      </div>
+      <AdminGridContentSkeleton />
     </div>
   );
+}
+
+export function AdminCalendarContentSkeleton() {
+  return <Block className="h-[440px] w-full rounded-2xl" />;
 }
 
 export function AdminCalendarPageSkeleton() {
@@ -238,7 +313,24 @@ export function AdminCalendarPageSkeleton() {
         <Block className="h-8 w-44 rounded-xl" />
         <Block className="h-10 w-36 rounded-xl" />
       </div>
-      <Block className="h-[440px] w-full rounded-2xl" />
+      <AdminCalendarContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminDetailContentSkeleton() {
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <div className="space-y-4 lg:col-span-2">
+        <Block className="h-56 rounded-2xl" />
+        <Block className="h-52 rounded-2xl" />
+        <Block className="h-40 rounded-2xl" />
+      </div>
+      <div className="space-y-4">
+        <Block className="h-32 rounded-2xl" />
+        <Block className="h-36 rounded-2xl" />
+        <Block className="h-44 rounded-2xl" />
+      </div>
     </div>
   );
 }
@@ -248,10 +340,98 @@ export function AdminDetailPageSkeleton() {
     <div className="space-y-5">
       <Block className="h-4 w-32 rounded-md" />
       <Block className="h-8 w-64 rounded-xl" />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Block className="h-72 rounded-2xl lg:col-span-2" />
-        <Block className="h-72 rounded-2xl" />
+      <AdminDetailContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminReportsContentSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Block className="h-28 rounded-2xl" />
+        <Block className="h-28 rounded-2xl" />
       </div>
+      <Block className="h-72 rounded-2xl" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Block className="h-64 rounded-2xl" />
+        <Block className="h-64 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
+export function AdminReportsSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <Block className="h-7 w-36 rounded-xl" />
+          <Block className="h-4 w-64 max-w-full rounded-md" />
+        </div>
+        <div className="flex gap-2">
+          <Block className="h-10 w-36 rounded-xl" />
+          <Block className="h-10 w-28 rounded-xl" />
+        </div>
+      </div>
+      <AdminReportsContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminRemindersContentSkeleton() {
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface-elevated/60 p-4">
+        <Block className="h-6 w-40 rounded-lg" />
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <Block className="h-28 rounded-2xl" />
+          <Block className="h-28 rounded-2xl" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        <Block className="h-5 w-36 rounded-lg" />
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <Block className="h-28 rounded-2xl" />
+          <Block className="h-28 rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AdminRemindersSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-2">
+        <Block className="h-7 w-40 rounded-xl" />
+        <Block className="h-4 w-72 max-w-full rounded-md" />
+      </div>
+      <AdminRemindersContentSkeleton />
+    </div>
+  );
+}
+
+export function AdminGuideContentSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <Block key={i} className="h-40 rounded-2xl" />
+      ))}
+    </div>
+  );
+}
+
+export function AdminGuideSkeleton() {
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="space-y-2">
+        <Block className="h-3.5 w-24 rounded-md" />
+        <Block className="h-7 w-64 max-w-full rounded-xl" />
+        <Block className="h-4 w-80 max-w-full rounded-md" />
+      </div>
+      <Block className="h-20 rounded-2xl" />
+      <AdminGuideContentSkeleton />
     </div>
   );
 }

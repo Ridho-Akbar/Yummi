@@ -88,7 +88,12 @@ export function CarouselManager({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         <label className="flex aspect-[21/9] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-surface-elevated transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5">
           {isUploading ? (
-            <Loader2 size={22} className="animate-spin text-yumm-pink" />
+            <>
+              <Loader2 size={22} className="animate-spin text-yumm-pink" />
+              <span className="font-display text-xs font-semibold text-yumm-pink">
+                {isEn ? "Uploading..." : "Mengunggah..."}
+              </span>
+            </>
           ) : (
             <>
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-yumm-pink/10">
@@ -152,7 +157,10 @@ export function CarouselManager({
                     className="flex items-center gap-1.5 rounded-full bg-yumm-coral px-3 py-1.5 text-[10px] font-bold text-white hover:bg-red-600 disabled:opacity-50"
                   >
                     {isDeleting ? (
-                      <Loader2 size={10} className="animate-spin" />
+                      <>
+                        <Loader2 size={10} className="animate-spin" />
+                        <span>{isEn ? "Deleting..." : "Menghapus..."}</span>
+                      </>
                     ) : isEn ? (
                       "Delete"
                     ) : (

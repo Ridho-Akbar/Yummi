@@ -412,7 +412,7 @@ function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="flex-1">
+    <Button type="submit" loading={pending} className="flex-1">
       {pending ? savingLabel : label}
     </Button>
   );

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { setUserRole, type SetRoleState } from "@/features/users/actions";
@@ -113,13 +114,14 @@ function SubmitButton({ label, variant }: SubmitButtonProps) {
       type="submit"
       disabled={pending}
       className={cn(
-        "shrink-0 rounded-yumm border px-3 py-1.5 font-display text-xs font-semibold transition-colors",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-yumm border px-3 py-1.5 font-display text-xs font-semibold transition-colors",
         variant === "promote"
           ? "border-yumm-pink/40 text-yumm-pink hover:bg-yumm-pink/10"
           : "border-yumm-coral/40 text-yumm-coral hover:bg-yumm-coral/10",
-        pending && "opacity-50"
+        pending && "opacity-60"
       )}
     >
+      {pending && <Loader2 size={12} className="animate-spin" />}
       {pending ? (isEn ? "Saving..." : "Menyimpan...") : label}
     </button>
   );

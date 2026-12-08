@@ -1,5 +1,5 @@
-import { AdminTablePageSkeleton } from "@/components/ui/PageSkeleton";
+import { AdminRemindersSkeleton } from "@/components/ui/PageSkeleton";
 
 export default function Loading() {
-  return <AdminTablePageSkeleton />;
+  return <AdminRemindersSkeleton />;
 }

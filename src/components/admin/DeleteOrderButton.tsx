@@ -74,7 +74,7 @@ function ConfirmSubmit({
   return (
     <Button
       type="submit"
-      disabled={pending}
+      loading={pending}
       className="flex-1 bg-yumm-coral hover:bg-yumm-coral/80"
     >
       {pending ? deletingLabel : confirmLabel}

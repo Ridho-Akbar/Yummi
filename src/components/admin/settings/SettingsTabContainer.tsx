@@ -31,7 +31,11 @@ export function SettingsTabContainer({
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
-      <SettingsTabs current={activeTab} onSelectTab={handleSelectTab} />
+      <SettingsTabs
+        current={activeTab}
+        pendingTab={showSwitchingSkeleton ? pendingTab : null}
+        onSelectTab={handleSelectTab}
+      />
       <div className="min-w-0 flex-1">
         {showSwitchingSkeleton ? <SettingsPanelSkeleton /> : children}
       </div>

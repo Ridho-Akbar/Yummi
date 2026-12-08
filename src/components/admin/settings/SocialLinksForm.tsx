@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   saveSocialLinks,
@@ -194,15 +195,13 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
                 </div>
               </div>
 
-              <label className="mt-3 flex items-center gap-2">
-                <input
-                  type="checkbox"
+              <label className="mt-3 flex cursor-pointer items-center gap-2.5">
+                <Checkbox
                   name={`items[${index}].isActive`}
                   checked={item.isActive}
                   onChange={(e) =>
                     updateItem(index, "isActive", e.target.checked)
                   }
-                  className="h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
                 />
                 <span className="text-xs text-ink-muted">
                   {isId ? "Tampilkan di footer" : "Show in footer"}
@@ -252,7 +251,7 @@ export function SocialLinksForm({ initial }: SocialLinksFormProps) {
 function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" loading={pending}>
       {pending ? savingLabel : label}
     </Button>
   );

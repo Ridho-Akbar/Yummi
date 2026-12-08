@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Search, UtensilsCrossed, X } from "lucide-react";
+import { Loader2, Search, UtensilsCrossed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ProductModal } from "./ProductModal";
@@ -409,12 +409,13 @@ function AvailabilityToggle({
           : "Klik untuk aktif/nonaktifkan produk"
       }
       className={cn(
-        "shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-60",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-60",
         isAvailable
           ? "bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
           : "bg-surface-muted text-ink-muted hover:text-ink"
       )}
     >
+      {isPending && <Loader2 size={11} className="animate-spin" />}
       {isAvailable
         ? isEn
           ? "Active"

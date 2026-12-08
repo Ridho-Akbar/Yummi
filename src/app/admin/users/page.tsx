@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { getLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/types";
 import {
   getAllUsers,
   getRecentRoleChanges,
@@ -9,6 +11,7 @@ import {
 import { UserRoleButton } from "@/components/admin/UserRoleButton";
 import { UserSearchBar } from "@/components/admin/UserSearchBar";
 import { RoleChangeLogList } from "@/components/admin/RoleChangeLogList";
+import { AdminTableContentSkeleton } from "@/components/ui/PageSkeleton";
 import type { UserRole } from "@/features/users/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,6 +37,41 @@ export default async function AdminUsersPage({
     ? (params.role as UserRole)
     : undefined;
 
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <header>
+        <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
+          {isId ? "Pengguna" : "Users"}
+        </h1>
+        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
+          {isId
+            ? "Kelola akun terdaftar, peran admin, dan riwayat perubahan hak akses."
+            : "Manage registered accounts, admin roles, and access history."}
+        </p>
+      </header>
+
+      <UserSearchBar initialQuery={query} initialRole={role} />
+
+      <Suspense
+        key={`${query}-${role ?? ""}`}
+        fallback={<AdminTableContentSkeleton rows={5} />}
+      >
+        <UsersContent query={query} role={role} locale={locale} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function UsersContent({
+  query,
+  role,
+  locale,
+}: {
+  query: string;
+  role: UserRole | undefined;
+  locale: Locale;
+}) {
+  const isId = locale === "id";
   const [currentUser, users, recentChanges] = await Promise.all([
     getCurrentUser(),
     getAllUsers({ query, role }),
@@ -50,23 +88,16 @@ export default async function AdminUsersPage({
   const dateFmt = isId ? "id-ID" : "en-US";
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <header>
-        <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
-          {isId ? "Pengguna" : "Users"}
-        </h1>
-        <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
-          {isFiltered
-            ? isId
-              ? `${users.length} pengguna cocok dengan filter`
-              : `${users.length} matching user(s)`
-            : isId
-              ? `${users.length} pengguna terdaftar · ${superadminCount} superadmin · ${adminCount} admin`
-              : `${users.length} registered users · ${superadminCount} superadmin · ${adminCount} admin`}
-        </p>
-      </header>
-
-      <UserSearchBar initialQuery={query} initialRole={role} />
+    <>
+      <p className="text-xs text-ink-muted sm:text-sm">
+        {isFiltered
+          ? isId
+            ? `${users.length} pengguna cocok dengan filter`
+            : `${users.length} matching user(s)`
+          : isId
+            ? `${users.length} pengguna terdaftar · ${superadminCount} superadmin · ${adminCount} admin`
+            : `${users.length} registered users · ${superadminCount} superadmin · ${adminCount} admin`}
+      </p>
 
       {users.length === 0 ? (
         <div className="rounded-yumm-lg border border-border-subtle bg-surface-elevated p-6 text-center shadow-sm sm:p-8">
@@ -204,7 +235,7 @@ export default async function AdminUsersPage({
         </div>
         <RoleChangeLogList logs={recentChanges} />
       </div>
-    </div>
+    </>
   );
 }
 

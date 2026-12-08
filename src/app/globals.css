@@ -120,6 +120,11 @@
     cursor: not-allowed;
   }
 
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--brand-primary);
+  }
+
   a[href],
   label[for],
   summary {

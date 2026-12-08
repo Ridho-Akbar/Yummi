@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
@@ -293,8 +293,12 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full whitespace-nowrap rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-3 sm:text-sm dark:hover:bg-[#ea613b]"
+      aria-busy={pending}
+      className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-3 sm:text-sm dark:hover:bg-[#ea613b]"
     >
+      {pending && (
+        <Loader2 size={15} className="shrink-0 animate-spin" strokeWidth={2.4} />
+      )}
       {pending ? dict.order.submitting : dict.order.submitOrder}
     </button>
   );

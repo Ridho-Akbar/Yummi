@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
@@ -12,6 +13,17 @@ import { getSiteSettings } from "@/features/site/queries";
 export const metadata = {
   title: "Dashboard Admin",
 };
+
+async function NotificationBellStream() {
+  const notificationsResult = await getAdminNotifications();
+  return (
+    <NotificationBell
+      notifications={notificationsResult.notifications}
+      unreadCount={notificationsResult.unreadCount}
+      buttonClassName="fixed right-3 top-2.5 z-30 lg:right-8 lg:top-6"
+    />
+  );
+}
 
 export default async function AdminLayout({
   children,
@@ -28,9 +40,8 @@ export default async function AdminLayout({
     redirect("/");
   }
 
-  const [reminders, notificationsResult, settings] = await Promise.all([
+  const [reminders, settings] = await Promise.all([
     getAdminReminders(),
-    getAdminNotifications(),
     getSiteSettings(),
   ]);
 
@@ -49,11 +60,13 @@ export default async function AdminLayout({
           {children}
         </div>
       </main>
-      <NotificationBell
-        notifications={notificationsResult.notifications}
-        unreadCount={notificationsResult.unreadCount}
-        buttonClassName="fixed right-3 top-2.5 z-30 lg:right-8 lg:top-6"
-      />
+      <Suspense
+        fallback={
+          <div className="fixed right-3 top-2.5 z-30 h-9 w-9 animate-pulse rounded-xl border border-border-subtle bg-surface-elevated lg:right-8 lg:top-6 lg:h-10 lg:w-10" />
+        }
+      >
+        <NotificationBellStream />
+      </Suspense>
     </div>
   );
 }

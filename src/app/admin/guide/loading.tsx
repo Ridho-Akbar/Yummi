@@ -1,5 +1,5 @@
-import { EditorialPageSkeleton } from "@/components/ui/PageSkeleton";
+import { AdminGuideSkeleton } from "@/components/ui/PageSkeleton";
 
 export default function Loading() {
-  return <EditorialPageSkeleton />;
+  return <AdminGuideSkeleton />;
 }

@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ButtonHTMLAttributes } from "react";
 
@@ -5,6 +6,7 @@ type Variant = "primary" | "secondary" | "ghost";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
+  loading?: boolean;
 }
 
 const variants: Record<Variant, string> = {
@@ -18,12 +20,17 @@ const variants: Record<Variant, string> = {
 
 export function Button({
   variant = "primary",
+  loading = false,
+  disabled,
+  children,
   className,
   ...props
 }: ButtonProps) {
   return (
     <button
       {...props}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         "inline-flex items-center justify-center gap-2",
         "rounded-xl px-5 py-2.5",
@@ -34,6 +41,9 @@ export function Button({
         variants[variant],
         className
       )}
-    />
+    >
+      {loading && <Loader2 size={15} className="shrink-0 animate-spin" strokeWidth={2.4} />}
+      {children}
+    </button>
   );
 }

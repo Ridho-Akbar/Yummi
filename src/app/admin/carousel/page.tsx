@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getActiveCarouselImages } from "@/features/carousel/queries";
 import { CarouselManager } from "@/components/admin/CarouselManager";
+import { AdminGridContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,10 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminCarouselPage() {
-  const [locale, images] = await Promise.all([
-    getLocale(),
-    getActiveCarouselImages(),
-  ]);
+  const locale = await getLocale();
   const isId = locale === "id";
 
   return (
@@ -30,7 +29,14 @@ export default async function AdminCarouselPage() {
         </p>
       </header>
 
-      <CarouselManager initialImages={images} />
+      <Suspense fallback={<AdminGridContentSkeleton cards={3} />}>
+        <CarouselContent />
+      </Suspense>
     </div>
   );
+}
+
+async function CarouselContent() {
+  const images = await getActiveCarouselImages();
+  return <CarouselManager initialImages={images} />;
 }

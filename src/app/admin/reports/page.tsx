@@ -1,10 +1,14 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { getReportData } from "@/features/reports/queries";
 import { ReportsPeriodFilter } from "@/components/admin/ReportsPeriodFilter";
 import { MonthlyRevenueChart } from "@/components/admin/MonthlyRevenueChart";
+import { AdminReportsContentSkeleton } from "@/components/ui/PageSkeleton";
 import { ICON_SIZE } from "@/lib/icons";
 import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/types";
 import type { TopProduct, TopCustomer } from "@/features/reports/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,14 +27,13 @@ export default async function AdminReportsPage({
 }: ReportsPageProps) {
   const [params, locale] = await Promise.all([searchParams, getLocale()]);
   const isId = locale === "id";
+  const dict = getDictionary(locale);
   const now = new Date();
   const year = params.year ? Number(params.year) : now.getFullYear();
   const month =
     params.month !== undefined ? Number(params.month) : now.getMonth();
 
-  const data = await getReportData(year, month, locale);
-  const currentMonthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
-
+  const periodLabel = `${dict.calendar.months[month] ?? ""} ${year}`;
   const exportHref = `/api/admin/reports/export?year=${year}&month=${month}`;
 
   return (
@@ -42,8 +45,8 @@ export default async function AdminReportsPage({
           </h1>
           <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
             {isId
-              ? `Ringkasan performa bisnis periode ${data.periodLabel}.`
-              : `Business performance overview for ${data.periodLabel}.`}
+              ? `Ringkasan performa bisnis periode ${periodLabel}.`
+              : `Business performance overview for ${periodLabel}.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -58,6 +61,31 @@ export default async function AdminReportsPage({
         </div>
       </header>
 
+      <Suspense
+        key={`${year}-${month}`}
+        fallback={<AdminReportsContentSkeleton />}
+      >
+        <ReportsContent year={year} month={month} locale={locale} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ReportsContent({
+  year,
+  month,
+  locale,
+}: {
+  year: number;
+  month: number;
+  locale: Locale;
+}) {
+  const isId = locale === "id";
+  const data = await getReportData(year, month, locale);
+  const currentMonthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">

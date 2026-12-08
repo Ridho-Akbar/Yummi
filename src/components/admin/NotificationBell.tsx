@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Bell, ShoppingBag, UserCog, X } from "lucide-react";
+import { AlertTriangle, Bell, Loader2, ShoppingBag, UserCog, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -46,6 +46,7 @@ export function NotificationBell({
   const isId = locale === "id";
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [allRead, setAllRead] = useState(false);
@@ -77,36 +78,48 @@ export function NotificationBell({
 
   function handleRead(id: string) {
     setReadIds((prev) => new Set(prev).add(id));
+    setPendingAction(`read:${id}`);
     startTransition(async () => {
       await markNotificationRead(id);
+      setPendingAction(null);
     });
   }
 
   function handleMarkAllRead() {
     setAllRead(true);
+    setPendingAction("markAll");
     startTransition(async () => {
       await markAllNotificationsRead();
+      setPendingAction(null);
     });
   }
 
   function handleDelete(id: string) {
     setDeletedIds((prev) => new Set(prev).add(id));
+    setPendingAction(`delete:${id}`);
     startTransition(async () => {
       await deleteNotification(id);
+      setPendingAction(null);
     });
   }
 
   function handleDeleteAll() {
     setAllDeleted(true);
+    setPendingAction("deleteAll");
     startTransition(async () => {
       await deleteAllNotifications();
+      setPendingAction(null);
     });
   }
 
   function handleNavigate(item: AdminNotificationItem) {
     if (!item.isRead) handleRead(item.id);
-    setOpen(false);
-    if (item.linkUrl) router.push(item.linkUrl);
+    setPendingAction(`nav:${item.id}`);
+    startTransition(() => {
+      setOpen(false);
+      if (item.linkUrl) router.push(item.linkUrl);
+      setPendingAction(null);
+    });
   }
 
   return (
@@ -162,9 +175,18 @@ export function NotificationBell({
                     type="button"
                     onClick={handleMarkAllRead}
                     disabled={isPending}
-                    className="whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50 sm:px-3 sm:text-xs dark:text-[#F07A56]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50 sm:px-3 sm:text-xs dark:text-[#F07A56]"
                   >
-                    {isId ? "Tandai dibaca" : "Mark read"}
+                    {isPending && pendingAction === "markAll" && (
+                      <Loader2 size={11} className="animate-spin" />
+                    )}
+                    {isPending && pendingAction === "markAll"
+                      ? isId
+                        ? "Menandai..."
+                        : "Marking..."
+                      : isId
+                        ? "Tandai dibaca"
+                        : "Mark read"}
                   </button>
                 )}
                 {localItems.length > 0 && (
@@ -172,9 +194,18 @@ export function NotificationBell({
                     type="button"
                     onClick={handleDeleteAll}
                     disabled={isPending}
-                    className="whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-coral transition-colors hover:bg-yumm-coral/10 disabled:opacity-50 sm:px-3 sm:text-xs"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-coral transition-colors hover:bg-yumm-coral/10 disabled:opacity-50 sm:px-3 sm:text-xs"
                   >
-                    {isId ? "Hapus semua" : "Clear all"}
+                    {isPending && pendingAction === "deleteAll" && (
+                      <Loader2 size={11} className="animate-spin" />
+                    )}
+                    {isPending && pendingAction === "deleteAll"
+                      ? isId
+                        ? "Menghapus..."
+                        : "Clearing..."
+                      : isId
+                        ? "Hapus semua"
+                        : "Clear all"}
                   </button>
                 )}
                 <button
@@ -255,9 +286,13 @@ export function NotificationBell({
                             {n.linkUrl && (
                               <button
                                 type="button"
+                                disabled={isPending}
                                 onClick={() => handleNavigate(n)}
-                                className="mt-1.5 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
+                                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline disabled:opacity-60 dark:text-[#F07A56]"
                               >
+                                {isPending && pendingAction === `nav:${n.id}` && (
+                                  <Loader2 size={11} className="animate-spin" />
+                                )}
                                 {isId ? "Lihat →" : "Open →"}
                               </button>
                             )}
@@ -265,11 +300,16 @@ export function NotificationBell({
                         </div>
                         <button
                           type="button"
+                          disabled={isPending}
                           onClick={() => handleDelete(n.id)}
                           aria-label={isId ? "Hapus" : "Delete"}
-                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-ink-muted opacity-0 transition-all hover:bg-surface-muted focus:opacity-100 group-hover:opacity-100"
+                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-ink-muted opacity-0 transition-all hover:bg-surface-muted focus:opacity-100 disabled:opacity-50 group-hover:opacity-100"
                         >
-                          <X size={12} strokeWidth={2.5} />
+                          {isPending && pendingAction === `delete:${n.id}` ? (
+                            <Loader2 size={12} className="animate-spin" />
+                          ) : (
+                            <X size={12} strokeWidth={2.5} />
+                          )}
                         </button>
                       </div>
                     );

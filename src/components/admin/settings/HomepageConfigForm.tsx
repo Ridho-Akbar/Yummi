@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -20,6 +20,8 @@ interface HomepageConfigFormProps {
 const initialState: SettingsState = {};
 
 export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
+  const router = useRouter();
+  const [isNavigatingPins, startPinsTransition] = useTransition();
   const [state, formAction] = useActionState(
     updateHomepageConfig,
     initialState
@@ -143,13 +145,23 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
                 : "Choose exact dishes pinned on the storefront. Remaining slots fill automatically."}
             </p>
           </div>
-          <Link
-            href="/admin/settings?tab=pins"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-yumm bg-yumm-pink px-4 py-2 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-coral"
+          <button
+            type="button"
+            disabled={isNavigatingPins}
+            onClick={() =>
+              startPinsTransition(() => {
+                router.push("/admin/settings?tab=pins");
+              })
+            }
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-yumm bg-yumm-pink px-4 py-2 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-coral disabled:cursor-wait disabled:opacity-75"
           >
             {isId ? "Atur Pin" : "Manage Pins"}
-            <ArrowRight size={12} strokeWidth={2.5} />
-          </Link>
+            {isNavigatingPins ? (
+              <Loader2 size={12} className="animate-spin" strokeWidth={2.5} />
+            ) : (
+              <ArrowRight size={12} strokeWidth={2.5} />
+            )}
+          </button>
         </div>
       </div>
     </div>
@@ -159,7 +171,7 @@ export function HomepageConfigForm({ initial }: HomepageConfigFormProps) {
 function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" loading={pending}>
       {pending ? savingLabel : label}
     </Button>
   );

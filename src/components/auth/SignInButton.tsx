@@ -24,7 +24,7 @@ function SubmitButton({ label }: { label: string }) {
   const { locale } = useLanguage();
 
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" loading={pending}>
       {pending
         ? locale === "id"
           ? "Menghubungkan..."

@@ -137,7 +137,7 @@ export function BulkScheduleInputStage({
           <Button
             type="button"
             onClick={onSubmit}
-            disabled={isPending}
+            loading={isPending}
             className="flex-1"
           >
             {isPending

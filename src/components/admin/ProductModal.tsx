@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { PriceInput } from "./PriceInput";
 import { ImageUploadField } from "./ImageUploadField";
 import {
@@ -176,12 +177,10 @@ function ProductForm({ product, onClose }: ProductFormProps) {
           error={fieldErrors.minOrderQty?.[0]}
         />
 
-        <label className="flex items-center gap-3 rounded-yumm border border-border-subtle px-4 py-3">
-          <input
-            type="checkbox"
+        <label className="flex cursor-pointer items-center gap-3 rounded-yumm border border-border-subtle px-4 py-3 transition-colors hover:border-yumm-pink/40">
+          <Checkbox
             name="isAvailable"
             defaultChecked={product?.is_available ?? true}
-            className="h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
           />
           <span className="text-sm text-ink">
             {isEn
@@ -284,7 +283,7 @@ function SubmitButton({ isEdit }: { isEdit: boolean }) {
   const isEn = locale === "en";
 
   return (
-    <Button type="submit" disabled={pending} className="flex-1">
+    <Button type="submit" loading={pending} className="flex-1">
       {pending
         ? isEn
           ? "Saving..."

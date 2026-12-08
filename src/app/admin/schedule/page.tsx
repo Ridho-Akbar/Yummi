@@ -1,11 +1,13 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   getMonthSchedule,
   getOrderCountsByMonth,
 } from "@/features/schedule/queries";
 import { ScheduleCalendar } from "@/components/admin/ScheduleCalendar";
+import { ScheduleMonthNav } from "@/components/admin/ScheduleMonthNav";
 import { BulkScheduleModal } from "@/components/admin/BulkScheduleModal";
+import { AdminCalendarContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -29,11 +31,6 @@ export default async function AdminSchedulePage({
   const now = new Date();
   const year = params.year ? Number(params.year) : now.getFullYear();
   const month = params.month ? Number(params.month) : now.getMonth();
-
-  const [entries, orderCounts] = await Promise.all([
-    getMonthSchedule(year, month),
-    getOrderCountsByMonth(year, month),
-  ]);
 
   const prevMonth = month === 0 ? 11 : month - 1;
   const prevYear = month === 0 ? year - 1 : year;
@@ -66,30 +63,46 @@ export default async function AdminSchedulePage({
         />
       </header>
 
-      <div className="flex items-center justify-between gap-2">
-        <Link
-          href={`/admin/schedule?year=${prevYear}&month=${prevMonth}`}
-          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
-        >
-          ← <span className="hidden sm:inline">{dict.calendar.prev}</span>
-        </Link>
-        <p className="truncate font-display text-sm font-bold text-ink sm:text-base">
-          {dict.calendar.months[month]} {year}
-        </p>
-        <Link
-          href={`/admin/schedule?year=${nextYear}&month=${nextMonth}`}
-          className="shrink-0 whitespace-nowrap rounded-yumm px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:bg-surface-muted sm:px-4 sm:py-2 sm:text-sm"
-        >
-          <span className="hidden sm:inline">{dict.calendar.next}</span> →
-        </Link>
-      </div>
-
-      <ScheduleCalendar
+      <ScheduleMonthNav
         year={year}
         month={month}
-        entries={entries}
-        orderCounts={orderCounts}
+        monthLabel={dict.calendar.months[month]}
+        prevLabel={dict.calendar.prev}
+        nextLabel={dict.calendar.next}
+        prevYear={prevYear}
+        prevMonth={prevMonth}
+        nextYear={nextYear}
+        nextMonth={nextMonth}
       />
+
+      <Suspense
+        key={`${year}-${month}`}
+        fallback={<AdminCalendarContentSkeleton />}
+      >
+        <ScheduleCalendarContent year={year} month={month} />
+      </Suspense>
     </div>
+  );
+}
+
+async function ScheduleCalendarContent({
+  year,
+  month,
+}: {
+  year: number;
+  month: number;
+}) {
+  const [entries, orderCounts] = await Promise.all([
+    getMonthSchedule(year, month),
+    getOrderCountsByMonth(year, month),
+  ]);
+
+  return (
+    <ScheduleCalendar
+      year={year}
+      month={month}
+      entries={entries}
+      orderCounts={orderCounts}
+    />
   );
 }

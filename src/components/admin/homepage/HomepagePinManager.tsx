@@ -276,7 +276,7 @@ function SubmitButton() {
   const isEn = locale === "en";
 
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" loading={pending}>
       {pending
         ? isEn
           ? "Saving..."

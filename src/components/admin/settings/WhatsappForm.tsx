@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateWhatsapp,
@@ -77,12 +78,11 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
         )}
       </div>
 
-      <label className="flex items-start gap-3 rounded-yumm border border-border-subtle px-4 py-3">
-        <input
-          type="checkbox"
+      <label className="flex cursor-pointer items-start gap-3 rounded-yumm border border-border-subtle px-4 py-3 transition-colors hover:border-yumm-pink/40">
+        <Checkbox
           name="floatingEnabled"
           defaultChecked={initial.floatingEnabled}
-          className="mt-0.5 h-4 w-4 rounded border-border-subtle text-yumm-pink focus:ring-yumm-pink"
+          wrapperClassName="mt-0.5"
         />
         <div>
           <span className="block font-display text-sm font-semibold text-ink">
@@ -120,7 +120,7 @@ export function WhatsappForm({ initial }: WhatsappFormProps) {
 function SubmitButton({ savingLabel, label }: { savingLabel: string; label: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" loading={pending}>
       {pending ? savingLabel : label}
     </Button>
   );

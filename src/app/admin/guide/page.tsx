@@ -21,13 +21,13 @@ import { AdminGuideContentSkeleton } from "@/components/ui/PageSkeleton";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
+  const locale = await getLocale();
   return {
-    title: `${locale === "id" ? "Panduan Admin" : "Admin Guide"} — ${settings.storeInfo.name}`,
+    title: locale === "id" ? "Panduan Admin — Admin" : "Admin Guide — Admin",
     description:
       locale === "id"
-        ? `Panduan penggunaan dashboard admin ${settings.storeInfo.name} untuk operasional harian.`
-        : `Daily operations manual for the ${settings.storeInfo.name} admin dashboard.`,
+        ? "Panduan penggunaan dashboard admin untuk operasional harian."
+        : "Daily operations manual for the admin dashboard.",
   };
 }
 

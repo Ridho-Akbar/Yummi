@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { NotificationBell } from "@/components/admin/NotificationBell";
+import { AdminSidebarSkeleton } from "@/components/ui/PageSkeleton";
 import {
   getAdminReminders,
   countReminders,
@@ -13,6 +14,24 @@ import { getSiteSettings } from "@/features/site/queries";
 export const metadata = {
   title: "Dashboard Admin",
 };
+
+async function AdminSidebarStream({ user }: { user: CurrentUser }) {
+  const [reminders, settings] = await Promise.all([
+    getAdminReminders(),
+    getSiteSettings(),
+  ]);
+
+  const reminderCount = countReminders(reminders);
+
+  return (
+    <AdminSidebar
+      user={user}
+      reminderCount={reminderCount}
+      storeName={settings.storeInfo.name}
+      logoUrl={settings.storeInfo.logoUrl}
+    />
+  );
+}
 
 async function NotificationBellStream() {
   const notificationsResult = await getAdminNotifications();
@@ -40,21 +59,11 @@ export default async function AdminLayout({
     redirect("/");
   }
 
-  const [reminders, settings] = await Promise.all([
-    getAdminReminders(),
-    getSiteSettings(),
-  ]);
-
-  const reminderCount = countReminders(reminders);
-
   return (
     <div className="flex min-h-dvh flex-col bg-surface-muted lg:flex-row">
-      <AdminSidebar
-        user={user}
-        reminderCount={reminderCount}
-        storeName={settings.storeInfo.name}
-        logoUrl={settings.storeInfo.logoUrl}
-      />
+      <Suspense fallback={<AdminSidebarSkeleton />}>
+        <AdminSidebarStream user={user} />
+      </Suspense>
       <main className="min-w-0 flex-1 overflow-x-clip">
         <div className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 lg:pt-14">
           {children}

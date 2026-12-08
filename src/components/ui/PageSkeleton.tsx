@@ -4,7 +4,7 @@ function Block({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-xl bg-surface-muted/90",
+        "animate-pulse rounded-xl bg-ink/[0.09] dark:bg-ink/[0.12]",
         className
       )}
     />
@@ -168,18 +168,105 @@ export function EditorialPageSkeleton() {
   );
 }
 
+function SkeletonCard({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-yumm-lg border border-border-subtle bg-surface-elevated p-4 shadow-sm sm:p-5",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function AdminSidebarSkeleton() {
+  return (
+    <>
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-surface-elevated/95 px-3 pr-14 lg:hidden">
+        <div className="flex items-center gap-2">
+          <Block className="h-9 w-9 rounded-xl" />
+          <Block className="h-6 w-6 rounded-xl" />
+          <Block className="h-5 w-24 rounded-lg" />
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Block className="h-8 w-14 rounded-xl" />
+          <Block className="h-8 w-8 rounded-xl" />
+        </div>
+      </header>
+
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-border-subtle bg-surface-elevated lg:sticky lg:top-0 lg:flex lg:h-dvh">
+        <div className="border-b border-border-subtle px-5 py-5">
+          <div className="flex items-center gap-2.5">
+            <Block className="h-8 w-8 rounded-xl" />
+            <Block className="h-6 w-28 rounded-lg" />
+          </div>
+          <Block className="mt-2 h-3 w-32 rounded-md" />
+        </div>
+        <div className="flex-1 space-y-2 px-3 py-4">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <Block key={i} className="h-10 w-full rounded-xl" />
+          ))}
+        </div>
+        <div className="space-y-3 border-t border-border-subtle p-4">
+          <div className="flex items-center gap-2.5">
+            <Block className="h-9 w-9 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-1.5">
+              <Block className="h-3.5 w-24 rounded-md" />
+              <Block className="h-3 w-32 rounded-md" />
+            </div>
+          </div>
+          <Block className="h-9 w-full rounded-xl" />
+        </div>
+      </aside>
+    </>
+  );
+}
+
 export function AdminDashboardContentSkeleton() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Block key={i} className="h-24 rounded-2xl" />
+          <SkeletonCard key={i} className="space-y-2.5 p-3.5 sm:p-4">
+            <Block className="h-3 w-24 rounded-md" />
+            <Block className="h-8 w-14 rounded-xl" />
+          </SkeletonCard>
         ))}
       </div>
-      <Block className="h-52 rounded-2xl" />
-      <Block className="h-44 rounded-2xl" />
-      <Block className="h-28 rounded-2xl" />
-      <Block className="h-24 rounded-2xl" />
+      <SkeletonCard className="space-y-3">
+        <Block className="h-5 w-44 rounded-lg" />
+        <Block className="h-14 w-full rounded-xl" />
+        <Block className="h-14 w-full rounded-xl" />
+      </SkeletonCard>
+      <SkeletonCard className="space-y-3">
+        <Block className="h-5 w-40 rounded-lg" />
+        <Block className="h-12 w-full rounded-xl" />
+        <Block className="h-12 w-full rounded-xl" />
+      </SkeletonCard>
+      <SkeletonCard className="flex flex-col justify-between gap-3 sm:flex-row">
+        <div className="space-y-2">
+          <Block className="h-3.5 w-36 rounded-md" />
+          <Block className="h-8 w-44 rounded-xl" />
+          <Block className="h-3 w-56 rounded-md" />
+        </div>
+        <Block className="h-7 w-32 rounded-full" />
+      </SkeletonCard>
+      <SkeletonCard className="space-y-3">
+        <Block className="h-4 w-28 rounded-md" />
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Block key={i} className="h-9 w-32 rounded-yumm" />
+          ))}
+        </div>
+      </SkeletonCard>
     </div>
   );
 }
@@ -203,7 +290,18 @@ export function AdminOrdersCalendarContentSkeleton() {
         <Block className="h-9 w-48 rounded-xl" />
         <Block className="h-9 w-40 rounded-xl" />
       </div>
-      <Block className="h-[460px] w-full rounded-2xl" />
+      <SkeletonCard className="space-y-4">
+        <div className="grid grid-cols-7 gap-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Block key={i} className="h-4 rounded-md" />
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-2">
+          {Array.from({ length: 35 }).map((_, i) => (
+            <Block key={i} className="h-14 rounded-xl sm:h-16" />
+          ))}
+        </div>
+      </SkeletonCard>
     </div>
   );
 }
@@ -222,7 +320,13 @@ export function AdminOrdersListContentSkeleton() {
       </div>
       <div className="space-y-2.5">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Block key={i} className="h-16 w-full rounded-2xl" />
+          <SkeletonCard key={i} className="flex items-center justify-between gap-3 py-3.5">
+            <div className="flex-1 space-y-2">
+              <Block className="h-4 w-32 rounded-md" />
+              <Block className="h-3.5 w-48 max-w-full rounded-md" />
+            </div>
+            <Block className="h-7 w-24 rounded-full" />
+          </SkeletonCard>
         ))}
       </div>
     </div>
@@ -251,7 +355,13 @@ export function AdminTableContentSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <div className="space-y-2.5">
       {Array.from({ length: rows }).map((_, i) => (
-        <Block key={i} className="h-16 w-full rounded-2xl" />
+        <SkeletonCard key={i} className="flex items-center justify-between gap-3 py-3.5">
+          <div className="flex-1 space-y-2">
+            <Block className="h-4 w-40 rounded-md" />
+            <Block className="h-3.5 w-56 max-w-full rounded-md" />
+          </div>
+          <Block className="h-8 w-24 rounded-xl" />
+        </SkeletonCard>
       ))}
     </div>
   );
@@ -281,7 +391,15 @@ export function AdminGridContentSkeleton({ cards = 6 }: { cards?: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: cards }).map((_, i) => (
-        <Block key={i} className="h-56 rounded-2xl" />
+        <SkeletonCard key={i} className="space-y-3 p-3.5 sm:p-4">
+          <Block className="aspect-[16/10] w-full rounded-xl" />
+          <Block className="h-4 w-3/4 rounded-md" />
+          <Block className="h-3.5 w-1/2 rounded-md" />
+          <div className="flex justify-between pt-1">
+            <Block className="h-7 w-20 rounded-lg" />
+            <Block className="h-7 w-16 rounded-lg" />
+          </div>
+        </SkeletonCard>
       ))}
     </div>
   );
@@ -303,7 +421,20 @@ export function AdminGridPageSkeleton() {
 }
 
 export function AdminCalendarContentSkeleton() {
-  return <Block className="h-[440px] w-full rounded-2xl" />;
+  return (
+    <SkeletonCard className="space-y-4">
+      <div className="grid grid-cols-7 gap-2">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <Block key={i} className="h-4 rounded-md" />
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-2">
+        {Array.from({ length: 35 }).map((_, i) => (
+          <Block key={i} className="h-14 rounded-xl sm:h-16" />
+        ))}
+      </div>
+    </SkeletonCard>
+  );
 }
 
 export function AdminCalendarPageSkeleton() {
@@ -322,14 +453,35 @@ export function AdminDetailContentSkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
-        <Block className="h-56 rounded-2xl" />
-        <Block className="h-52 rounded-2xl" />
-        <Block className="h-40 rounded-2xl" />
+        <SkeletonCard className="space-y-3">
+          <Block className="h-5 w-40 rounded-lg" />
+          <Block className="h-14 w-full rounded-xl" />
+          <Block className="h-14 w-full rounded-xl" />
+        </SkeletonCard>
+        <SkeletonCard className="space-y-3">
+          <Block className="h-5 w-36 rounded-lg" />
+          <Block className="h-10 w-full rounded-xl" />
+          <Block className="h-10 w-full rounded-xl" />
+        </SkeletonCard>
+        <SkeletonCard className="space-y-3">
+          <Block className="h-5 w-32 rounded-lg" />
+          <Block className="h-24 w-full rounded-xl" />
+        </SkeletonCard>
       </div>
       <div className="space-y-4">
-        <Block className="h-32 rounded-2xl" />
-        <Block className="h-36 rounded-2xl" />
-        <Block className="h-44 rounded-2xl" />
+        <SkeletonCard className="space-y-2.5">
+          <Block className="h-5 w-24 rounded-lg" />
+          <Block className="h-10 w-full rounded-xl" />
+          <Block className="h-10 w-full rounded-xl" />
+        </SkeletonCard>
+        <SkeletonCard className="space-y-2.5">
+          <Block className="h-5 w-28 rounded-lg" />
+          <Block className="h-20 w-full rounded-xl" />
+        </SkeletonCard>
+        <SkeletonCard className="space-y-2.5">
+          <Block className="h-5 w-32 rounded-lg" />
+          <Block className="h-24 w-full rounded-xl" />
+        </SkeletonCard>
       </div>
     </div>
   );
@@ -349,13 +501,34 @@ export function AdminReportsContentSkeleton() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Block className="h-28 rounded-2xl" />
-        <Block className="h-28 rounded-2xl" />
+        <SkeletonCard className="space-y-2.5">
+          <Block className="h-3.5 w-36 rounded-md" />
+          <Block className="h-8 w-44 rounded-xl" />
+          <Block className="h-3 w-48 rounded-md" />
+        </SkeletonCard>
+        <SkeletonCard className="space-y-2.5">
+          <Block className="h-3.5 w-32 rounded-md" />
+          <Block className="h-8 w-24 rounded-xl" />
+          <Block className="h-3 w-48 rounded-md" />
+        </SkeletonCard>
       </div>
-      <Block className="h-72 rounded-2xl" />
+      <SkeletonCard className="space-y-3">
+        <Block className="h-5 w-36 rounded-lg" />
+        <Block className="h-60 w-full rounded-xl" />
+      </SkeletonCard>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Block className="h-64 rounded-2xl" />
-        <Block className="h-64 rounded-2xl" />
+        <SkeletonCard className="space-y-3">
+          <Block className="h-5 w-40 rounded-lg" />
+          <Block className="h-12 w-full rounded-xl" />
+          <Block className="h-12 w-full rounded-xl" />
+          <Block className="h-12 w-full rounded-xl" />
+        </SkeletonCard>
+        <SkeletonCard className="space-y-3">
+          <Block className="h-5 w-40 rounded-lg" />
+          <Block className="h-14 w-full rounded-xl" />
+          <Block className="h-14 w-full rounded-xl" />
+          <Block className="h-14 w-full rounded-xl" />
+        </SkeletonCard>
       </div>
     </div>
   );
@@ -382,18 +555,26 @@ export function AdminReportsSkeleton() {
 export function AdminRemindersContentSkeleton() {
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface-elevated/60 p-4">
+      <SkeletonCard className="space-y-3">
         <Block className="h-6 w-40 rounded-lg" />
         <div className="grid gap-2.5 sm:grid-cols-2">
           <Block className="h-28 rounded-2xl" />
           <Block className="h-28 rounded-2xl" />
         </div>
-      </div>
+      </SkeletonCard>
       <div className="space-y-3">
         <Block className="h-5 w-36 rounded-lg" />
         <div className="grid gap-2.5 sm:grid-cols-2">
-          <Block className="h-28 rounded-2xl" />
-          <Block className="h-28 rounded-2xl" />
+          <SkeletonCard className="space-y-2">
+            <Block className="h-3.5 w-24 rounded-md" />
+            <Block className="h-4 w-40 rounded-md" />
+            <Block className="h-3 w-48 rounded-md" />
+          </SkeletonCard>
+          <SkeletonCard className="space-y-2">
+            <Block className="h-3.5 w-24 rounded-md" />
+            <Block className="h-4 w-40 rounded-md" />
+            <Block className="h-3 w-48 rounded-md" />
+          </SkeletonCard>
         </div>
       </div>
     </div>
@@ -416,7 +597,16 @@ export function AdminGuideContentSkeleton() {
   return (
     <div className="space-y-4 sm:space-y-5">
       {Array.from({ length: 4 }).map((_, i) => (
-        <Block key={i} className="h-40 rounded-2xl" />
+        <SkeletonCard key={i} className="space-y-3">
+          <div className="flex items-center gap-3">
+            <Block className="h-9 w-9 shrink-0 rounded-xl" />
+            <div className="space-y-1.5">
+              <Block className="h-4 w-44 rounded-md" />
+              <Block className="h-3 w-64 max-w-full rounded-md" />
+            </div>
+          </div>
+          <Block className="h-14 w-full rounded-xl" />
+        </SkeletonCard>
       ))}
     </div>
   );
@@ -430,7 +620,14 @@ export function AdminGuideSkeleton() {
         <Block className="h-7 w-64 max-w-full rounded-xl" />
         <Block className="h-4 w-80 max-w-full rounded-md" />
       </div>
-      <Block className="h-20 rounded-2xl" />
+      <SkeletonCard className="space-y-2.5 p-3.5 sm:p-4">
+        <Block className="h-3.5 w-32 rounded-md" />
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Block key={i} className="h-8 w-24 rounded-xl" />
+          ))}
+        </div>
+      </SkeletonCard>
       <AdminGuideContentSkeleton />
     </div>
   );
@@ -480,7 +677,9 @@ export function AdminSettingsSkeleton() {
         </div>
         <div className="hidden w-64 shrink-0 space-y-2 lg:block">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Block key={i} className="h-12 rounded-xl" />
+            <SkeletonCard key={i} className="p-2.5">
+              <Block className="h-7 w-full rounded-lg" />
+            </SkeletonCard>
           ))}
         </div>
         <div className="min-w-0 flex-1">

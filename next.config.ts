@@ -14,6 +14,12 @@ const cspDirectives = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 60,
+    },
+  },
   images: {
     remotePatterns: [
       {

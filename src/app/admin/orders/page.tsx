@@ -61,8 +61,6 @@ export default async function AdminOrdersPage({
   const [params, locale] = await Promise.all([searchParams, getLocale()]);
   const isId = locale === "id";
   const view = params.view === "list" ? "list" : "calendar";
-  const calendarKey = `cal-${params.year ?? ""}-${params.month ?? ""}`;
-  const listKey = `list-${params.q ?? ""}-${params.status ?? ""}-${params.payment ?? ""}-${params.date ?? ""}-${params.page ?? "1"}`;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -95,13 +93,13 @@ export default async function AdminOrdersPage({
 
       {view === "calendar" ? (
         <Suspense
-          key={calendarKey}
+          key="calendar"
           fallback={<AdminOrdersCalendarContentSkeleton />}
         >
           <CalendarView params={params} />
         </Suspense>
       ) : (
-        <Suspense key={listKey} fallback={<AdminOrdersListContentSkeleton />}>
+        <Suspense key="list" fallback={<AdminOrdersListContentSkeleton />}>
           <ListView params={params} locale={locale} />
         </Suspense>
       )}

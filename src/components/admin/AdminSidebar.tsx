@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SmartLink } from "@/components/navigation/SmartLink";
 import { useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -362,7 +363,7 @@ function SidebarLink({
   const showBadge = badge !== undefined && badge > 0;
 
   return (
-    <Link
+    <SmartLink
       href={href}
       onClick={onNavigate}
       title={collapsed ? label : undefined}
@@ -407,7 +408,7 @@ function SidebarLink({
       {collapsed && showBadge && (
         <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-yumm-coral" />
       )}
-    </Link>
+    </SmartLink>
   );
 }
 

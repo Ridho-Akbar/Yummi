@@ -55,10 +55,7 @@ export default async function AdminUsersLogsPage({
 
       <RoleLogsFilter current={days} />
 
-      <Suspense
-        key={`${days ?? "all"}-${page}`}
-        fallback={<AdminTableContentSkeleton rows={5} />}
-      >
+      <Suspense fallback={<AdminTableContentSkeleton rows={5} />}>
         <RoleLogsContent
           days={days}
           rawDays={params.days}

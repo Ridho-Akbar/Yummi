@@ -52,10 +52,7 @@ export default async function AdminUsersPage({
 
       <UserSearchBar initialQuery={query} initialRole={role} />
 
-      <Suspense
-        key={`${query}-${role ?? ""}`}
-        fallback={<AdminTableContentSkeleton rows={5} />}
-      >
+      <Suspense fallback={<AdminTableContentSkeleton rows={5} />}>
         <UsersContent query={query} role={role} locale={locale} />
       </Suspense>
     </div>

@@ -72,12 +72,12 @@ async function MenuFeed({ dict }: { dict: ReturnType<typeof getDictionary> }) {
 function MenuFeedSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="aspect-[16/9] w-full animate-pulse rounded-2xl bg-surface-muted sm:aspect-[21/9]" />
+      <div className="aspect-[16/9] w-full animate-pulse rounded-2xl bg-ink/[0.09] dark:bg-ink/[0.12] sm:aspect-[21/9]" />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
-            className="h-56 animate-pulse rounded-xl bg-surface-muted"
+            className="h-56 animate-pulse rounded-xl bg-ink/[0.09] dark:bg-ink/[0.12]"
           />
         ))}
       </div>

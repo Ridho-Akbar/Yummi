@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { SmartLink } from "@/components/navigation/SmartLink";
 import { getDashboardStats } from "@/features/admin/queries";
 import { getAvailableProducts } from "@/features/orders/queries";
 import { TodayOrdersPanel } from "@/components/admin/TodayOrdersPanel";
@@ -162,7 +162,7 @@ function StatCard({
   color: string;
 }) {
   return (
-    <Link
+    <SmartLink
       href={href}
       className="min-w-0 rounded-yumm-lg border border-border-subtle bg-surface-elevated p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-yumm-pink/40 hover:shadow-md sm:p-4"
     >
@@ -174,17 +174,17 @@ function StatCard({
       >
         {value}
       </p>
-    </Link>
+    </SmartLink>
   );
 }
 
 function QuickLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link
+    <SmartLink
       href={href}
       className="whitespace-nowrap rounded-yumm border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-4 sm:py-2 sm:text-sm dark:hover:text-[#F07A56]"
     >
       {label}
-    </Link>
+    </SmartLink>
   );
 }

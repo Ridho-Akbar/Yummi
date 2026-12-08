@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Fraunces, DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
@@ -5,6 +6,7 @@ import { getSiteSettings } from "@/features/site/queries";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { FreshRouteSync } from "@/components/navigation/FreshRouteSync";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -73,7 +75,12 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="bg-surface text-ink font-body antialiased selection:bg-yumm-pink/20 selection:text-ink">
-        <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
+        <LanguageProvider initialLocale={locale}>
+          <Suspense fallback={null}>
+            <FreshRouteSync />
+          </Suspense>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

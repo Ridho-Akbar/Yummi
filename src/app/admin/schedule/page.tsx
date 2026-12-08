@@ -75,10 +75,7 @@ export default async function AdminSchedulePage({
         nextMonth={nextMonth}
       />
 
-      <Suspense
-        key={`${year}-${month}`}
-        fallback={<AdminCalendarContentSkeleton />}
-      >
+      <Suspense fallback={<AdminCalendarContentSkeleton />}>
         <ScheduleCalendarContent year={year} month={month} />
       </Suspense>
     </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SmartLink } from "@/components/navigation/SmartLink";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignInButton } from "@/components/auth/SignInButton";
@@ -33,7 +33,7 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-16 sm:gap-4 sm:px-6">
-        <Link
+        <SmartLink
           href="/"
           className="inline-flex min-w-0 max-w-[145px] shrink items-center gap-2 font-display text-lg font-bold tracking-tight text-ink sm:max-w-[220px] sm:text-xl"
           onClick={() => setIsOpen(false)}
@@ -41,7 +41,7 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
         >
           <BrandLogoMark storeName={storeName} logoUrl={logoUrl} />
           <span className="truncate">{storeName}</span>
-        </Link>
+        </SmartLink>
 
         <nav
           aria-label="Primary navigation"
@@ -52,7 +52,7 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
             const isActive =
               baseHref !== "/" && pathname.startsWith(baseHref);
             return (
-              <Link
+              <SmartLink
                 key={link.href}
                 href={link.href}
                 className={cn(
@@ -63,7 +63,7 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
                 )}
               >
                 {link.label}
-              </Link>
+              </SmartLink>
             );
           })}
         </nav>
@@ -74,30 +74,30 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
           {user ? (
             <UserMenu user={user} />
           ) : (
-            <Link
+            <SmartLink
               href="/login"
               className="inline-flex h-10 items-center whitespace-nowrap rounded-xl px-3 font-display text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             >
               {dict.common.signIn}
-            </Link>
+            </SmartLink>
           )}
-          <Link
+          <SmartLink
             href="/order"
             className="inline-flex h-10 items-center whitespace-nowrap rounded-xl bg-yumm-pink px-4 font-display text-sm font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b]"
           >
             {dict.common.orderNow}
-          </Link>
+          </SmartLink>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 md:hidden">
           <LanguageToggle compact />
           <ThemeToggle />
-          <Link
+          <SmartLink
             href="/order"
             className="inline-flex h-9 items-center whitespace-nowrap rounded-xl bg-yumm-pink px-2.5 font-display text-xs font-semibold text-white"
           >
             {dict.common.order}
-          </Link>
+          </SmartLink>
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
@@ -114,7 +114,7 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
         <div className="border-t border-border-subtle bg-surface-elevated px-4 py-3 shadow-lg md:hidden">
           <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
-              <Link
+              <SmartLink
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsOpen(false)}
@@ -126,7 +126,7 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
                 )}
               >
                 {link.label}
-              </Link>
+              </SmartLink>
             ))}
             <div className="my-2 border-t border-border-subtle" />
             <div className="px-1 py-1">

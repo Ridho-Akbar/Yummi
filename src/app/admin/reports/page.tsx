@@ -61,10 +61,7 @@ export default async function AdminReportsPage({
         </div>
       </header>
 
-      <Suspense
-        key={`${year}-${month}`}
-        fallback={<AdminReportsContentSkeleton />}
-      >
+      <Suspense fallback={<AdminReportsContentSkeleton />}>
         <ReportsContent year={year} month={month} locale={locale} />
       </Suspense>
     </div>

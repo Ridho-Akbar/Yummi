@@ -11,7 +11,24 @@ export const productSchema = z.object({
     .number()
     .min(1000, "Harga minimal Rp1.000")
     .max(100_000_000, "Harga maksimal Rp100.000.000"),
-  imageUrl: z.string().trim().url("URL tidak valid").optional().or(z.literal("")),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine(
+      (val) => {
+        if (!val) return true;
+        if (val.startsWith("/")) return true;
+        try {
+          const u = new URL(val);
+          return u.protocol === "http:" || u.protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      { message: "URL atau path gambar tidak valid" }
+    )
+    .optional()
+    .or(z.literal("")),
   isAvailable: z.coerce.boolean(),
   readyStock: z.coerce
     .number()

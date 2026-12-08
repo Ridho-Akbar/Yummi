@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
-import { toDateString } from "@/lib/calendar";
+import { parseDateString, toDateString } from "@/lib/calendar";
 import {
   scheduleEntrySchema,
   deleteScheduleSchema,
@@ -118,8 +118,8 @@ export async function deleteScheduleEntry(
 
 function buildDateRange(start: string, end: string): string[] {
   const dates: string[] = [];
-  const cursor = new Date(start);
-  const last = new Date(end);
+  const cursor = parseDateString(start);
+  const last = parseDateString(end);
   while (cursor <= last) {
     dates.push(toDateString(cursor));
     cursor.setDate(cursor.getDate() + 1);

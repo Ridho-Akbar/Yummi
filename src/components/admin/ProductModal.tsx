@@ -136,28 +136,30 @@ function ProductForm({ product, onClose }: ProductFormProps) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label={isEn ? "Ready stock today" : "Stok jadi hari ini"}
+            label={isEn ? "Ready stock today" : "Stok siap antar (hari ini)"}
             name="readyStock"
             type="number"
             defaultValue={product ? String(product.ready_stock) : "0"}
             placeholder="0"
             hint={
               isEn
-                ? "Ready-to-ship items (same-day / walk-in)."
-                : "Produk siap jual (walk-in)."
+                ? "Already-cooked portions ready today. Doesn't limit future pre-order dates."
+                : "Porsi matang yang ready hari ini. Tidak membatasi pre-order tanggal mendatang."
             }
             error={fieldErrors.readyStock?.[0]}
           />
           <Field
-            label={isEn ? "Pre-order capacity / day" : "Kapasitas pre-order / hari"}
+            label={
+              isEn ? "Daily cook quota (PO limit)" : "Kuota masak / hari (batas PO)"
+            }
             name="dailyCapacity"
             type="number"
             defaultValue={product ? String(product.daily_capacity) : "50"}
             placeholder="50"
             hint={
               isEn
-                ? "Maximum pre-order units per day."
-                : "Maksimal pesanan pre-order per hari."
+                ? "Max portions accepted per delivery date (resets per date). Set 0 to pause PO."
+                : "Maksimal total porsi per 1 tanggal kirim (reset per tanggal). Isi 0 untuk tutup PO."
             }
             error={fieldErrors.dailyCapacity?.[0]}
           />

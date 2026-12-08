@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getAllProducts } from "@/features/products/queries";
+import { getProductCapacitiesForDate } from "@/features/orders/queries";
+import { getWibTodayString } from "@/lib/calendar";
 import { ProductModal } from "@/components/admin/ProductModal";
 import { AdminProductsClient } from "@/components/admin/AdminProductsClient";
 import { AdminGridContentSkeleton } from "@/components/ui/PageSkeleton";
@@ -26,8 +28,8 @@ export default async function AdminProductsPage() {
           </h1>
           <p className="mt-0.5 text-xs text-ink-muted sm:mt-1 sm:text-sm">
             {isId
-              ? "Kelola daftar menu, stok harian, dan ketersediaan."
-              : "Manage menu dishes, daily capacity, and availability."}
+              ? "Kelola daftar menu, stok siap kirim, dan kuota masak harian."
+              : "Manage menu dishes, ready stock, and daily cooking quota."}
           </p>
         </div>
 
@@ -51,7 +53,12 @@ export default async function AdminProductsPage() {
 }
 
 async function ProductsContent({ isId }: { isId: boolean }) {
-  const products = await getAllProducts();
+  const todayWib = getWibTodayString();
+  const [products, todayCapacities] = await Promise.all([
+    getAllProducts(),
+    getProductCapacitiesForDate(todayWib),
+  ]);
+
   return (
     <div className="space-y-3">
       <p className="text-xs text-ink-muted sm:text-sm">
@@ -59,7 +66,10 @@ async function ProductsContent({ isId }: { isId: boolean }) {
           ? `${products.length} produk terdaftar.`
           : `${products.length} listed dishes.`}
       </p>
-      <AdminProductsClient products={products} />
+      <AdminProductsClient
+        products={products}
+        todayCapacities={todayCapacities}
+      />
     </div>
   );
 }

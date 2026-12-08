@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isPast, toDateString } from "@/lib/calendar";
+import { addMonthsToDateString, getWibTodayString, toDateString } from "@/lib/calendar";
 import type { CalendarDayData } from "@/features/calendar/queries";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -70,17 +70,11 @@ export function DayDetailModal({
   const orderCount = data?.orders.length ?? 0;
   const unavailable = data?.isAvailable === false;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const todayWib = getWibTodayString();
+  const maxDateWib = addMonthsToDateString(todayWib, 2);
 
-  const maxDate = new Date(today);
-  maxDate.setMonth(today.getMonth() + 2);
-
-  const compareDate = new Date(date);
-  compareDate.setHours(0, 0, 0, 0);
-
-  const past = isPast(date);
-  const isTooFar = compareDate > maxDate;
+  const past = dateStr < todayWib;
+  const isTooFar = dateStr > maxDateWib;
 
   const canOrder = isAdmin || (!past && !isTooFar && !unavailable);
 

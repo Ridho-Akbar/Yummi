@@ -5,7 +5,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { OrderForm } from "@/components/order/OrderForm";
 import { PublicHeader } from "@/components/layout/PublicHeader";
-import { toDateString } from "@/lib/calendar";
+import { addMonthsToDateString, getWibTodayString } from "@/lib/calendar";
 
 export async function generateMetadata() {
   const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
@@ -31,11 +31,8 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
   let minDate = undefined;
   let maxDate = undefined;
   if (!isAdmin) {
-    const today = new Date();
-    const max = new Date();
-    max.setMonth(today.getMonth() + 2);
-    minDate = toDateString(today);
-    maxDate = toDateString(max);
+    minDate = getWibTodayString();
+    maxDate = addMonthsToDateString(minDate, 2);
   }
 
   let initialDate = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : "";

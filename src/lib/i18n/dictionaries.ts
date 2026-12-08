@@ -35,6 +35,8 @@ export const DICTIONARIES = {
       adminDashboard: "Admin Dashboard",
       userMenu: "User menu",
       unnamed: "Unnamed",
+      language: "Language",
+      theme: "Theme",
     },
     hero: {
       kicker: "Daily Pre-Order & Catering Kitchen",
@@ -405,6 +407,8 @@ export const DICTIONARIES = {
       adminDashboard: "Dashboard Admin",
       userMenu: "Menu pengguna",
       unnamed: "Tanpa nama",
+      language: "Bahasa",
+      theme: "Tema",
     },
     hero: {
       kicker: "Dapur Pre-Order & Katering Harian",

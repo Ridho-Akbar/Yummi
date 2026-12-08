@@ -92,7 +92,8 @@ async function OrderDetailContent({
     }
   );
 
-  const waLink = `https://wa.me/${order.customerPhone.replace(/^0/, "62")}`;
+  const normalizedPhone = order.customerPhone.replace(/\D/g, "").replace(/^0/, "62");
+  const waLink = `https://wa.me/${normalizedPhone}`;
 
   return (
     <div className="space-y-4 sm:space-y-6">

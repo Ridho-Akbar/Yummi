@@ -11,9 +11,10 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface UserMenuProps {
   user: CurrentUser;
+  align?: "left" | "right";
 }
 
-export function UserMenu({ user }: UserMenuProps) {
+export function UserMenu({ user, align = "right" }: UserMenuProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isNavigating, startTransition] = useTransition();
@@ -62,7 +63,11 @@ export function UserMenu({ user }: UserMenuProps) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-border-subtle bg-surface-elevated p-2 shadow-xl">
+        <div
+          className={`absolute top-full z-50 mt-2 w-56 rounded-2xl border border-border-subtle bg-surface-elevated p-2 shadow-xl ${
+            align === "left" ? "left-0" : "right-0"
+          }`}
+        >
           <div className="px-3 py-2">
             <div className="flex items-center gap-2">
               <p className="truncate font-display text-sm font-semibold text-ink">

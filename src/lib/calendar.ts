@@ -54,6 +54,25 @@ export function getTodayString(): string {
   return toDateString(new Date());
 }
 
+export function getWibTodayString(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+export function addMonthsToDateString(dateStr: string, months: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const target = new Date(y, m - 1 + months, d);
+  // Clamp month overflow (e.g. Jan 31 + 1 month -> Feb 28/29 instead of Mar 3)
+  if (target.getMonth() !== ((m - 1 + months) % 12 + 12) % 12) {
+    return toDateString(new Date(y, m + months, 0));
+  }
+  return toDateString(target);
+}
+
 export function isPast(date: Date, todayStr?: string): boolean {
   const ref = todayStr ?? getTodayString();
   return toDateString(date) < ref;

@@ -36,18 +36,27 @@ const initialState: CreateOrderState = {};
 function buildInitialItems(
   products: Product[],
   urlItems?: { productId: string; qty: number }[],
-  initialProductId?: string
+  initialProductId?: string,
+  initialCapacities?: Record<string, ProductCapacity>
 ): OrderItemInput[] {
   if (urlItems && urlItems.length > 0) {
     const validItems: OrderItemInput[] = [];
     for (const ui of urlItems) {
       const product = products.find((p) => p.id === ui.productId);
       if (product) {
+        const cap = initialCapacities?.[product.id];
+        if (cap && cap.remaining <= 0) continue;
+        const minQty = product.min_order_qty ?? 1;
+        let qty = Math.max(ui.qty, minQty);
+        if (cap && qty > cap.remaining) {
+          qty = cap.remaining;
+        }
+        if (qty < minQty) continue;
         validItems.push({
           productId: product.id,
           name: product.name,
           price: Number(product.price),
-          qty: Math.max(ui.qty, product.min_order_qty ?? 1),
+          qty,
         });
       }
     }
@@ -57,14 +66,18 @@ function buildInitialItems(
   if (initialProductId) {
     const product = products.find((p) => p.id === initialProductId);
     if (product) {
-      return [
-        {
-          productId: product.id,
-          name: product.name,
-          price: Number(product.price),
-          qty: product.min_order_qty ?? 1,
-        },
-      ];
+      const cap = initialCapacities?.[product.id];
+      const minQty = product.min_order_qty ?? 1;
+      if (!cap || cap.remaining >= minQty) {
+        return [
+          {
+            productId: product.id,
+            name: product.name,
+            price: Number(product.price),
+            qty: minQty,
+          },
+        ];
+      }
     }
   }
 
@@ -85,7 +98,7 @@ export function OrderForm({
   const isId = locale === "id";
   const [state, formAction] = useActionState(createOrder, initialState);
   const [items, setItems] = useState<OrderItemInput[]>(() =>
-    buildInitialItems(products, urlItems, initialProductId)
+    buildInitialItems(products, urlItems, initialProductId, initialCapacities)
   );
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);

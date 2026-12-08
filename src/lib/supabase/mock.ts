@@ -1,4 +1,4 @@
-import { toDateString } from "@/lib/calendar";
+import { getWibTodayString, toDateString } from "@/lib/calendar";
 
 type Row = Record<string, unknown>;
 
@@ -42,6 +42,12 @@ function createInitialDb(): MockDb {
   const p8 = "11111111-1111-4111-8111-111111111108";
   const p9 = "11111111-1111-4111-8111-111111111109";
   const p10 = "11111111-1111-4111-8111-111111111110";
+  const p11 = "11111111-1111-4111-8111-111111111111";
+  const p12 = "11111111-1111-4111-8111-111111111112";
+  const p13 = "11111111-1111-4111-8111-111111111113";
+  const p14 = "11111111-1111-4111-8111-111111111114";
+  const p15 = "11111111-1111-4111-8111-111111111115";
+  const newerIso = new Date(now.getTime() + 60_000).toISOString();
 
   return {
     products: [
@@ -174,6 +180,71 @@ function createInitialDb(): MockDb {
         daily_capacity: 25,
         min_order_qty: 1,
         created_at: nowIso,
+      },
+      {
+        id: p11,
+        name: "Nasi Goreng Kampung Sei Sapi",
+        description:
+          "Nasi goreng smokey bumbu kampung dengan irisan daging sei sapi asap, telur mata sapi setengah matang, acar timun, dan sambal matah.",
+        price: 42000,
+        image_url: "/images/nasi-goreng-sei.jpg",
+        is_available: true,
+        ready_stock: 10,
+        daily_capacity: 35,
+        min_order_qty: 1,
+        created_at: newerIso,
+      },
+      {
+        id: p12,
+        name: "Ayam Kremes Kalasan Komplit",
+        description:
+          "Ayam ungkep gurih manis khas Kalasan berbalut kremesan renyah melimpah, lengkap dengan nasi hangat, lalapan segar, dan sambal terasi.",
+        price: 36000,
+        image_url: "/images/ayam-kremes-kalasan.jpg",
+        is_available: true,
+        ready_stock: 12,
+        daily_capacity: 40,
+        min_order_qty: 1,
+        created_at: newerIso,
+      },
+      {
+        id: p13,
+        name: "Risoles Ragout Smoked Beef (Box 6 Pcs)",
+        description:
+          "Risoles kulit tipis renyah berisi ragout krim keju, potongan smoked beef asap, dan telur, cocok untuk snack box rapat maupun suguhan keluarga.",
+        price: 45000,
+        image_url: "/images/risoles-smoked-beef.jpg",
+        is_available: true,
+        ready_stock: 8,
+        daily_capacity: 25,
+        min_order_qty: 1,
+        created_at: newerIso,
+      },
+      {
+        id: p14,
+        name: "Soto Betawi Daging Santan",
+        description:
+          "Soto kuah santan susu gurih beraroma kapulaga dan kayu manis dengan potongan daging sapi empuk, kentang goreng, tomat segar, emping, dan sambal rawit.",
+        price: 49000,
+        image_url: "/images/soto-betawi-santan.jpg",
+        is_available: true,
+        ready_stock: 6,
+        daily_capacity: 20,
+        min_order_qty: 1,
+        created_at: newerIso,
+      },
+      {
+        id: p15,
+        name: "Es Matcha Latte Krim Keju (Botol 350ml)",
+        description:
+          "Seduhan matcha uji premium berpadu susu segar dingin dan topping krim keju gurih lembut dalam botol segel higienis siap minum.",
+        price: 28000,
+        image_url: "/images/es-matcha-latte.jpg",
+        is_available: true,
+        ready_stock: 15,
+        daily_capacity: 40,
+        min_order_qty: 1,
+        created_at: newerIso,
       },
     ],
     orders: [
@@ -463,9 +534,9 @@ function createInitialDb(): MockDb {
       },
     ],
     homepage_pins: [
-      { id: "66666666-6666-4666-8666-666666666601", category: "latest", product_id: p3, sort_order: 1, created_at: nowIso },
-      { id: "66666666-6666-4666-8666-666666666602", category: "latest", product_id: p8, sort_order: 2, created_at: nowIso },
-      { id: "66666666-6666-4666-8666-666666666603", category: "latest", product_id: p5, sort_order: 3, created_at: nowIso },
+      { id: "66666666-6666-4666-8666-666666666601", category: "latest", product_id: p11, sort_order: 1, created_at: newerIso },
+      { id: "66666666-6666-4666-8666-666666666602", category: "latest", product_id: p12, sort_order: 2, created_at: newerIso },
+      { id: "66666666-6666-4666-8666-666666666603", category: "latest", product_id: p13, sort_order: 3, created_at: newerIso },
       { id: "66666666-6666-4666-8666-666666666604", category: "best_seller", product_id: p1, sort_order: 1, created_at: nowIso },
       { id: "66666666-6666-4666-8666-666666666605", category: "best_seller", product_id: p2, sort_order: 2, created_at: nowIso },
       { id: "66666666-6666-4666-8666-666666666606", category: "best_seller", product_id: p4, sort_order: 3, created_at: nowIso },
@@ -525,7 +596,7 @@ function likeToRegex(pattern: string): RegExp {
 function getTableRows(db: MockDb, table: string): Row[] {
   if (table === "public_orders") {
     return db.orders
-      .filter((o) => o.deleted_at == null)
+      .filter((o) => o.deleted_at == null && o.status !== "cancelled")
       .map((o) => ({
         id: o.id,
         order_date: o.order_date,
@@ -923,12 +994,272 @@ function handleRpc(db: MockDb, fn: string, args: Record<string, unknown> = {}) {
       return { data: rows, error: null };
     }
 
-    case "get_capacity_utilization":
+    case "get_capacity_utilization": {
+      const todayWib = getWibTodayString();
+      const prodMap = new Map(db.products.map((p) => [String(p.id), p]));
+      const usageMap = new Map<string, { order_date: string; product_id: string; used_qty: number }>();
+
+      for (const ord of activeOrders) {
+        const od = String(ord.order_date ?? "");
+        if (od < todayWib) continue;
+        const items = Array.isArray(ord.items) ? ord.items : [];
+        for (const item of items as { productId?: string; qty?: number }[]) {
+          if (!item.productId) continue;
+          const key = `${od}::${item.productId}`;
+          const prev = usageMap.get(key);
+          if (prev) {
+            prev.used_qty += Number(item.qty ?? 0);
+          } else {
+            usageMap.set(key, {
+              order_date: od,
+              product_id: item.productId,
+              used_qty: Number(item.qty ?? 0),
+            });
+          }
+        }
+      }
+
+      const rows: {
+        order_date: string;
+        product_id: string;
+        product_name: string;
+        daily_capacity: number;
+        used_qty: number;
+        utilization: number;
+      }[] = [];
+
+      for (const u of usageMap.values()) {
+        const prod = prodMap.get(u.product_id);
+        const cap = Number(prod?.daily_capacity ?? 0);
+        if (!prod || cap <= 0) continue;
+        const ratio = u.used_qty / cap;
+        if (ratio >= 0.8) {
+          rows.push({
+            order_date: u.order_date,
+            product_id: u.product_id,
+            product_name: String(prod.name ?? "Produk"),
+            daily_capacity: cap,
+            used_qty: u.used_qty,
+            utilization: Math.round(ratio * 1000) / 10,
+          });
+        }
+      }
+
+      rows.sort((a, b) => a.order_date.localeCompare(b.order_date) || b.utilization - a.utilization);
+      return { data: rows, error: null };
+    }
+
+    case "check_and_create_capacity_alert": {
+      const productId = String(args.p_product_id ?? "");
+      const orderDate = String(args.p_order_date ?? "");
+      const prod = db.products.find((p) => p.id === productId);
+      const cap = Number(prod?.daily_capacity ?? 0);
+      if (!prod || cap <= 0) return { data: { alert: false }, error: null };
+
+      let used = 0;
+      for (const ord of activeOrders) {
+        if (ord.order_date !== orderDate) continue;
+        const items = Array.isArray(ord.items) ? ord.items : [];
+        for (const item of items as { productId?: string; qty?: number }[]) {
+          if (item.productId === productId) used += Number(item.qty ?? 0);
+        }
+      }
+
+      const util = Math.round((used / cap) * 1000) / 10;
+      if (util < 80) return { data: { alert: false }, error: null };
+
+      const exists = db.capacity_alerts.some(
+        (a) => a.product_id === productId && a.order_date === orderDate
+      );
+      if (exists) return { data: { alert: false }, error: null };
+
+      db.capacity_alerts.push({
+        id: crypto.randomUUID(),
+        product_id: productId,
+        order_date: orderDate,
+        notified_at: new Date().toISOString(),
+      });
+
+      return {
+        data: {
+          alert: true,
+          product_name: prod.name,
+          used,
+          capacity: cap,
+          utilization: util,
+        },
+        error: null,
+      };
+    }
+
+    case "update_order_status": {
+      const orderId = String(args.p_order_id ?? "");
+      const newStatus = String(args.p_new_status ?? "");
+      if (!["pending", "confirmed", "done", "cancelled"].includes(newStatus)) {
+        return { data: { error: "Status pesanan tidak valid." }, error: null };
+      }
+      const order = db.orders.find((o) => o.id === orderId && o.deleted_at == null);
+      if (!order) return { data: { error: "Pesanan tidak ditemukan." }, error: null };
+      const oldStatus = String(order.status ?? "pending");
+      if (oldStatus === newStatus) {
+        return { data: { success: true, no_change: true }, error: null };
+      }
+
+      if (oldStatus === "cancelled" && newStatus !== "cancelled") {
+        const items = Array.isArray(order.items) ? (order.items as { productId?: string; qty?: number }[]) : [];
+        for (const item of items) {
+          if (!item.productId) continue;
+          const prod = db.products.find((p) => p.id === item.productId);
+          const cap = Number(prod?.daily_capacity ?? 0);
+          if (cap > 0) {
+            let used = 0;
+            for (const other of activeOrders) {
+              if (other.id === order.id || other.order_date !== order.order_date) continue;
+              const otherItems = Array.isArray(other.items) ? (other.items as { productId?: string; qty?: number }[]) : [];
+              for (const oi of otherItems) {
+                if (oi.productId === item.productId) used += Number(oi.qty ?? 0);
+              }
+            }
+            if (used + Number(item.qty ?? 0) > cap) {
+              return {
+                data: { error: `Kuota ${String(prod?.name ?? "Produk")} pada ${String(order.order_date)} penuh.` },
+                error: null,
+              };
+            }
+          }
+        }
+      }
+
+      order.status = newStatus;
+      db.order_status_logs.push({
+        id: crypto.randomUUID(),
+        order_id: orderId,
+        from_status: oldStatus,
+        to_status: newStatus,
+        changed_by: null,
+        created_at: new Date().toISOString(),
+      });
+      return {
+        data: { success: true, old_status: oldStatus, new_status: newStatus },
+        error: null,
+      };
+    }
+
+    case "update_order_payment": {
+      const orderId = String(args.p_order_id ?? "");
+      const newStatus = String(args.p_new_status ?? "");
+      if (!["unpaid", "dp", "paid"].includes(newStatus)) {
+        return { data: { error: "Status pembayaran tidak valid." }, error: null };
+      }
+      const order = db.orders.find((o) => o.id === orderId && o.deleted_at == null);
+      if (!order) return { data: { error: "Pesanan tidak ditemukan." }, error: null };
+
+      const total = Number(order.total ?? 0);
+      const amount =
+        newStatus === "unpaid"
+          ? 0
+          : newStatus === "paid"
+            ? total
+            : Math.max(Number(args.p_amount_paid ?? 0), 0);
+
+      if (newStatus === "dp" && (amount <= 0 || amount >= total)) {
+        return { data: { error: "Nominal DP harus lebih dari 0 dan kurang dari total." }, error: null };
+      }
+
+      const oldStatus = String(order.payment_status ?? "unpaid");
+      const oldAmount = Number(order.amount_paid ?? 0);
+      if (oldStatus === newStatus && oldAmount === amount) {
+        return { data: { success: true, no_change: true }, error: null };
+      }
+
+      order.payment_status = newStatus;
+      order.amount_paid = amount;
+      db.order_payment_logs.push({
+        id: crypto.randomUUID(),
+        order_id: orderId,
+        from_status: oldStatus,
+        to_status: newStatus,
+        from_amount: oldAmount,
+        to_amount: amount,
+        changed_by: null,
+        created_at: new Date().toISOString(),
+      });
+      return { data: { success: true }, error: null };
+    }
+
+    case "update_order_data": {
+      const orderId = String(args.p_order_id ?? "");
+      const order = db.orders.find((o) => o.id === orderId && o.deleted_at == null);
+      if (!order) return { data: { error: "Pesanan tidak ditemukan." }, error: null };
+
+      const targetDate = String(args.p_order_date ?? order.order_date);
+      const rawItems = Array.isArray(args.p_items) ? (args.p_items as { productId?: string; qty?: number }[]) : [];
+
+      let nextTotal = Number(order.total ?? 0);
+      if (order.status === "pending" && rawItems.length > 0) {
+        const merged = new Map<string, number>();
+        for (const it of rawItems) {
+          if (!it.productId) continue;
+          const q = Math.max(Number(it.qty ?? 1), 1);
+          merged.set(it.productId, (merged.get(it.productId) ?? 0) + q);
+        }
+        const built: { productId: string; name: string; price: number; qty: number }[] = [];
+        let sum = 0;
+        for (const [pid, qty] of merged.entries()) {
+          const prod = db.products.find((p) => p.id === pid);
+          if (!prod) continue;
+          const price = Number(prod.price ?? 0);
+          built.push({ productId: pid, name: String(prod.name), price, qty });
+          sum += price * qty;
+        }
+        order.items = built;
+        order.total = sum;
+        nextTotal = sum;
+
+        if (order.payment_status === "paid") {
+          order.amount_paid = nextTotal;
+        } else if (order.payment_status === "dp" && Number(order.amount_paid ?? 0) >= nextTotal) {
+          order.payment_status = "paid";
+          order.amount_paid = nextTotal;
+        }
+      }
+
+      order.customer_name = String(args.p_customer_name ?? order.customer_name);
+      order.customer_phone = String(args.p_customer_phone ?? order.customer_phone);
+      order.customer_address = String(args.p_customer_address ?? order.customer_address);
+      order.order_date = targetDate;
+      order.note = args.p_note ? String(args.p_note) : null;
+
+      return { data: { success: true, total: nextTotal }, error: null };
+    }
+
+    case "soft_delete_order": {
+      const orderId = String(args.p_order_id ?? "");
+      const order = db.orders.find((o) => o.id === orderId && o.deleted_at == null);
+      if (!order) return { data: { error: "Pesanan tidak ditemukan." }, error: null };
+      order.deleted_at = new Date().toISOString();
+      return { data: { success: true }, error: null };
+    }
+
+    case "get_order_timeline": {
+      const orderId = String(args.p_order_id ?? "");
+      const rows = db.order_status_logs
+        .filter((l) => l.order_id === orderId)
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+      return { data: rows, error: null };
+    }
+
+    case "get_order_payment_timeline": {
+      const orderId = String(args.p_order_id ?? "");
+      const rows = db.order_payment_logs
+        .filter((l) => l.order_id === orderId)
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+      return { data: rows, error: null };
+    }
+
     case "get_monthly_revenue":
     case "get_top_products":
     case "get_top_customers":
-    case "get_order_timeline":
-    case "get_order_payment_timeline":
     case "list_users_with_profile":
     case "list_role_change_logs": {
       return { data: [], error: null };
@@ -936,10 +1267,6 @@ function handleRpc(db: MockDb, fn: string, args: Record<string, unknown> = {}) {
 
     case "count_role_change_logs": {
       return { data: 0, error: null };
-    }
-
-    case "check_and_create_capacity_alert": {
-      return { data: { alert: false }, error: null };
     }
 
     default:

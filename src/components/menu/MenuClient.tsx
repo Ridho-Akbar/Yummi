@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MenuProduct } from "@/features/orders/queries";
-import { toDateString } from "@/lib/calendar";
+import { getWibTodayString } from "@/lib/calendar";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 type FilterType = "all" | "ready" | "cheap" | "habis";
@@ -75,9 +75,20 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
   );
 
   function updateCart(id: string, delta: number, maxStock: number) {
+    const product = productMap.get(id);
+    const minQty = product?.min_order_qty ?? 1;
+
     setCart((prev) => {
       const current = prev[id] ?? 0;
-      let next = current + delta;
+      let next: number;
+      if (current === 0 && delta > 0) {
+        next = Math.max(delta, minQty);
+      } else {
+        next = current + delta;
+        if (delta < 0 && next < minQty) {
+          next = 0;
+        }
+      }
       if (next > maxStock) next = maxStock;
       if (next <= 0) {
         const copy = { ...prev };
@@ -110,7 +121,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
 
   function handleCheckout() {
     if (cartItems.length === 0) return;
-    const today = toDateString(new Date());
+    const today = getWibTodayString();
     const query = cartItems.map(([id, qty]) => `${id}:${qty}`).join(",");
     setPendingNav("checkout");
     startTransition(() => {
@@ -325,17 +336,23 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
 
                   <div className="mt-auto pt-2">
                     {isOut ? (
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handlePreOrder(p.id)}
-                        className="flex h-8 w-full items-center justify-center gap-1.5 truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink disabled:opacity-60 dark:hover:text-[#F07A56]"
-                      >
-                        {isPending && pendingNav === `preorder:${p.id}` && (
-                          <Loader2 size={11} className="shrink-0 animate-spin" />
-                        )}
-                        <span className="truncate">{dict.menu.preOrderLabel}</span>
-                      </button>
+                      p.daily_capacity > 0 ? (
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handlePreOrder(p.id)}
+                          className="flex h-8 w-full items-center justify-center gap-1.5 truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink disabled:opacity-60 dark:hover:text-[#F07A56]"
+                        >
+                          {isPending && pendingNav === `preorder:${p.id}` && (
+                            <Loader2 size={11} className="shrink-0 animate-spin" />
+                          )}
+                          <span className="truncate">{dict.menu.preOrderLabel}</span>
+                        </button>
+                      ) : (
+                        <span className="flex h-8 w-full items-center justify-center rounded-lg border border-border-subtle bg-surface-muted/60 px-2 font-display text-[11px] font-semibold text-ink-muted">
+                          {locale === "id" ? "PO Tutup" : "PO Closed"}
+                        </span>
+                      )
                     ) : qtyInCart > 0 ? (
                       <div className="flex h-8 items-center justify-between rounded-lg border border-yumm-pink/30 bg-yumm-pink/10 px-1.5">
                         <button

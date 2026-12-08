@@ -813,7 +813,7 @@ $$;
 
 grant execute on function public.update_order_payment(uuid, text, numeric) to authenticated;
 
--- 6m. Update order details & items
+-- 6m. Update order details & items (with capacity & payment consistency)
 create or replace function public.update_order_data(
   p_order_id uuid,
   p_customer_name text,
@@ -835,6 +835,11 @@ declare
   v_built_items jsonb := '[]'::jsonb;
   v_total numeric := 0;
   v_qty int;
+  v_used int;
+  v_pid uuid;
+  v_old_amount numeric;
+  v_new_payment_status text;
+  v_new_amount numeric;
 begin
   if not public.is_admin() then
     return jsonb_build_object('error', 'Access denied.');
@@ -850,19 +855,62 @@ begin
   end if;
 
   if v_order.status = 'pending' and jsonb_array_length(coalesce(p_items, '[]'::jsonb)) > 0 then
-    for v_item in select * from jsonb_array_elements(p_items) loop
-      select * into v_prod from public.products where id = (v_item->>'productId')::uuid;
-      v_qty := greatest(coalesce((v_item->>'qty')::int, 1), 1);
-      if v_prod.id is not null then
-        v_built_items := v_built_items || jsonb_build_object(
-          'productId', v_prod.id,
-          'name', v_prod.name,
-          'price', v_prod.price,
-          'qty', v_qty
-        );
-        v_total := v_total + (v_prod.price * v_qty);
+    -- Aggregate duplicate productIds so daily capacity cannot be bypassed
+    for v_pid, v_qty in
+      select
+        (elem->>'productId')::uuid as pid,
+        sum(greatest(coalesce((elem->>'qty')::int, 1), 1))::int as qty
+      from jsonb_array_elements(p_items) as elem
+      where (elem->>'productId') is not null
+      group by 1
+    loop
+      select * into v_prod from public.products where id = v_pid;
+      if v_prod.id is null then
+        return jsonb_build_object('error', 'Selected product does not exist.');
       end if;
+
+      if v_qty < coalesce(v_prod.min_order_qty, 1) then
+        return jsonb_build_object('error', v_prod.name || ' minimum order is ' || coalesce(v_prod.min_order_qty, 1) || '.');
+      end if;
+
+      if coalesce(v_prod.daily_capacity, 0) > 0 then
+        select coalesce(sum((it->>'qty')::int), 0)
+        into v_used
+        from public.orders o, lateral jsonb_array_elements(o.items) it
+        where o.order_date = p_order_date
+          and o.deleted_at is null
+          and o.status != 'cancelled'
+          and o.id != v_order.id
+          and (it->>'productId')::uuid = v_pid;
+
+        if v_used + v_qty > v_prod.daily_capacity then
+          return jsonb_build_object('error', v_prod.name || ' capacity on ' || p_order_date || ' is full.');
+        end if;
+      end if;
+
+      v_built_items := v_built_items || jsonb_build_object(
+        'productId', v_prod.id,
+        'name', v_prod.name,
+        'price', v_prod.price,
+        'qty', v_qty
+      );
+      v_total := v_total + (v_prod.price * v_qty);
     end loop;
+
+    if jsonb_array_length(v_built_items) = 0 then
+      return jsonb_build_object('error', 'Order must contain at least one valid item.');
+    end if;
+
+    v_old_amount := v_order.amount_paid;
+    v_new_payment_status := v_order.payment_status;
+    v_new_amount := v_order.amount_paid;
+
+    if v_order.payment_status = 'paid' then
+      v_new_amount := v_total;
+    elsif v_order.payment_status = 'dp' and v_order.amount_paid >= v_total then
+      v_new_payment_status := 'paid';
+      v_new_amount := v_total;
+    end if;
 
     update public.orders
     set customer_name = p_customer_name,
@@ -871,9 +919,41 @@ begin
         order_date = p_order_date,
         note = nullif(p_note, ''),
         items = v_built_items,
-        total = v_total
+        total = v_total,
+        payment_status = v_new_payment_status,
+        amount_paid = v_new_amount
     where id = p_order_id;
+
+    if v_new_payment_status != v_order.payment_status or v_new_amount != v_old_amount then
+      insert into public.order_payment_logs (order_id, from_status, to_status, from_amount, to_amount, changed_by)
+      values (p_order_id, v_order.payment_status, v_new_payment_status, v_old_amount, v_new_amount, auth.uid());
+    end if;
   else
+    -- Non-pending order date reschedule still validates daily_capacity
+    if v_order.status != 'cancelled' and p_order_date != v_order.order_date then
+      for v_item in select * from jsonb_array_elements(v_order.items) loop
+        v_pid := (v_item->>'productId')::uuid;
+        v_qty := coalesce((v_item->>'qty')::int, 0);
+        if v_pid is not null and v_qty > 0 then
+          select * into v_prod from public.products where id = v_pid;
+          if v_prod.id is not null and coalesce(v_prod.daily_capacity, 0) > 0 then
+            select coalesce(sum((it->>'qty')::int), 0)
+            into v_used
+            from public.orders o, lateral jsonb_array_elements(o.items) it
+            where o.order_date = p_order_date
+              and o.deleted_at is null
+              and o.status != 'cancelled'
+              and o.id != v_order.id
+              and (it->>'productId')::uuid = v_pid;
+
+            if v_used + v_qty > v_prod.daily_capacity then
+              return jsonb_build_object('error', v_prod.name || ' capacity on ' || p_order_date || ' is full.');
+            end if;
+          end if;
+        end if;
+      end loop;
+    end if;
+
     v_total := v_order.total;
     update public.orders
     set customer_name = p_customer_name,
@@ -1258,6 +1338,185 @@ insert into public.site_settings (key, value) values
   ('homepage_config', '{"latestCount": 3, "terlarisCount": 3, "bestSellerCount": 3}'::jsonb),
   ('order_access', '{"passwordHash": "", "updatedAt": null, "updatedBy": null}'::jsonb)
 on conflict (key) do nothing;
+
+-- 10. DEFAULT SEED DATA (PRODUCTS — 15 DYNAMIC MENU ITEMS)
+insert into public.products (
+  id,
+  name,
+  description,
+  price,
+  image_url,
+  is_available,
+  ready_stock,
+  daily_capacity,
+  min_order_qty
+) values
+  (
+    '11111111-1111-4111-8111-111111111101',
+    'Ayam Bakar Sambal Matah Bowl',
+    'Nasi hangat dengan ayam panggang bumbu rempah, sambal matah kecombrang segar, urap sayur, dan telur pindang.',
+    38000,
+    '/images/ayam-sambal-matah.jpg',
+    true,
+    14,
+    40,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111102',
+    'Rendang Sapi Nusantara Box',
+    'Daging sapi has dalam dimasak perlahan 6 jam bersama santan kental dan rempah Minang, lengkap dengan daun singkong dan sambal ijo.',
+    68000,
+    '/images/beef-rendang.jpg',
+    true,
+    8,
+    25,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111103',
+    'Salmon Mentai Rice Baked',
+    'Fillet salmon panggang di atas nasi mentega gurih berlapis saus mentai torch lembut, nori renyah, dan tobiko.',
+    62000,
+    '/images/salmon-mentai.jpg',
+    true,
+    10,
+    30,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111104',
+    'Mie Chili Oil Ayam Jamur',
+    'Mie keriting kenyal berbalut minyak cabai bawang buatan sendiri, ayam cincang kecap, pangsit rebus, dan sawi hijau segar.',
+    34000,
+    '/images/mie-chili-oil.jpg',
+    true,
+    18,
+    45,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111105',
+    'Paket Bento Ramean Kantor (10 Box)',
+    'Paket hemat rapat dan acara kantor berisi 10 kotak menu pilihan lengkap dengan lauk utama, tumisan sayur, dan sambal terpisah.',
+    360000,
+    '/images/promo-catering.jpg',
+    true,
+    3,
+    8,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111106',
+    'Bebek Goreng Sambal Ijo',
+    'Bebek ungkep empuk digoreng renyah keemasan dengan serundeng lengkuas, lalapan segar, dan sambal cabai hijau teri.',
+    48000,
+    null,
+    true,
+    9,
+    25,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111107',
+    'Nasi Liwet Komplit Tampah (5 Porsi)',
+    'Nasi liwet teri medan gurih dalam tampah saji lengkap dengan ayam suwir kemangi, cumi asin pete, tempe orek, dan kerupuk.',
+    245000,
+    null,
+    true,
+    2,
+    10,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111108',
+    'Pasta Creamy Truffle Chicken',
+    'Fettuccine saus krim jamur truffle dengan potongan dada ayam panggang herb, keju parmesan parut, dan roti bawang.',
+    54000,
+    null,
+    true,
+    7,
+    20,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111109',
+    'Sate Taichan Lontong (10 Tusuk)',
+    'Dada ayam bakar gurih jeruk nipis dengan kaldu jamur, disajikan hangat bersama lontong lembut dan sambal rawit pedas.',
+    39000,
+    null,
+    true,
+    12,
+    35,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111110',
+    'Dimsum Ayam Udang Platter (12 Pcs)',
+    'Aneka dimsum kukus padat isi ayam dan udang segar tanpa pengawet, lengkap dengan chili oil gurih dan saus asam manis.',
+    58000,
+    null,
+    true,
+    0,
+    25,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111111',
+    'Nasi Goreng Kampung Sei Sapi',
+    'Nasi goreng smokey bumbu kampung dengan irisan daging sei sapi asap, telur mata sapi setengah matang, acar timun, dan sambal matah.',
+    42000,
+    '/images/nasi-goreng-sei.jpg',
+    true,
+    10,
+    35,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111112',
+    'Ayam Kremes Kalasan Komplit',
+    'Ayam ungkep gurih manis khas Kalasan berbalut kremesan renyah melimpah, lengkap dengan nasi hangat, lalapan segar, dan sambal terasi.',
+    36000,
+    '/images/ayam-kremes-kalasan.jpg',
+    true,
+    12,
+    40,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111113',
+    'Risoles Ragout Smoked Beef (Box 6 Pcs)',
+    'Risoles kulit tipis renyah berisi ragout krim keju, potongan smoked beef asap, dan telur, cocok untuk snack box rapat maupun suguhan keluarga.',
+    45000,
+    '/images/risoles-smoked-beef.jpg',
+    true,
+    8,
+    25,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111114',
+    'Soto Betawi Daging Santan',
+    'Soto kuah santan susu gurih beraroma kapulaga dan kayu manis dengan potongan daging sapi empuk, kentang goreng, tomat segar, emping, dan sambal rawit.',
+    49000,
+    '/images/soto-betawi-santan.jpg',
+    true,
+    6,
+    20,
+    1
+  ),
+  (
+    '11111111-1111-4111-8111-111111111115',
+    'Es Matcha Latte Krim Keju (Botol 350ml)',
+    'Seduhan matcha uji premium berpadu susu segar dingin dan topping krim keju gurih lembut dalam botol segel higienis siap minum.',
+    28000,
+    '/images/es-matcha-latte.jpg',
+    true,
+    15,
+    40,
+    1
+  )
+on conflict (id) do nothing;
 
 -- ============================================================================
 -- AFTER RUNNING THIS SCRIPT:

@@ -98,7 +98,7 @@ export function CapacityAlertPanel({
       {!expanded && (
         <div className="space-y-1 px-4 pb-3.5 sm:px-5 sm:pb-4">
           {previewItems.map((item, index) => {
-            const isFull = item.utilization >= 1;
+            const isFull = item.utilization >= 100;
             const remaining = Math.max(
               item.dailyCapacity - item.usedQty,
               0
@@ -152,7 +152,7 @@ export function CapacityAlertPanel({
               <div className="space-y-1.5">
                 {group.items.map((item) => {
                   const product = productMap.get(item.productId);
-                  const isFull = item.utilization >= 1;
+                  const isFull = item.utilization >= 100;
                   const remaining = Math.max(
                     item.dailyCapacity - item.usedQty,
                     0

@@ -1,32 +1,49 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Loader2, Search, UtensilsCrossed, X } from "lucide-react";
+import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
+import { HelpCircle, Loader2, Search, UtensilsCrossed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ProductModal } from "./ProductModal";
 import { InlineStockEditor } from "./InlineStockEditor";
+import { InlineCapacityEditor } from "./InlineCapacityEditor";
 import { toggleProductAvailability } from "@/features/products/actions";
+import type { ProductCapacity } from "@/features/orders/queries";
 import type { Product } from "@/types";
 
 type ProductFilter = "all" | "active" | "low_stock" | "inactive";
 
 interface AdminProductsClientProps {
   products: Product[];
+  todayCapacities?: Record<string, ProductCapacity>;
 }
 
-export function AdminProductsClient({ products }: AdminProductsClientProps) {
+export function AdminProductsClient({
+  products,
+  todayCapacities = {},
+}: AdminProductsClientProps) {
   const { locale } = useLanguage();
   const isEn = locale === "en";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ProductFilter>("all");
+  const [showGuide, setShowGuide] = useState(false);
   const [optimisticProducts, updateOptimistic] = useOptimistic(
     products,
     (state: Product[], update: { id: string; isAvailable: boolean }) =>
       state.map((p) =>
         p.id === update.id ? { ...p, is_available: update.isAvailable } : p
       )
+  );
+
+  const isProductLowStockOrNearLimit = useCallback(
+    (p: Product): boolean => {
+      if (p.ready_stock < 3) return true;
+      const cap = todayCapacities[p.id];
+      if (p.daily_capacity > 0 && cap && cap.remaining <= 3) return true;
+      return false;
+    },
+    [todayCapacities]
   );
 
   const counts = useMemo(() => {
@@ -36,7 +53,7 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
     for (const p of optimisticProducts) {
       if (p.is_available) active++;
       else inactive++;
-      if (p.ready_stock < 3 || p.daily_capacity < 5) lowStock++;
+      if (isProductLowStockOrNearLimit(p)) lowStock++;
     }
     return {
       all: optimisticProducts.length,
@@ -44,14 +61,14 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
       low_stock: lowStock,
       inactive,
     };
-  }, [optimisticProducts]);
+  }, [optimisticProducts, isProductLowStockOrNearLimit]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return optimisticProducts.filter((p) => {
       if (filter === "active" && !p.is_available) return false;
       if (filter === "inactive" && p.is_available) return false;
-      if (filter === "low_stock" && p.ready_stock >= 3 && p.daily_capacity >= 5)
+      if (filter === "low_stock" && !isProductLowStockOrNearLimit(p))
         return false;
       if (!q) return true;
       return (
@@ -59,7 +76,7 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
         (p.description?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [optimisticProducts, filter, query]);
+  }, [optimisticProducts, filter, query, isProductLowStockOrNearLimit]);
 
   const filterTabs: { id: ProductFilter; label: string; count: number }[] = [
     { id: "all", label: isEn ? "All" : "Semua", count: counts.all },
@@ -86,6 +103,57 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
+      <div className="rounded-2xl border border-border-subtle bg-surface-elevated px-3.5 py-2.5 shadow-sm sm:px-4">
+        <button
+          type="button"
+          onClick={() => setShowGuide((v) => !v)}
+          className="flex w-full items-center justify-between gap-2 text-left"
+        >
+          <span className="inline-flex items-center gap-2 font-display text-xs font-semibold text-ink sm:text-sm">
+            <HelpCircle size={15} className="shrink-0 text-yumm-pink dark:text-[#F07A56]" />
+            {isEn
+              ? "Guide: Ready Stock vs Daily Cook Quota"
+              : "Panduan: Beda Stok Jadi vs Kuota Masak / Hari"}
+          </span>
+          <span className="shrink-0 text-xs font-semibold text-yumm-pink dark:text-[#F07A56]">
+            {showGuide
+              ? isEn
+                ? "Hide"
+                : "Tutup"
+              : isEn
+                ? "Show"
+                : "Lihat"}
+          </span>
+        </button>
+
+        {showGuide && (
+          <div className="mt-2.5 grid gap-2.5 border-t border-border-subtle pt-2.5 text-xs text-ink-muted sm:grid-cols-2">
+            <div className="rounded-xl bg-surface p-2.5">
+              <p className="font-display font-semibold text-ink">
+                {isEn ? "1. Ready Stock (Today)" : "1. Stok Jadi (Siap Kirim Hari Ini)"}
+              </p>
+              <p className="mt-0.5 leading-relaxed">
+                {isEn
+                  ? "Portions already cooked & ready to send today. Automatically decreases when someone orders for today, or adjust manually with +/-."
+                  : "Porsi matang yang sudah tersedia hari ini untuk kirim langsung/walk-in. Otomatis berkurang saat ada pesanan hari ini, atau atur manual lewat +/-."}
+              </p>
+            </div>
+            <div className="rounded-xl bg-surface p-2.5">
+              <p className="font-display font-semibold text-ink">
+                {isEn
+                  ? "2. Daily Cook Quota (Per Delivery Date)"
+                  : "2. Kuota Masak / Hari (Per Tanggal Kirim)"}
+              </p>
+              <p className="mt-0.5 leading-relaxed">
+                {isEn
+                  ? "Max pre-order portions per delivery date (e.g. 50/day). Tracked separately per date—cancelling an order frees up that date's quota automatically. Set 0 to pause PO."
+                  : "Batas maksimal porsi yang bisa dipesan di 1 tanggal pengiriman (misal 50 porsi/hari). Dihitung terpisah per tanggal & otomatis kembali jika pesanan dibatalkan. Isi 0 untuk tutup PO."}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search
@@ -167,6 +235,7 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
               <ProductMobileCard
                 key={product.id}
                 product={product}
+                usedToday={todayCapacities[product.id]?.usedQty ?? 0}
                 onToggle={(next) =>
                   updateOptimistic({ id: product.id, isAvailable: next })
                 }
@@ -176,13 +245,33 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
 
           <div className="hidden overflow-hidden rounded-2xl border border-border-subtle bg-surface-elevated shadow-sm md:block">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] text-sm">
+              <table className="w-full min-w-[820px] text-sm">
                 <thead className="bg-surface-muted">
                   <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                     <th className="px-4 py-3">{isEn ? "Product" : "Produk"}</th>
                     <th className="px-4 py-3">{isEn ? "Price" : "Harga"}</th>
-                    <th className="px-4 py-3">{isEn ? "Ready Stock" : "Stok Jadi"}</th>
-                    <th className="px-4 py-3">{isEn ? "Max Pre-Order" : "Max Pre-Order"}</th>
+                    <th className="px-4 py-3">
+                      <span
+                        title={
+                          isEn
+                            ? "Ready-to-deliver portions on hand today"
+                            : "Porsi matang yang siap dikirim hari ini"
+                        }
+                      >
+                        {isEn ? "Ready Stock" : "Stok Jadi"}
+                      </span>
+                    </th>
+                    <th className="px-4 py-3">
+                      <span
+                        title={
+                          isEn
+                            ? "Max pre-order portions accepted per delivery date"
+                            : "Maksimal porsi pre-order yang diterima per 1 tanggal kirim"
+                        }
+                      >
+                        {isEn ? "Daily Cook Quota" : "Kuota Masak / Hari"}
+                      </span>
+                    </th>
                     <th className="px-4 py-3">Status</th>
                     <th className="w-16 px-4 py-3"></th>
                   </tr>
@@ -235,16 +324,11 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
                         />
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
-                        <span
-                          className={cn(
-                            "font-display font-semibold",
-                            product.daily_capacity < 5
-                              ? "text-yumm-coral"
-                              : "text-ink"
-                          )}
-                        >
-                          {product.daily_capacity} / {isEn ? "day" : "hari"}
-                        </span>
+                        <InlineCapacityEditor
+                          productId={product.id}
+                          dailyCapacity={product.daily_capacity}
+                          usedToday={todayCapacities[product.id]?.usedQty ?? 0}
+                        />
                       </td>
                       <td className="px-4 py-3">
                         <AvailabilityToggle
@@ -285,9 +369,11 @@ export function AdminProductsClient({ products }: AdminProductsClientProps) {
 
 function ProductMobileCard({
   product,
+  usedToday,
   onToggle,
 }: {
   product: Product;
+  usedToday: number;
   onToggle: (next: boolean) => void;
 }) {
   const { locale } = useLanguage();
@@ -333,8 +419,8 @@ function ProductMobileCard({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-border-subtle pt-2.5">
-        <div className="flex items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-2.5 border-t border-border-subtle pt-2.5">
+        <div className="flex flex-wrap items-start gap-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
               {isEn ? "Ready Stock" : "Stok Jadi"}
@@ -348,16 +434,16 @@ function ProductMobileCard({
           </div>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
-              Pre-Order
+              {isEn ? "Quota / Day" : "Kuota / Hari"}
             </p>
-            <p
-              className={cn(
-                "mt-1 font-display text-xs font-semibold",
-                product.daily_capacity < 5 ? "text-yumm-coral" : "text-ink"
-              )}
-            >
-              {product.daily_capacity}/{isEn ? "day" : "hr"}
-            </p>
+            <div className="mt-0.5">
+              <InlineCapacityEditor
+                productId={product.id}
+                dailyCapacity={product.daily_capacity}
+                usedToday={usedToday}
+                compact
+              />
+            </div>
           </div>
         </div>
 
@@ -366,7 +452,7 @@ function ProductMobileCard({
           trigger={
             <button
               type="button"
-              className="whitespace-nowrap rounded-xl border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink dark:hover:text-[#F07A56]"
+              className="mt-4 whitespace-nowrap rounded-xl border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink dark:hover:text-[#F07A56]"
             >
               Edit
             </button>

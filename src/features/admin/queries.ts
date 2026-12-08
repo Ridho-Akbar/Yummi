@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { getWibTodayString, parseDateString } from "@/lib/calendar";
 import type { OrderStatus, PaymentStatus } from "@/features/orders/queries";
 
 export interface RevenueSummary {
@@ -83,7 +84,7 @@ async function getCapacityAlerts(): Promise<CapacityAlertGroup[]> {
 
 async function getTodayOrdersList(): Promise<TodayOrderItem[]> {
   const supabase = await createClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getWibTodayString();
 
   const { data, error } = await supabase
     .from("orders")
@@ -124,8 +125,8 @@ async function getTodayOrdersList(): Promise<TodayOrderItem[]> {
 
 export async function getDashboardStats(): Promise<AdminDashboardStats> {
   const supabase = await createClient();
-  const today = new Date();
-  const todayStr = today.toISOString().slice(0, 10);
+  const todayStr = getWibTodayString();
+  const today = parseDateString(todayStr);
   const year = today.getFullYear();
   const month = today.getMonth();
 

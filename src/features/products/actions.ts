@@ -60,8 +60,10 @@ export async function createProduct(
   }
 
   revalidatePath("/admin/products");
-  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/menu");
   revalidatePath("/order");
+  revalidatePath("/");
 
   return { success: "Produk berhasil ditambahkan." };
 }
@@ -108,8 +110,10 @@ export async function updateProduct(
   }
 
   revalidatePath("/admin/products");
-  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/menu");
   revalidatePath("/order");
+  revalidatePath("/");
 
   return { success: "Perubahan berhasil disimpan." };
 }
@@ -158,6 +162,8 @@ export async function adjustReadyStock(
 
   revalidatePath("/admin/products");
   revalidatePath("/admin");
+  revalidatePath("/menu");
+  revalidatePath("/order");
 
   return { newStock };
 }
@@ -190,6 +196,8 @@ async function adjustReadyStockFromAbsolute(
 
   revalidatePath("/admin/products");
   revalidatePath("/admin");
+  revalidatePath("/menu");
+  revalidatePath("/order");
 
   return { newStock: Math.max(0, value) };
 }
@@ -220,8 +228,43 @@ export async function updateReadyStock(
 
   revalidatePath("/admin/products");
   revalidatePath("/admin");
+  revalidatePath("/menu");
+  revalidatePath("/order");
 
   return { newStock };
+}
+
+export async function updateDailyCapacity(
+  productId: string,
+  newCapacity: number
+): Promise<{ error?: string; newCapacity?: number }> {
+  try {
+    await requireAdmin();
+  } catch {
+    return { error: "Akses ditolak." };
+  }
+
+  if (!Number.isInteger(newCapacity) || newCapacity < 0 || newCapacity > 10000) {
+    return { error: "Kuota harian tidak valid." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("products")
+    .update({ daily_capacity: newCapacity })
+    .eq("id", productId);
+
+  if (error) {
+    return { error: "Gagal menyimpan kuota harian. Coba lagi." };
+  }
+
+  revalidatePath("/admin/products");
+  revalidatePath("/admin");
+  revalidatePath("/menu");
+  revalidatePath("/order");
+  revalidatePath("/");
+
+  return { newCapacity };
 }
 
 export async function toggleProductAvailability(

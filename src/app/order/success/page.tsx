@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle } from "lucide-react";
 import { CopyCodeButton } from "@/components/order/CopyCodeButton";
 import { BrandLogoMark } from "@/components/brand/BrandLogo";
+import { HeroDecor } from "@/components/decor/SectionDecorations";
 import { getSiteSettings } from "@/features/site/queries";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -29,8 +30,9 @@ export default async function OrderSuccessPage({
   const code = params.code;
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-surface px-4 py-8 sm:px-6 sm:py-12">
-      <div className="w-full max-w-md space-y-6 text-center sm:space-y-8">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-surface bg-pattern-dots px-4 py-8 sm:px-6 sm:py-12">
+      <HeroDecor />
+      <div className="relative z-10 w-full max-w-md space-y-6 text-center sm:space-y-8">
         <Link
           href="/"
           className="inline-flex max-w-[260px] items-center justify-center gap-2 font-display text-2xl font-bold text-ink sm:text-3xl"
@@ -65,7 +67,7 @@ export default async function OrderSuccessPage({
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
                 {dict.orderSuccess.codeLabel}
               </p>
-              <p className="mt-1.5 break-all font-mono text-base font-bold text-yumm-pink dark:text-[#F07A56] sm:mt-2 sm:text-lg">
+              <p className="mt-1.5 break-all font-mono text-base font-bold text-yumm-accent sm:mt-2 sm:text-lg">
                 {code}
               </p>
             </div>
@@ -80,7 +82,7 @@ export default async function OrderSuccessPage({
           <ul className="mt-2.5 space-y-2 text-xs text-ink sm:mt-3 sm:text-sm">
             {dict.orderSuccess.steps.map((step, i) => (
               <li key={step} className="flex gap-2">
-                <span className="font-mono font-semibold text-yumm-pink dark:text-[#F07A56]">
+                <span className="font-mono font-semibold text-yumm-accent">
                   {i + 1}.
                 </span>
                 <span className="min-w-0 break-words">{step}</span>
@@ -92,7 +94,7 @@ export default async function OrderSuccessPage({
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="inline-block rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:px-6 sm:py-3 sm:text-sm"
+            className="inline-block rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-hover sm:px-6 sm:py-3 sm:text-sm"
           >
             {dict.orderSuccess.backHome}
           </Link>

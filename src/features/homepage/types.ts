@@ -11,6 +11,8 @@ export interface HomepageProduct {
   id: string;
   name: string;
   description: string | null;
+  nameEn?: string | null;
+  descriptionEn?: string | null;
   price: number;
   imageUrl: string | null;
   minOrderQty: number;

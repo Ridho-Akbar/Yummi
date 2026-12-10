@@ -7,6 +7,7 @@ import {
   Shield,
 } from "lucide-react";
 import { getSiteSettings } from "@/features/site/queries";
+import { resolveStoreInfo } from "@/features/site/localize";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { PublicHeader } from "@/components/layout/PublicHeader";
@@ -25,7 +26,8 @@ export async function generateMetadata() {
 export default async function TermsPage() {
   const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
   const dict = getDictionary(locale);
-  const storeName = settings.storeInfo.name;
+  const storeInfo = resolveStoreInfo(settings.storeInfo, locale);
+  const storeName = storeInfo.name;
   const isId = locale === "id";
 
   const sections = isId
@@ -83,7 +85,7 @@ export default async function TermsPage() {
           title: "Hubungi Kami",
           items: [
             "Untuk pertanyaan seputar menu, katering kantor, atau perubahan jadwal, hubungi tim dapur melalui WhatsApp.",
-            `Jam layanan admin: ${settings.storeInfo.hours || "Senin – Sabtu, 08.00 – 20.00 WIB"}.`,
+            `Jam layanan admin: ${storeInfo.hours || "Senin – Sabtu, 08.00 – 20.00 WIB"}.`,
           ],
         },
       ]
@@ -141,13 +143,13 @@ export default async function TermsPage() {
           title: "Contact Kitchen",
           items: [
             "For custom menus, office catering quotes, or schedule changes, reach our team on WhatsApp.",
-            `Kitchen service hours: ${settings.storeInfo.hours || "Monday – Saturday, 08:00 – 20:00"}.`,
+            `Kitchen service hours: ${storeInfo.hours || "Monday – Saturday, 08:00 – 20:00"}.`,
           ],
         },
       ];
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-surface">
+    <div className="relative min-h-dvh overflow-x-clip bg-surface bg-pattern-grid">
       <PublicHeader
         storeName={storeName}
         logoUrl={settings.storeInfo.logoUrl}
@@ -156,9 +158,9 @@ export default async function TermsPage() {
         showOrderBtn
       />
 
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-16">
+      <main className="relative z-10 mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-16">
         <div className="mb-7 sm:mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-yumm-accent sm:text-xs">
             {dict.terms.eyebrow}
           </p>
           <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight text-ink sm:mt-2 sm:text-4xl">
@@ -183,7 +185,7 @@ export default async function TermsPage() {
                     <Icon
                       size={18}
                       strokeWidth={2.2}
-                      className="text-yumm-pink dark:text-[#F07A56]"
+                      className="text-yumm-accent"
                     />
                   </div>
                   <h2 className="min-w-0 font-display text-base font-bold text-ink sm:text-xl">
@@ -194,7 +196,7 @@ export default async function TermsPage() {
                 <ul className="space-y-2 sm:space-y-2.5">
                   {section.items.map((item) => (
                     <li key={item} className="flex gap-2.5 text-xs sm:gap-3 sm:text-sm">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-yumm-pink dark:bg-[#F07A56] sm:mt-2" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-yumm-pink dark:bg-yumm-accent sm:mt-2" />
                       <span className="min-w-0 flex-1 break-words leading-relaxed text-ink-muted">
                         {item}
                       </span>
@@ -215,7 +217,7 @@ export default async function TermsPage() {
         <div className="mt-6 text-center sm:mt-8">
           <Link
             href="/order"
-            className="inline-flex items-center gap-2 rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:px-6 sm:py-3 sm:text-sm"
+            className="inline-flex items-center gap-2 rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-hover sm:px-6 sm:py-3 sm:text-sm"
           >
             {dict.terms.startOrder}
           </Link>
@@ -226,7 +228,7 @@ export default async function TermsPage() {
         <div className="mx-auto max-w-3xl text-center">
           <Link
             href="/"
-            className="font-display text-lg font-bold text-yumm-pink dark:text-[#F07A56] sm:text-xl"
+            className="font-display text-lg font-bold text-yumm-accent sm:text-xl"
           >
             {storeName}
           </Link>

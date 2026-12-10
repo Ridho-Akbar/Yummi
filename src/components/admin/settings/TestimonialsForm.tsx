@@ -202,7 +202,7 @@ export function TestimonialsForm({ initialItems }: TestimonialsFormProps) {
                         {isId ? "Lihat" : "View"}
                       </button>
 
-                      <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-yumm-pink px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#a83415]">
+                      <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-yumm-pink px-2.5 text-xs font-semibold text-white transition-colors hover:bg-yumm-hover">
                         {isUploading ? (
                           <Loader2 size={12} className="animate-spin" />
                         ) : (

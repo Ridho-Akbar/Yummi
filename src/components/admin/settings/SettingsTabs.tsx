@@ -217,7 +217,7 @@ export function SettingsTabs({
                     <p
                       className={cn(
                         "font-display text-sm font-bold",
-                        active ? "text-yumm-pink dark:text-[#F07A56]" : "text-ink"
+                        active ? "text-yumm-accent" : "text-ink"
                       )}
                     >
                       {tab.label}

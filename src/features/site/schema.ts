@@ -9,6 +9,7 @@ const storeInfoSchema = z.object({
     .optional()
     .or(z.literal("")),
   tagline: z.string().trim().max(160).optional().or(z.literal("")),
+  taglineEn: z.string().trim().max(160).optional().or(z.literal("")),
   address: z.string().trim().max(300).optional().or(z.literal("")),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   email: z
@@ -18,6 +19,7 @@ const storeInfoSchema = z.object({
     .optional()
     .or(z.literal("")),
   hours: z.string().trim().max(200).optional().or(z.literal("")),
+  hoursEn: z.string().trim().max(200).optional().or(z.literal("")),
 });
 
 const heroMetricSchema = z.object({
@@ -30,25 +32,41 @@ const heroPromiseSchema = z.object({
   detail: z.string().trim().min(1).max(160),
 });
 
-const heroSchema = z.object({
-  kicker: z.string().trim().max(80).optional().or(z.literal("")),
-  tagline: z.string().trim().min(1, "Tagline is required").max(160),
-  subtitle: z.string().trim().max(300).optional().or(z.literal("")),
-  imageUrl: z.string().trim().max(500).optional().or(z.literal("")),
-  imageBadge: z.string().trim().max(60).optional().or(z.literal("")),
-  imageCaption: z.string().trim().max(160).optional().or(z.literal("")),
-  metrics: z.array(heroMetricSchema).max(3).default([]),
-  promises: z.array(heroPromiseSchema).max(4).default([]),
-});
+const heroSchema = z
+  .object({
+    kicker: z.string().trim().max(80).optional().or(z.literal("")),
+    kickerEn: z.string().trim().max(80).optional().or(z.literal("")),
+    tagline: z.string().trim().max(160).optional().or(z.literal("")),
+    taglineEn: z.string().trim().max(160).optional().or(z.literal("")),
+    subtitle: z.string().trim().max(300).optional().or(z.literal("")),
+    subtitleEn: z.string().trim().max(300).optional().or(z.literal("")),
+    imageUrl: z.string().trim().max(500).optional().or(z.literal("")),
+    imageBadge: z.string().trim().max(60).optional().or(z.literal("")),
+    imageBadgeEn: z.string().trim().max(60).optional().or(z.literal("")),
+    imageCaption: z.string().trim().max(160).optional().or(z.literal("")),
+    imageCaptionEn: z.string().trim().max(160).optional().or(z.literal("")),
+    metrics: z.array(heroMetricSchema).max(3).default([]),
+    metricsEn: z.array(heroMetricSchema).max(3).default([]),
+    promises: z.array(heroPromiseSchema).max(4).default([]),
+    promisesEn: z.array(heroPromiseSchema).max(4).default([]),
+  })
+  .refine((d) => Boolean(d.tagline?.trim() || d.taglineEn?.trim()), {
+    message: "Tagline is required in at least one language",
+    path: ["tagline"],
+  });
 
 const whyChooseItemSchema = z.object({
   title: z.string().trim().min(1).max(60),
   desc: z.string().trim().min(1).max(240),
+  titleEn: z.string().trim().max(60).optional().or(z.literal("")),
+  descEn: z.string().trim().max(240).optional().or(z.literal("")),
 });
 
 const howToOrderItemSchema = z.object({
   title: z.string().trim().min(1).max(60),
   desc: z.string().trim().min(1).max(240),
+  titleEn: z.string().trim().max(60).optional().or(z.literal("")),
+  descEn: z.string().trim().max(240).optional().or(z.literal("")),
 });
 
 const testimonialItemSchema = z.object({
@@ -79,7 +97,9 @@ const whatsappSchema = z.object({
 
 const footerSchema = z.object({
   tagline: z.string().trim().max(200).optional().or(z.literal("")),
+  taglineEn: z.string().trim().max(200).optional().or(z.literal("")),
   copyright: z.string().trim().max(120).optional().or(z.literal("")),
+  copyrightEn: z.string().trim().max(120).optional().or(z.literal("")),
 });
 
 const homepageConfigSchema = z.object({

@@ -49,7 +49,7 @@ async function AdminDashboardContent({ locale }: { locale: Locale }) {
           href="/admin/orders?view=list"
           label={isId ? "Total pesanan" : "Total orders"}
           value={stats.totalOrders}
-          color="bg-yumm-pink/10 text-yumm-pink dark:text-[#F07A56]"
+          color="bg-yumm-pink/10 text-yumm-accent"
         />
         <StatCard
           href="/admin/orders?view=list&status=pending"
@@ -81,7 +81,7 @@ async function AdminDashboardContent({ locale }: { locale: Locale }) {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
               {isId ? `Pendapatan ${monthLabel} ${now.getFullYear()}` : `Revenue · ${monthLabel} ${now.getFullYear()}`}
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-[#F07A56]">
+            <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-yumm-accent">
               Rp{stats.revenue.thisMonth.toLocaleString("id-ID")}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
@@ -182,7 +182,7 @@ function QuickLink({ href, label }: { href: string; label: string }) {
   return (
     <SmartLink
       href={href}
-      className="whitespace-nowrap rounded-yumm border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-4 sm:py-2 sm:text-sm dark:hover:text-[#F07A56]"
+      className="whitespace-nowrap rounded-yumm border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:px-4 sm:py-2 sm:text-sm dark:hover:text-yumm-accent"
     >
       {label}
     </SmartLink>

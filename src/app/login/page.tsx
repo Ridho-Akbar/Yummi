@@ -7,6 +7,10 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { SignInButton } from "@/components/auth/SignInButton";
 import { BrandLogoMark } from "@/components/brand/BrandLogo";
+import {
+  CornerOrbitDecor,
+  HeroDecor,
+} from "@/components/decor/SectionDecorations";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -39,15 +43,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <main className="grid min-h-dvh overflow-x-clip bg-surface lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-[#1e1916] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden
-          className="absolute -right-28 -top-28 h-80 w-80 rounded-full bg-yumm-pink/25 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-28 -left-28 h-80 w-80 rounded-full bg-amber-500/15 blur-3xl"
-        />
+      <aside className="relative hidden overflow-hidden bg-yumm-brown-surface bg-pattern-cocoa-grid p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <HeroDecor onDark />
 
         <div className="relative flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-3 font-display text-3xl font-bold text-white">
@@ -98,8 +95,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
       </aside>
 
-      <div className="relative flex items-center justify-center bg-surface px-4 py-12 sm:px-6">
-        <div className="relative w-full max-w-md min-w-0">
+      <div className="relative flex items-center justify-center overflow-hidden bg-surface bg-pattern-dots px-4 py-12 sm:px-6">
+        <CornerOrbitDecor variant="right" />
+        <div className="relative z-10 w-full max-w-md min-w-0">
           <div className="rounded-2xl border border-border-subtle bg-surface-elevated p-5 shadow-xl sm:p-8">
             <div className="text-center">
               <Link
@@ -144,7 +142,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 className="group flex w-full items-center justify-between gap-2.5 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 transition-colors hover:border-yumm-pink/50 hover:bg-surface-muted sm:gap-3 sm:px-4 sm:py-3"
               >
                 <span className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-yumm-pink/12 text-yumm-pink dark:text-[#F07A56] sm:h-9 sm:w-9">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-yumm-pink/12 text-yumm-accent sm:h-9 sm:w-9">
                     <ShoppingBag size={15} strokeWidth={2.2} />
                   </span>
                   <span className="flex min-w-0 flex-col items-start">
@@ -159,7 +157,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 <ArrowRight
                   size={15}
                   strokeWidth={2.2}
-                  className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-yumm-pink dark:group-hover:text-[#F07A56]"
+                  className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-yumm-pink dark:group-hover:text-yumm-accent"
                 />
               </Link>
             </div>
@@ -169,7 +167,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 <Lock
                   size={14}
                   strokeWidth={2.5}
-                  className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]"
+                  className="mt-0.5 shrink-0 text-yumm-accent"
                 />
                 <p className="min-w-0 break-words text-[11px] leading-relaxed text-ink-muted sm:text-xs">
                   {dict.login.lockNotePrefix}{" "}
@@ -184,7 +182,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             {dict.login.termsPrefix}{" "}
             <Link
               href="/terms"
-              className="font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
+              className="font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-yumm-accent"
             >
               {dict.login.termsLink}
             </Link>

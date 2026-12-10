@@ -31,23 +31,38 @@ const readSettings = cache(async (): Promise<Record<string, unknown>> => {
 });
 
 function mergeSettings(raw: Record<string, unknown>): SiteSettings {
+  const rawStore = (raw.store_info as Partial<StoreInfo> | undefined) ?? {};
   const rawHero = (raw.hero as Partial<HeroContent> | undefined) ?? {};
+  const rawFooter = (raw.footer as Partial<FooterContent> | undefined) ?? {};
+
   return {
     storeInfo: {
       ...SETTINGS_DEFAULTS.storeInfo,
-      ...(raw.store_info as Partial<StoreInfo> | undefined),
+      ...rawStore,
+      translations: rawStore.translations,
     },
     hero: {
       ...SETTINGS_DEFAULTS.hero,
       ...rawHero,
       metrics: Array.isArray(rawHero.metrics) ? rawHero.metrics : [],
       promises: Array.isArray(rawHero.promises) ? rawHero.promises : [],
+      translations: rawHero.translations,
     },
     whyChoose: Array.isArray(raw.why_choose)
-      ? (raw.why_choose as WhyChooseItem[])
+      ? (raw.why_choose as WhyChooseItem[]).map((item) => ({
+          title: item?.title ?? "",
+          desc: item?.desc ?? "",
+          titleEn: item?.titleEn ?? "",
+          descEn: item?.descEn ?? "",
+        }))
       : SETTINGS_DEFAULTS.whyChoose,
     howToOrder: Array.isArray(raw.how_to_order)
-      ? (raw.how_to_order as HowToOrderItem[])
+      ? (raw.how_to_order as HowToOrderItem[]).map((item) => ({
+          title: item?.title ?? "",
+          desc: item?.desc ?? "",
+          titleEn: item?.titleEn ?? "",
+          descEn: item?.descEn ?? "",
+        }))
       : SETTINGS_DEFAULTS.howToOrder,
     testimonials: Array.isArray(raw.testimonials)
       ? raw.testimonials
@@ -72,7 +87,8 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
     },
     footer: {
       ...SETTINGS_DEFAULTS.footer,
-      ...(raw.footer as Partial<FooterContent> | undefined),
+      ...rawFooter,
+      translations: rawFooter.translations,
     },
     homepageConfig: {
       ...SETTINGS_DEFAULTS.homepageConfig,

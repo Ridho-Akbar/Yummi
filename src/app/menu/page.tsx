@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { MenuCarousel } from "@/components/menu/MenuCarousel";
 import { MenuClient } from "@/components/menu/MenuClient";
 import { PublicHeader } from "@/components/layout/PublicHeader";
+import { CornerOrbitDecor } from "@/components/decor/SectionDecorations";
 
 export async function generateMetadata() {
   const [settings, locale] = await Promise.all([getSiteSettings(), getLocale()]);
@@ -23,7 +24,7 @@ export default async function MenuPage() {
   const dict = getDictionary(locale);
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-surface pb-24">
+    <div className="min-h-dvh overflow-x-clip bg-surface bg-pattern-dots pb-24">
       <PublicHeader
         storeName={settings.storeInfo.name}
         logoUrl={settings.storeInfo.logoUrl}
@@ -31,8 +32,9 @@ export default async function MenuPage() {
         showOrderBtn
       />
 
-      <main className="pb-10 pt-4 sm:pb-16 sm:pt-7">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <main className="relative overflow-hidden pb-10 pt-4 sm:pb-16 sm:pt-7">
+        <CornerOrbitDecor variant="right" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
           <Suspense fallback={<MenuFeedSkeleton />}>
             <MenuFeed dict={dict} />
           </Suspense>
@@ -53,7 +55,7 @@ async function MenuFeed({ dict }: { dict: ReturnType<typeof getDictionary> }) {
       <MenuCarousel images={carouselImages} />
 
       <div className="mb-5 mt-5 flex flex-col gap-1 sm:mb-8 sm:mt-9 sm:gap-2">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-accent sm:text-xs">
           {dict.menu.kicker}
         </p>
         <h1 className="font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">

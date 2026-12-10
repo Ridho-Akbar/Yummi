@@ -24,18 +24,28 @@ export async function saveFaqList(
     id: string | null;
     question: string;
     answer: string;
+    questionEn: string;
+    answerEn: string;
     isActive: boolean;
   }[] = [];
 
   for (let i = 0; i < 20; i++) {
     const question = formData.get(`items[${i}].question`);
-    if (question === null) continue;
+    const questionEn = formData.get(`items[${i}].questionEn`);
+    if (question === null && questionEn === null) continue;
 
     const id = formData.get(`items[${i}].id`);
+    const qId = String(question ?? "").trim();
+    const aId = String(formData.get(`items[${i}].answer`) ?? "").trim();
+    const qEn = String(questionEn ?? "").trim();
+    const aEn = String(formData.get(`items[${i}].answerEn`) ?? "").trim();
+
     items.push({
       id: id === null || id === "" ? null : String(id),
-      question: String(question),
-      answer: String(formData.get(`items[${i}].answer`) ?? ""),
+      question: qId || qEn,
+      answer: aId || aEn,
+      questionEn: qEn,
+      answerEn: aEn,
       isActive: formData.get(`items[${i}].isActive`) === "on",
     });
   }
@@ -59,7 +69,7 @@ export async function saveFaqList(
   }
 
   const existingIds = new Set((existing ?? []).map((r) => r.id));
-  
+
   const incomingIds = new Set(
     (parsed.data.items ?? [])
       .filter((i) => i.id !== null && i.id !== undefined)
@@ -79,6 +89,8 @@ export async function saveFaqList(
     answer: string;
     sort_order: number;
     is_active: boolean;
+    questionEn: string;
+    answerEn: string;
   }[] = [];
 
   const existingItems: {
@@ -87,52 +99,110 @@ export async function saveFaqList(
     answer: string;
     sort_order: number;
     is_active: boolean;
+    questionEn: string;
+    answerEn: string;
   }[] = [];
 
   (parsed.data.items ?? []).forEach((item, index) => {
-    // Cek apakah item ini baru (id null/undefined) atau lama (ada id)
     if (!item.id) {
       newItems.push({
         question: item.question,
         answer: item.answer,
         sort_order: index,
         is_active: item.isActive,
+        questionEn: item.questionEn ?? "",
+        answerEn: item.answerEn ?? "",
       });
     } else {
       existingItems.push({
-        id: item.id, // TypeScript sekarang 100% yakin ini string
+        id: item.id,
         question: item.question,
         answer: item.answer,
         sort_order: index,
         is_active: item.isActive,
+        questionEn: item.questionEn ?? "",
+        answerEn: item.answerEn ?? "",
       });
     }
   });
 
+  const translationsPayload: Record<
+    string,
+    {
+      id: { question: string; answer: string };
+      en: { question: string; answer: string };
+    }
+  > = {};
+
   if (newItems.length > 0) {
-    const { error: insertError } = await supabase
+    const { data: insertedRows, error: insertError } = await supabase
       .from("faqs")
-      .insert(newItems);
+      .insert(
+        newItems.map(({ question, answer, sort_order, is_active }) => ({
+          question,
+          answer,
+          sort_order,
+          is_active,
+        }))
+      )
+      .select("id");
 
     if (insertError) {
       console.error("[saveFaqList] insert error:", insertError);
       return { error: "Gagal menambah FAQ. Coba lagi." };
     }
+
+    (insertedRows ?? []).forEach((row, idx) => {
+      const src = newItems[idx];
+      if (row?.id && src) {
+        translationsPayload[row.id] = {
+          id: { question: src.question, answer: src.answer },
+          en: { question: src.questionEn, answer: src.answerEn },
+        };
+      }
+    });
   }
 
   if (existingItems.length > 0) {
-    const { error: updateError } = await supabase
-      .from("faqs")
-      .upsert(existingItems, { onConflict: "id" });
+    const { error: updateError } = await supabase.from("faqs").upsert(
+      existingItems.map(({ id, question, answer, sort_order, is_active }) => ({
+        id,
+        question,
+        answer,
+        sort_order,
+        is_active,
+      })),
+      { onConflict: "id" }
+    );
 
     if (updateError) {
       console.error("[saveFaqList] update error:", updateError);
       return { error: "Gagal memperbarui FAQ. Coba lagi." };
     }
+
+    for (const item of existingItems) {
+      translationsPayload[item.id] = {
+        id: { question: item.question, answer: item.answer },
+        en: { question: item.questionEn, answer: item.answerEn },
+      };
+    }
+  }
+
+  const { error: transError } = await supabase.from("site_settings").upsert(
+    {
+      key: "faq_translations",
+      value: translationsPayload as never,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "key" }
+  );
+
+  if (transError) {
+    console.error("[saveFaqList] translations save error:", transError);
   }
 
   revalidatePath("/");
-  revalidatePath("/admin/faqs");
+  revalidatePath("/admin/settings");
 
   return { success: "FAQ berhasil disimpan." };
 }

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { WhyChooseItem } from "@/features/site/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { CornerOrbitDecor } from "@/components/decor/SectionDecorations";
 
 interface WhyChooseSectionProps {
   items: WhyChooseItem[];
@@ -27,10 +28,11 @@ export function WhyChooseSection({ items, dict }: WhyChooseSectionProps) {
   const list = items.length > 0 ? items : [...dict.whyChoose.defaultItems];
 
   return (
-    <section className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-8 sm:px-6 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-6xl">
+    <section className="relative overflow-x-clip border-y border-border-subtle bg-surface-muted/50 bg-pattern-woven px-4 py-8 sm:px-6 sm:py-16 lg:py-20">
+      <CornerOrbitDecor variant="right" />
+      <div className="relative z-10 mx-auto max-w-6xl">
         <div className="mb-5 max-w-2xl sm:mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-accent sm:text-xs">
             {dict.whyChoose.kicker}
           </p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -51,7 +53,7 @@ export function WhyChooseSection({ items, dict }: WhyChooseSectionProps) {
                 className="flex min-w-0 items-start gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-yumm-pink/35 hover:shadow-md sm:block sm:p-5"
               >
                 <div className="flex shrink-0 items-center justify-between gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10 text-yumm-pink dark:text-[#F07A56]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10 text-yumm-accent">
                     <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />
                   </span>
                   <span className="hidden font-mono text-xs font-semibold tabular-nums text-ink-muted sm:inline">

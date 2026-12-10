@@ -140,7 +140,7 @@ async function OrderDetailContent({
                 <span className="font-display text-xs font-semibold text-ink-muted sm:text-sm">
                   Total
                 </span>
-                <span className="font-mono text-lg font-bold tabular-nums text-yumm-pink sm:text-xl dark:text-[#F07A56]">
+                <span className="font-mono text-lg font-bold tabular-nums text-yumm-pink sm:text-xl dark:text-yumm-accent">
                   Rp{order.total.toLocaleString("id-ID")}
                 </span>
               </div>
@@ -172,7 +172,7 @@ async function OrderDetailContent({
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
+                  className="break-all text-yumm-pink underline-offset-4 hover:underline dark:text-yumm-accent"
                 >
                   {order.customerPhone}
                 </a>
@@ -209,7 +209,7 @@ async function OrderDetailContent({
                 trigger={
                   <button
                     type="button"
-                    className="w-full rounded-yumm border border-border-subtle px-4 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:py-2.5 sm:text-sm dark:hover:text-[#F07A56]"
+                    className="w-full rounded-yumm border border-border-subtle px-4 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink sm:py-2.5 sm:text-sm dark:hover:text-yumm-accent"
                   >
                     {isId ? "Edit pesanan" : "Edit order"}
                   </button>

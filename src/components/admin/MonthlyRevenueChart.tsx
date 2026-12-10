@@ -59,7 +59,7 @@ export function MonthlyRevenueChart({
                 className={cn(
                   "max-w-full truncate text-[9px] font-semibold uppercase tracking-tight sm:text-[11px]",
                   isHighlighted
-                    ? "text-yumm-pink dark:text-[#F07A56]"
+                    ? "text-yumm-accent"
                     : "text-ink-muted"
                 )}
               >

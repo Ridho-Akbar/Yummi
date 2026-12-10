@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { OrderForm } from "@/components/order/OrderForm";
 import { PublicHeader } from "@/components/layout/PublicHeader";
+import { CornerOrbitDecor } from "@/components/decor/SectionDecorations";
 import { addMonthsToDateString, getWibTodayString } from "@/lib/calendar";
 
 export async function generateMetadata() {
@@ -62,7 +63,7 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
   ]);
 
   return (
-    <main className="min-h-dvh overflow-x-clip bg-surface">
+    <main className="relative min-h-dvh overflow-x-clip bg-surface bg-pattern-grid">
       <PublicHeader
         storeName={settings.storeInfo.name}
         logoUrl={settings.storeInfo.logoUrl}
@@ -70,7 +71,9 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
         showMenuLink
       />
 
-      <div className="mx-auto mt-3 max-w-5xl px-4 py-4 sm:mt-6 sm:px-6 sm:py-10">
+      <div className="relative overflow-hidden">
+        <CornerOrbitDecor variant="right" />
+        <div className="relative z-10 mx-auto mt-3 max-w-5xl px-4 py-4 sm:mt-6 sm:px-6 sm:py-10">
         <div className="mb-5 text-center sm:mb-7">
           <h1 className="font-display text-xl font-bold text-ink sm:text-3xl">
             {dict.order.title}
@@ -92,6 +95,7 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
           minDate={minDate}
           maxDate={maxDate}
         />
+        </div>
       </div>
     </main>
   );

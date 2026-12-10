@@ -2,6 +2,12 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getCalendarData } from "@/features/calendar/queries";
 import { getSiteSettings } from "@/features/site/queries";
+import {
+  resolveFooterContent,
+  resolveHowToOrder,
+  resolveStoreInfo,
+  resolveWhyChoose,
+} from "@/features/site/localize";
 import { getActiveFaqs } from "@/features/faqs/queries";
 import { getActiveSocialLinks } from "@/features/social-links/queries";
 import { getHomepageData } from "@/features/homepage/queries";
@@ -100,16 +106,25 @@ async function HomeBodyContent({
     getActiveSocialLinks(),
   ]);
 
+  const resolvedStore = resolveStoreInfo(settings.storeInfo, locale);
+  const resolvedWhyChoose = resolveWhyChoose(settings.whyChoose, locale);
+  const resolvedHowToOrder = resolveHowToOrder(settings.howToOrder, locale);
+  const resolvedFooter = resolveFooterContent(settings.footer, locale);
+
   return (
     <>
-      <FeaturedProductsSection data={homepageData} dict={dict} />
-      <WhyChooseSection items={settings.whyChoose} dict={dict} />
+      <FeaturedProductsSection
+        data={homepageData}
+        dict={dict}
+        locale={locale}
+      />
+      <WhyChooseSection items={resolvedWhyChoose} dict={dict} />
       <TestimonialsSection
         items={settings.testimonials}
         dict={dict}
         locale={locale}
       />
-      <HowToOrderSection items={settings.howToOrder} dict={dict} />
+      <HowToOrderSection items={resolvedHowToOrder} dict={dict} />
       <CalendarSection
         year={year}
         month={month}
@@ -118,8 +133,8 @@ async function HomeBodyContent({
       />
       <FaqSection faqs={faqs} />
       <SiteFooter
-        store={settings.storeInfo}
-        footer={settings.footer}
+        store={resolvedStore}
+        footer={resolvedFooter}
         socialLinks={socialLinks}
         dict={dict}
       />

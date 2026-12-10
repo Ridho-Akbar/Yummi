@@ -11,6 +11,7 @@ import {
   ImageViewerModal,
   type ImageViewerItem,
 } from "@/components/ui/ImageViewerModal";
+import { WarmRibbonDecor } from "@/components/decor/SectionDecorations";
 
 interface TestimonialsSectionProps {
   items: TestimonialItem[];
@@ -37,10 +38,11 @@ export function TestimonialsSection({
   }));
 
   return (
-    <section className="overflow-x-clip bg-surface px-4 py-8 sm:px-6 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-6xl">
+    <section className="relative overflow-x-clip bg-surface px-4 py-8 sm:px-6 sm:py-16 lg:py-20">
+      <WarmRibbonDecor />
+      <div className="relative z-10 mx-auto max-w-6xl">
         <div className="mb-5 max-w-2xl sm:mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-accent sm:text-xs">
             {dict.testimonials.kicker}
           </p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -108,7 +110,7 @@ export function TestimonialsSection({
                     <Calendar
                       size={13}
                       strokeWidth={2}
-                      className="shrink-0 text-yumm-pink dark:text-[#F07A56]"
+                      className="shrink-0 text-yumm-accent"
                       aria-hidden
                     />
                     <time

@@ -206,7 +206,7 @@ export function AdminSidebar({
             className={cn(
               "group ml-auto hidden shrink-0 rounded-xl p-1.5 lg:block",
               "transition-colors duration-200",
-              "text-ink-muted hover:bg-surface-muted hover:text-yumm-pink dark:hover:text-[#F07A56]"
+              "text-ink-muted hover:bg-surface-muted hover:text-yumm-pink dark:hover:text-yumm-accent"
             )}
             aria-label={collapsed ? dict.admin.expand : dict.admin.collapse}
             title={collapsed ? dict.admin.expand : dict.admin.collapse}
@@ -355,7 +355,7 @@ function SidebarLink({
         "transition-colors duration-200",
         collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-4 py-2.5",
         active
-          ? "bg-yumm-pink/12 text-yumm-pink dark:text-[#F07A56]"
+          ? "bg-yumm-pink/12 text-yumm-accent"
           : isLoading
             ? "bg-surface-muted text-ink"
             : "text-ink-muted hover:bg-surface-muted hover:text-ink"

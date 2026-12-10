@@ -3,48 +3,66 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --surface: #faf8f4;
+  --surface: #fdf8f2;
   --surface-elevated: #ffffff;
-  --surface-muted: #f2eee6;
-  --border-subtle: #e5dfd3;
-  --ink: #1b1917;
-  --ink-muted: #57524b;
+  --surface-muted: #f4eae0;
+  --border-subtle: #e6d4c2;
+  --ink: #2a160b;
+  --ink-muted: #6e4f3d;
 
-  /* Culinary terracotta & spice palette */
-  --brand-primary: #c8431f;
-  --brand-primary-hover: #a83415;
-  --brand-coral: #d95d39;
+  /* Culinary Orange & Chocolate Brown palette */
+  --brand-primary: #d44b07;
+  --brand-primary-hover: #b33b04;
+  --brand-accent-text: #c2410c;
+  --brand-brown: #5a3118;
+  --brand-brown-surface: #361c0e;
+  --brand-coral: #dc4a12;
   --brand-sage: #1f7a5a;
-  --brand-amber: #b45309;
-  --brand-plum: #6d4c7d;
+  --brand-amber: #c2740a;
+  --brand-plum: #7c4427;
 
-  --scrollbar-track: #f2eee6;
-  --scrollbar-thumb: rgba(200, 67, 31, 0.25);
-  --scrollbar-thumb-hover: rgba(200, 67, 31, 0.42);
+  --pattern-dot: rgba(122, 62, 26, 0.11);
+  --pattern-line: rgba(122, 62, 26, 0.075);
+  --pattern-weave: rgba(212, 75, 7, 0.045);
+
+  --scrollbar-track: #f4eae0;
+  --scrollbar-thumb: rgba(212, 75, 7, 0.28);
+  --scrollbar-thumb-hover: rgba(179, 59, 4, 0.45);
 }
 
 .dark {
-  --surface: #121110;
-  --surface-elevated: #1b1917;
-  --surface-muted: #24211d;
-  --border-subtle: #312c26;
-  --ink: #f5f2eb;
-  --ink-muted: #b0a99e;
+  --surface: #140d09;
+  --surface-elevated: #1f140e;
+  --surface-muted: #2b1c14;
+  --border-subtle: #422b1e;
+  --ink: #faf2e8;
+  --ink-muted: #c2aa96;
 
-  --brand-primary: #d94e28;
-  --brand-primary-hover: #ea613b;
-  --brand-coral: #ea6f48;
+  --brand-primary: #d95109;
+  --brand-primary-hover: #c2410c;
+  --brand-accent-text: #fb923c;
+  --brand-brown: #b9835b;
+  --brand-brown-surface: #25150c;
+  --brand-coral: #f97316;
   --brand-sage: #38b288;
-  --brand-amber: #eab308;
-  --brand-plum: #a88bc0;
+  --brand-amber: #f59e0b;
+  --brand-plum: #c8936e;
 
-  --scrollbar-track: #1b1917;
-  --scrollbar-thumb: rgba(234, 111, 72, 0.3);
-  --scrollbar-thumb-hover: rgba(234, 111, 72, 0.48);
+  --pattern-dot: rgba(251, 146, 60, 0.1);
+  --pattern-line: rgba(251, 146, 60, 0.065);
+  --pattern-weave: rgba(251, 146, 60, 0.045);
+
+  --scrollbar-track: #1f140e;
+  --scrollbar-thumb: rgba(251, 146, 60, 0.3);
+  --scrollbar-thumb-hover: rgba(251, 146, 60, 0.5);
 }
 
 @theme inline {
   --color-yumm-pink: var(--brand-primary);
+  --color-yumm-hover: var(--brand-primary-hover);
+  --color-yumm-accent: var(--brand-accent-text);
+  --color-yumm-brown: var(--brand-brown);
+  --color-yumm-brown-surface: var(--brand-brown-surface);
   --color-yumm-peach: var(--brand-coral);
   --color-yumm-lilac: var(--brand-plum);
   --color-yumm-mint: var(--brand-sage);
@@ -183,4 +201,80 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Crisp low-contrast culinary background patterns */
+.bg-pattern-dots {
+  background-image: radial-gradient(var(--pattern-dot) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+.bg-pattern-grid {
+  background-image:
+    linear-gradient(to right, var(--pattern-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pattern-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-pattern-woven {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--pattern-weave) 0,
+    var(--pattern-weave) 2px,
+    transparent 2px,
+    transparent 16px
+  );
+}
+
+.bg-pattern-cocoa-grid {
+  background-image:
+    radial-gradient(rgba(251, 146, 60, 0.14) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(251, 146, 60, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(251, 146, 60, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px, 48px 48px, 48px 48px;
+}
+
+/* GPU-composited decoration animations (respects prefers-reduced-motion above) */
+@keyframes decor-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(3deg);
+  }
+}
+
+@keyframes decor-sway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(8px, -6px, 0) rotate(2deg);
+  }
+}
+
+@keyframes decor-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-decor-float {
+  animation: decor-float 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-decor-sway {
+  animation: decor-sway 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-decor-spin {
+  animation: decor-spin-slow 42s linear infinite;
+  will-change: transform;
 }

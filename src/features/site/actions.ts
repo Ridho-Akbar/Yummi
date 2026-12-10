@@ -15,6 +15,7 @@ import {
   homepageConfigFormSchema,
   updateOrderPasswordSchema,
 } from "./schema";
+import type { StoreInfo, HeroContent, FooterContent } from "./types";
 
 export interface SettingsState {
   error?: string;
@@ -52,6 +53,8 @@ async function upsertSetting(
   revalidatePath("/", "layout");
   revalidatePath("/menu");
   revalidatePath("/order");
+  revalidatePath("/terms");
+  revalidatePath("/login");
   revalidatePath("/admin/settings");
   return {};
 }
@@ -72,10 +75,12 @@ export async function updateStoreInfo(
     name: formData.get("name"),
     logoUrl: formData.get("logoUrl") ?? "",
     tagline: formData.get("tagline") ?? "",
+    taglineEn: formData.get("taglineEn") ?? "",
     address: formData.get("address") ?? "",
     phone: formData.get("phone") ?? "",
     email: formData.get("email") ?? "",
     hours: formData.get("hours") ?? "",
+    hoursEn: formData.get("hoursEn") ?? "",
   });
 
   if (!parsed.success) {
@@ -85,7 +90,28 @@ export async function updateStoreInfo(
     };
   }
 
-  const result = await upsertSetting("store_info", parsed.data, userId);
+  const d = parsed.data;
+  const payload: StoreInfo = {
+    name: d.name,
+    logoUrl: d.logoUrl ?? "",
+    tagline: d.tagline || d.taglineEn || "",
+    address: d.address ?? "",
+    phone: d.phone ?? "",
+    email: d.email ?? "",
+    hours: d.hours || d.hoursEn || "",
+    translations: {
+      id: {
+        tagline: d.tagline ?? "",
+        hours: d.hours ?? "",
+      },
+      en: {
+        tagline: d.taglineEn ?? "",
+        hours: d.hoursEn ?? "",
+      },
+    },
+  };
+
+  const result = await upsertSetting("store_info", payload, userId);
   if (result.error) return { error: result.error };
 
   return { success: "Store info & branding saved." };
@@ -104,32 +130,45 @@ export async function updateHero(
   }
 
   const metrics: { label: string; value: string }[] = [];
+  const metricsEn: { label: string; value: string }[] = [];
   for (let i = 0; i < 3; i++) {
     const label = String(formData.get(`metrics[${i}].label`) ?? "").trim();
     const value = String(formData.get(`metrics[${i}].value`) ?? "").trim();
-    if (label && value) {
-      metrics.push({ label, value });
-    }
+    if (label && value) metrics.push({ label, value });
+
+    const labelEn = String(formData.get(`metricsEn[${i}].label`) ?? "").trim();
+    const valueEn = String(formData.get(`metricsEn[${i}].value`) ?? "").trim();
+    if (labelEn && valueEn) metricsEn.push({ label: labelEn, value: valueEn });
   }
 
   const promises: { title: string; detail: string }[] = [];
+  const promisesEn: { title: string; detail: string }[] = [];
   for (let i = 0; i < 4; i++) {
     const title = String(formData.get(`promises[${i}].title`) ?? "").trim();
     const detail = String(formData.get(`promises[${i}].detail`) ?? "").trim();
-    if (title && detail) {
-      promises.push({ title, detail });
-    }
+    if (title && detail) promises.push({ title, detail });
+
+    const titleEn = String(formData.get(`promisesEn[${i}].title`) ?? "").trim();
+    const detailEn = String(formData.get(`promisesEn[${i}].detail`) ?? "").trim();
+    if (titleEn && detailEn) promisesEn.push({ title: titleEn, detail: detailEn });
   }
 
   const parsed = heroFormSchema.safeParse({
     kicker: formData.get("kicker") ?? "",
-    tagline: formData.get("tagline"),
+    kickerEn: formData.get("kickerEn") ?? "",
+    tagline: formData.get("tagline") ?? "",
+    taglineEn: formData.get("taglineEn") ?? "",
     subtitle: formData.get("subtitle") ?? "",
+    subtitleEn: formData.get("subtitleEn") ?? "",
     imageUrl: formData.get("imageUrl") ?? "",
     imageBadge: formData.get("imageBadge") ?? "",
+    imageBadgeEn: formData.get("imageBadgeEn") ?? "",
     imageCaption: formData.get("imageCaption") ?? "",
+    imageCaptionEn: formData.get("imageCaptionEn") ?? "",
     metrics,
+    metricsEn,
     promises,
+    promisesEn,
   });
 
   if (!parsed.success) {
@@ -139,7 +178,39 @@ export async function updateHero(
     };
   }
 
-  const result = await upsertSetting("hero", parsed.data, userId);
+  const d = parsed.data;
+  const payload: HeroContent = {
+    kicker: d.kicker || d.kickerEn || "",
+    tagline: d.tagline || d.taglineEn || "",
+    subtitle: d.subtitle || d.subtitleEn || "",
+    imageUrl: d.imageUrl ?? "",
+    imageBadge: d.imageBadge || d.imageBadgeEn || "",
+    imageCaption: d.imageCaption || d.imageCaptionEn || "",
+    metrics: d.metrics.length > 0 ? d.metrics : d.metricsEn,
+    promises: d.promises.length > 0 ? d.promises : d.promisesEn,
+    translations: {
+      id: {
+        kicker: d.kicker ?? "",
+        tagline: d.tagline ?? "",
+        subtitle: d.subtitle ?? "",
+        imageBadge: d.imageBadge ?? "",
+        imageCaption: d.imageCaption ?? "",
+        metrics: d.metrics,
+        promises: d.promises,
+      },
+      en: {
+        kicker: d.kickerEn ?? "",
+        tagline: d.taglineEn ?? "",
+        subtitle: d.subtitleEn ?? "",
+        imageBadge: d.imageBadgeEn ?? "",
+        imageCaption: d.imageCaptionEn ?? "",
+        metrics: d.metricsEn,
+        promises: d.promisesEn,
+      },
+    },
+  };
+
+  const result = await upsertSetting("hero", payload, userId);
   if (result.error) return { error: result.error };
 
   return { success: "Hero section saved." };
@@ -157,14 +228,23 @@ export async function updateWhyChoose(
     return { error: "Access denied." };
   }
 
-  const items: { title: string; desc: string }[] = [];
+  const items: {
+    title: string;
+    desc: string;
+    titleEn: string;
+    descEn: string;
+  }[] = [];
   for (let i = 0; i < 6; i++) {
     const title = formData.get(`items[${i}].title`);
     const desc = formData.get(`items[${i}].desc`);
-    if (title === null && desc === null) continue;
+    const titleEn = formData.get(`items[${i}].titleEn`);
+    const descEn = formData.get(`items[${i}].descEn`);
+    if (title === null && desc === null && titleEn === null && descEn === null) continue;
     items.push({
-      title: String(title ?? "").trim(),
-      desc: String(desc ?? "").trim(),
+      title: String(title ?? "").trim() || String(titleEn ?? "").trim(),
+      desc: String(desc ?? "").trim() || String(descEn ?? "").trim(),
+      titleEn: String(titleEn ?? "").trim(),
+      descEn: String(descEn ?? "").trim(),
     });
   }
 
@@ -191,14 +271,23 @@ export async function updateHowToOrder(
     return { error: "Access denied." };
   }
 
-  const items: { title: string; desc: string }[] = [];
+  const items: {
+    title: string;
+    desc: string;
+    titleEn: string;
+    descEn: string;
+  }[] = [];
   for (let i = 0; i < 6; i++) {
     const title = formData.get(`items[${i}].title`);
     const desc = formData.get(`items[${i}].desc`);
-    if (title === null && desc === null) continue;
+    const titleEn = formData.get(`items[${i}].titleEn`);
+    const descEn = formData.get(`items[${i}].descEn`);
+    if (title === null && desc === null && titleEn === null && descEn === null) continue;
     items.push({
-      title: String(title ?? "").trim(),
-      desc: String(desc ?? "").trim(),
+      title: String(title ?? "").trim() || String(titleEn ?? "").trim(),
+      desc: String(desc ?? "").trim() || String(descEn ?? "").trim(),
+      titleEn: String(titleEn ?? "").trim(),
+      descEn: String(descEn ?? "").trim(),
     });
   }
 
@@ -301,7 +390,9 @@ export async function updateFooter(
 
   const parsed = footerFormSchema.safeParse({
     tagline: formData.get("tagline") ?? "",
+    taglineEn: formData.get("taglineEn") ?? "",
     copyright: formData.get("copyright") ?? "",
+    copyrightEn: formData.get("copyrightEn") ?? "",
   });
 
   if (!parsed.success) {
@@ -311,7 +402,23 @@ export async function updateFooter(
     };
   }
 
-  const result = await upsertSetting("footer", parsed.data, userId);
+  const d = parsed.data;
+  const payload: FooterContent = {
+    tagline: d.tagline || d.taglineEn || "",
+    copyright: d.copyright || d.copyrightEn || "",
+    translations: {
+      id: {
+        tagline: d.tagline ?? "",
+        copyright: d.copyright ?? "",
+      },
+      en: {
+        tagline: d.taglineEn ?? "",
+        copyright: d.copyrightEn ?? "",
+      },
+    },
+  };
+
+  const result = await upsertSetting("footer", payload, userId);
   if (result.error) return { error: result.error };
 
   return { success: "Footer settings saved." };

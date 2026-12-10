@@ -118,7 +118,7 @@ export function OrderCalendar({
           {totalCount > 0 && (
             <p className="mt-0.5 truncate text-[11px] text-ink-muted sm:text-xs">
               {totalCount} {isId ? "pesanan" : "orders"} ·{" "}
-              <span className="font-mono font-semibold text-yumm-pink dark:text-[#F07A56]">
+              <span className="font-mono font-semibold text-yumm-accent">
                 Rp{totalRevenue.toLocaleString("id-ID")}
               </span>
             </p>

@@ -184,7 +184,7 @@ async function RemindersContent({ locale }: { locale: Locale }) {
                         className={cn(
                           "font-normal",
                           isFeatured
-                            ? "text-yumm-pink dark:text-[#F07A56]"
+                            ? "text-yumm-accent"
                             : "text-ink-muted"
                         )}
                       >

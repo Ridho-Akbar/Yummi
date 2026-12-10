@@ -23,7 +23,7 @@ export function MenuCarousel({ images = [] }: { images?: CarouselImage[] }) {
     return (
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted sm:aspect-[21/9]">
         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-yumm-pink/15 via-surface-muted to-yumm-mint/15 px-4 text-center">
-          <UtensilsCrossed size={34} className="text-yumm-pink/60 dark:text-[#F07A56]/70" />
+          <UtensilsCrossed size={34} className="text-yumm-pink/60 dark:text-yumm-accent/70" />
           <p className="mt-2.5 font-display text-xs font-bold text-ink-muted sm:text-sm">
             {dict.menu.carouselFallback}
           </p>

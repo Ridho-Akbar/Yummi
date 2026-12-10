@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HowToOrderItem } from "@/features/site/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { CornerOrbitDecor } from "@/components/decor/SectionDecorations";
 
 interface HowToOrderSectionProps {
   items: HowToOrderItem[];
@@ -15,12 +16,13 @@ export function HowToOrderSection({ items, dict }: HowToOrderSectionProps) {
   return (
     <section
       id="cara-pesan"
-      className="overflow-x-clip border-y border-border-subtle bg-surface-muted/50 px-4 py-8 sm:px-6 sm:py-16 lg:py-20"
+      className="relative overflow-x-clip border-y border-border-subtle bg-surface-muted/50 bg-pattern-woven px-4 py-8 sm:px-6 sm:py-16 lg:py-20"
     >
-      <div className="mx-auto max-w-6xl">
+      <CornerOrbitDecor variant="left" />
+      <div className="relative z-10 mx-auto max-w-6xl">
         <div className="mb-5 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-yumm-accent sm:text-xs">
               {dict.howToOrder.kicker}
             </p>
             <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -33,7 +35,7 @@ export function HowToOrderSection({ items, dict }: HowToOrderSectionProps) {
 
           <Link
             href="/order"
-            className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl bg-yumm-pink px-4 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:h-11 sm:self-auto sm:px-5 sm:text-sm"
+            className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl bg-yumm-pink px-4 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-hover sm:h-11 sm:self-auto sm:px-5 sm:text-sm"
           >
             {dict.howToOrder.cta}
             <ArrowRight size={15} strokeWidth={2.2} />
@@ -51,7 +53,7 @@ export function HowToOrderSection({ items, dict }: HowToOrderSectionProps) {
               key={`${item.title}-${index}`}
               className="flex min-w-0 items-start gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 sm:block sm:p-5"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/12 font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:inline-flex sm:h-auto sm:w-auto sm:bg-transparent sm:p-0 sm:uppercase sm:tracking-widest">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/12 font-mono text-xs font-bold tabular-nums text-yumm-accent sm:inline-flex sm:h-auto sm:w-auto sm:bg-transparent sm:p-0 sm:uppercase sm:tracking-widest">
                 <span className="hidden sm:inline">{dict.howToOrder.stepPrefix} </span>
                 {String(index + 1).padStart(2, "0")}
               </span>

@@ -31,7 +31,7 @@ const TYPE_ICONS: Record<NotificationType, typeof ShoppingBag> = {
 };
 
 const TYPE_COLORS: Record<NotificationType, string> = {
-  new_order: "bg-yumm-pink/15 text-yumm-pink dark:text-[#F07A56]",
+  new_order: "bg-yumm-pink/15 text-yumm-accent",
   admin_promoted: "bg-yumm-lilac/15 text-yumm-lilac",
   admin_demoted: "bg-yumm-coral/15 text-yumm-coral",
   system: "bg-amber-500/20 text-amber-700 dark:text-amber-300",
@@ -175,7 +175,7 @@ export function NotificationBell({
                     type="button"
                     onClick={handleMarkAllRead}
                     disabled={isPending}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50 sm:px-3 sm:text-xs dark:text-[#F07A56]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink/10 disabled:opacity-50 sm:px-3 sm:text-xs dark:text-yumm-accent"
                   >
                     {isPending && pendingAction === "markAll" && (
                       <Loader2 size={11} className="animate-spin" />
@@ -288,7 +288,7 @@ export function NotificationBell({
                                 type="button"
                                 disabled={isPending}
                                 onClick={() => handleNavigate(n)}
-                                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline disabled:opacity-60 dark:text-[#F07A56]"
+                                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline disabled:opacity-60 dark:text-yumm-accent"
                               >
                                 {isPending && pendingAction === `nav:${n.id}` && (
                                   <Loader2 size={11} className="animate-spin" />

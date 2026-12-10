@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import type { MenuProduct } from "@/features/orders/queries";
 import { getWibTodayString } from "@/lib/calendar";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getLocalizedProductText } from "@/features/products/translations";
 import {
   ImageViewerModal,
   type ImageViewerItem,
@@ -50,9 +51,13 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = products.filter((p) => {
+      const localized = getLocalizedProductText(p, locale);
       const matchSearch =
         !q ||
+        localized.name.toLowerCase().includes(q) ||
         p.name.toLowerCase().includes(q) ||
+        (localized.description &&
+          localized.description.toLowerCase().includes(q)) ||
         (p.description && p.description.toLowerCase().includes(q));
       if (!matchSearch) return false;
 
@@ -69,11 +74,13 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
       }
       if (a.ready_stock > 0 && b.ready_stock <= 0) return -1;
       if (a.ready_stock <= 0 && b.ready_stock > 0) return 1;
-      return a.name.localeCompare(b.name);
+      const aName = getLocalizedProductText(a, locale).name;
+      const bName = getLocalizedProductText(b, locale).name;
+      return aName.localeCompare(bName);
     });
 
     return list;
-  }, [products, search, filter]);
+  }, [products, search, filter, locale]);
 
   const productMap = useMemo(
     () => new Map(products.map((p) => [p.id, p])),
@@ -83,19 +90,28 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
   const viewableItems = useMemo<ImageViewerItem[]>(
     () =>
       filtered
-        .filter((p): p is MenuProduct & { image_url: string } => Boolean(p.image_url))
-        .map((p) => ({
-          src: p.image_url,
-          alt: p.name,
-          title: p.name,
-          subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
-        })),
-    [filtered]
+        .filter((p): p is MenuProduct & { image_url: string } =>
+          Boolean(p.image_url)
+        )
+        .map((p) => {
+          const localized = getLocalizedProductText(p, locale);
+          return {
+            src: p.image_url,
+            alt: localized.name,
+            title: localized.name,
+            subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
+          };
+        }),
+    [filtered, locale]
   );
 
   function openProductViewer(product: MenuProduct) {
     if (!product.image_url) return;
-    const idx = viewableItems.findIndex((item) => item.src === product.image_url && item.title === product.name);
+    const localized = getLocalizedProductText(product, locale);
+    const idx = viewableItems.findIndex(
+      (item) =>
+        item.src === product.image_url && item.title === localized.name
+    );
     setViewerIndex(idx >= 0 ? idx : 0);
   }
 
@@ -280,6 +296,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
           {filtered.map((p) => {
             const isOut = p.ready_stock <= 0;
             const qtyInCart = cart[p.id] ?? 0;
+            const localized = getLocalizedProductText(p, locale);
 
             return (
               <article
@@ -299,14 +316,14 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                       onClick={() => openProductViewer(p)}
                       aria-label={
                         locale === "id"
-                          ? `Lihat gambar ${p.name}`
-                          : `View ${p.name} photo`
+                          ? `Lihat gambar ${localized.name}`
+                          : `View ${localized.name} photo`
                       }
                       className="group/img relative block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-yumm-pink"
                     >
                       <Image
                         src={p.image_url}
-                        alt={p.name}
+                        alt={localized.name}
                         fill
                         sizes="(max-width: 640px) 160px, (max-width: 1024px) 25vw, 180px"
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -352,12 +369,12 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
 
                 <div className="flex min-w-0 flex-1 flex-col p-2.5">
                   <h2 className="line-clamp-1 break-words font-display text-[13px] font-bold leading-snug text-ink">
-                    {p.name}
+                    {localized.name}
                   </h2>
 
-                  {p.description ? (
+                  {localized.description ? (
                     <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-snug text-ink-muted">
-                      {p.description}
+                      {localized.description}
                     </p>
                   ) : (
                     <p className="mt-0.5 text-[11px] text-ink-muted/70">
@@ -366,7 +383,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                   )}
 
                   <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1">
-                    <p className="font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56]">
+                    <p className="font-mono text-xs font-bold tabular-nums text-yumm-accent">
                       Rp{Number(p.price).toLocaleString("id-ID")}
                     </p>
                     <p className="truncate font-mono text-[10px] tabular-nums text-ink-muted">
@@ -383,7 +400,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                           type="button"
                           disabled={isPending}
                           onClick={() => handlePreOrder(p.id)}
-                          className="flex h-8 w-full items-center justify-center gap-1.5 truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink disabled:opacity-60 dark:hover:text-[#F07A56]"
+                          className="flex h-8 w-full items-center justify-center gap-1.5 truncate rounded-lg border border-border-subtle bg-surface-muted px-2 font-display text-[11px] font-semibold text-ink transition-colors hover:border-yumm-pink/40 hover:text-yumm-pink disabled:opacity-60 dark:hover:text-yumm-accent"
                         >
                           {isPending && pendingNav === `preorder:${p.id}` && (
                             <Loader2 size={11} className="shrink-0 animate-spin" />
@@ -400,7 +417,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                         <button
                           type="button"
                           onClick={() => updateCart(p.id, -1, p.ready_stock)}
-                          aria-label={`Remove ${p.name}`}
+                          aria-label={`Remove ${localized.name}`}
                           className="flex h-6 w-6 items-center justify-center rounded-md bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white"
                         >
                           <Minus size={11} />
@@ -411,7 +428,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                         <button
                           type="button"
                           onClick={() => updateCart(p.id, 1, p.ready_stock)}
-                          aria-label={`Add ${p.name}`}
+                          aria-label={`Add ${localized.name}`}
                           className="flex h-6 w-6 items-center justify-center rounded-md bg-surface-elevated text-ink shadow-xs transition-colors hover:bg-yumm-pink hover:text-white"
                         >
                           <Plus size={11} />
@@ -421,7 +438,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                       <button
                         type="button"
                         onClick={() => updateCart(p.id, 1, p.ready_stock)}
-                        className="flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-yumm-pink/12 px-2 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:bg-yumm-pink/20 dark:text-[#F07A56] dark:hover:bg-yumm-pink dark:hover:text-white"
+                        className="flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-yumm-pink/12 px-2 font-display text-[11px] font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:bg-yumm-pink/20 dark:text-yumm-accent dark:hover:bg-yumm-pink dark:hover:text-white"
                       >
                         <ShoppingBag size={12} strokeWidth={2.2} />
                         <span>{dict.menu.add}</span>

@@ -26,7 +26,7 @@ export default async function AuthCodeErrorPage() {
         <div className="flex flex-col gap-3">
           <Link
             href="/login"
-            className="rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b]"
+            className="rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-sm font-semibold text-white transition-colors hover:bg-yumm-hover"
           >
             {isId ? "Coba login lagi" : "Try signing in again"}
           </Link>

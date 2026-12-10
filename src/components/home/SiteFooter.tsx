@@ -12,6 +12,7 @@ import {
   GlobeIcon,
 } from "./SocialIcon";
 import { BrandLogoMark } from "@/components/brand/BrandLogo";
+import { WarmRibbonDecor } from "@/components/decor/SectionDecorations";
 import type { StoreInfo, FooterContent } from "@/features/site/types";
 import type { SocialLink } from "@/features/social-links/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -54,8 +55,9 @@ export function SiteFooter({
   const hasSocial = socialLinks.length > 0;
 
   return (
-    <footer className="overflow-x-clip border-t border-border-subtle bg-surface-elevated">
-      <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-14">
+    <footer className="relative overflow-x-clip border-t border-border-subtle bg-surface-elevated bg-pattern-dots">
+      <WarmRibbonDecor />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-14">
         <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
           <div className="min-w-0 lg:pr-4">
             <Link
@@ -108,7 +110,7 @@ export function SiteFooter({
                     <MapPin
                       size={16}
                       strokeWidth={2.2}
-                      className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]"
+                      className="mt-0.5 shrink-0 text-yumm-accent"
                     />
                     <span className="min-w-0 break-words leading-relaxed">{store.address}</span>
                   </li>
@@ -118,7 +120,7 @@ export function SiteFooter({
                     <Phone
                       size={16}
                       strokeWidth={2.2}
-                      className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]"
+                      className="mt-0.5 shrink-0 text-yumm-accent"
                     />
                     <span className="min-w-0 break-all font-mono text-xs sm:text-sm">
                       {store.phone}
@@ -130,11 +132,11 @@ export function SiteFooter({
                     <Mail
                       size={16}
                       strokeWidth={2.2}
-                      className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]"
+                      className="mt-0.5 shrink-0 text-yumm-accent"
                     />
                     <a
                       href={`mailto:${store.email}`}
-                      className="min-w-0 break-all transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
+                      className="min-w-0 break-all transition-colors hover:text-yumm-pink dark:hover:text-yumm-accent"
                     >
                       {store.email}
                     </a>
@@ -145,7 +147,7 @@ export function SiteFooter({
                     <Clock
                       size={16}
                       strokeWidth={2.2}
-                      className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]"
+                      className="mt-0.5 shrink-0 text-yumm-accent"
                     />
                     <span className="min-w-0 break-words">{store.hours}</span>
                   </li>
@@ -162,7 +164,7 @@ export function SiteFooter({
               <li>
                 <Link
                   href="/"
-                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
+                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-yumm-accent"
                 >
                   {dict.footer.home}
                 </Link>
@@ -170,7 +172,7 @@ export function SiteFooter({
               <li>
                 <Link
                   href="/menu"
-                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
+                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-yumm-accent"
                 >
                   {dict.footer.menuToday}
                 </Link>
@@ -178,7 +180,7 @@ export function SiteFooter({
               <li>
                 <Link
                   href="/order"
-                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56]"
+                  className="inline-block text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-yumm-accent"
                 >
                   {dict.footer.preOrder}
                 </Link>
@@ -195,13 +197,13 @@ export function SiteFooter({
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link
               href="/terms"
-              className="text-[11px] font-semibold text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56] sm:text-xs"
+              className="text-[11px] font-semibold text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-yumm-accent sm:text-xs"
             >
               {dict.footer.terms}
             </Link>
             <Link
               href="/terms#privasi"
-              className="text-[11px] font-semibold text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-[#F07A56] sm:text-xs"
+              className="text-[11px] font-semibold text-ink-muted transition-colors hover:text-yumm-pink dark:hover:text-yumm-accent sm:text-xs"
             >
               {dict.footer.privacy}
             </Link>

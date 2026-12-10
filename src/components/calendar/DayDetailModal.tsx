@@ -19,7 +19,7 @@ const STATUS_COLORS: Record<string, string> = {
   pending:
     "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
   confirmed:
-    "bg-yumm-pink/15 text-yumm-pink dark:bg-yumm-pink/20 dark:text-[#F07A56]",
+    "bg-yumm-pink/15 text-yumm-pink dark:bg-yumm-pink/20 dark:text-yumm-accent",
   done: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   cancelled: "bg-surface-muted text-ink-muted",
 };
@@ -156,7 +156,7 @@ export function DayDetailModal({
         {canOrder && (
           <Link
             href={`/order?date=${encodeURIComponent(dateStr)}`}
-            className="block rounded-xl bg-yumm-pink px-5 py-2.5 text-center font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:py-3 sm:text-sm"
+            className="block rounded-xl bg-yumm-pink px-5 py-2.5 text-center font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-hover sm:py-3 sm:text-sm"
           >
             {dict.calendar.orderForDate}
           </Link>

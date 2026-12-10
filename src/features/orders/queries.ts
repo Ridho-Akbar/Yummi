@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getMonthRange, toDateString } from "@/lib/calendar";
+import { readProductTranslations } from "@/features/products/queries";
+import { attachProductTranslations } from "@/features/products/translations";
 import type { Product } from "@/types";
 
 export type OrderStatus = "pending" | "confirmed" | "done" | "cancelled";
@@ -15,15 +17,18 @@ export interface MenuProduct extends Product {
 
 export const getAvailableProducts = cache(async (): Promise<Product[]> => {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_available", true)
-    .gt("daily_capacity", 0)
-    .order("name");
+  const [{ data, error }, translations] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("is_available", true)
+      .gt("daily_capacity", 0)
+      .order("name"),
+    readProductTranslations(),
+  ]);
 
   if (error) throw error;
-  return data ?? [];
+  return attachProductTranslations(data ?? [], translations);
 });
 
 export interface ProductCapacity {
@@ -339,10 +344,11 @@ export async function getDeletedOrders({
 export const getMenuProducts = cache(async (): Promise<MenuProduct[]> => {
   const supabase = await createClient();
 
-  const [productsRes, pinsRes, salesRes] = await Promise.all([
+  const [productsRes, pinsRes, salesRes, translations] = await Promise.all([
     supabase.from("products").select("*").eq("is_available", true).order("name"),
     supabase.from("homepage_pins").select("product_id, category"),
     supabase.rpc("get_product_total_sales"),
+    readProductTranslations(),
   ]);
 
   if (productsRes.error) throw productsRes.error;
@@ -369,7 +375,7 @@ export const getMenuProducts = cache(async (): Promise<MenuProduct[]> => {
     salesMap.set(row.product_id, Number(row.total_sold));
   }
 
-  return (productsRes.data ?? []).map((p) => ({
+  return attachProductTranslations(productsRes.data ?? [], translations).map((p) => ({
     ...p,
     totalSold: salesMap.get(p.id) ?? 0,
     badge: pinsMap.get(p.id),

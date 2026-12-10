@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/features/site/queries";
+import { readProductTranslations } from "@/features/products/queries";
+import { attachProductTranslations } from "@/features/products/translations";
 import type { Product } from "@/types";
 import type {
   HomepageCategory,
@@ -34,14 +36,17 @@ export async function getAllPins(): Promise<HomepagePin[]> {
 
 export async function getAllProductsForPin(): Promise<Product[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_available", true)
-    .order("name");
+  const [{ data, error }, translations] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("is_available", true)
+      .order("name"),
+    readProductTranslations(),
+  ]);
 
   if (error) throw error;
-  return data ?? [];
+  return attachProductTranslations(data ?? [], translations);
 }
 
 // ============================================
@@ -56,6 +61,8 @@ function mapToHomepageProduct(
     id: product.id,
     name: product.name,
     description: product.description,
+    nameEn: product.nameEn,
+    descriptionEn: product.descriptionEn,
     price: Number(product.price),
     imageUrl: product.image_url,
     minOrderQty: product.min_order_qty,
@@ -70,7 +77,7 @@ function mapToHomepageProduct(
 export const getHomepageData = cache(async (): Promise<HomepageData> => {
   const supabase = await createClient();
 
-  const [settings, productsRes, pinsRes, top30Res, topAllRes] =
+  const [settings, productsRes, pinsRes, top30Res, topAllRes, translations] =
     await Promise.all([
       getSiteSettings(),
       supabase
@@ -90,12 +97,16 @@ export const getHomepageData = cache(async (): Promise<HomepageData> => {
         p_days: null,
         p_limit: 20,
       }),
+      readProductTranslations(),
     ]);
 
   if (productsRes.error) throw productsRes.error;
   if (pinsRes.error) throw pinsRes.error;
 
-  const products = productsRes.data ?? [];
+  const products = attachProductTranslations(
+    productsRes.data ?? [],
+    translations
+  );
   const productMap = new Map<string, Product>(products.map((p) => [p.id, p]));
 
   const latestCount = settings.homepageConfig.latestCount ?? 3;

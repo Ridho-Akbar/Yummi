@@ -52,7 +52,7 @@ export default async function AdminGuidePage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <header>
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-yumm-pink dark:text-[#F07A56]">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-yumm-accent">
           {isId ? "Internal Admin" : "Admin Only"}
         </p>
         <h1 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
@@ -486,7 +486,7 @@ function GuideSection({
     >
       <header className="mb-3.5 flex items-start gap-3 sm:mb-4">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yumm-pink/10">
-          <Icon size={18} strokeWidth={2.2} className="text-yumm-pink dark:text-[#F07A56]" />
+          <Icon size={18} strokeWidth={2.2} className="text-yumm-accent" />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-base font-bold text-ink sm:text-lg">{title}</h2>
@@ -527,7 +527,7 @@ function ListItem({ children }: { children: React.ReactNode }) {
       <CheckCircle2
         size={15}
         strokeWidth={2.5}
-        className="mt-0.5 shrink-0 text-yumm-pink dark:text-[#F07A56]"
+        className="mt-0.5 shrink-0 text-yumm-accent"
       />
       <span className="min-w-0 flex-1 break-words text-xs leading-relaxed sm:text-sm">
         {children}

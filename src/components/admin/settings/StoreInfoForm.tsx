@@ -1,16 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import { ContentLangTabs } from "@/components/admin/ContentLangTabs";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import {
   updateStoreInfo,
   type SettingsState,
 } from "@/features/site/actions";
 import type { StoreInfo } from "@/features/site/types";
+import type { Locale } from "@/lib/i18n/types";
 
 interface StoreInfoFormProps {
   initial: StoreInfo;
@@ -21,8 +23,14 @@ const initialState: SettingsState = {};
 export function StoreInfoForm({ initial }: StoreInfoFormProps) {
   const [state, formAction] = useActionState(updateStoreInfo, initialState);
   const { locale } = useLanguage();
+  const [contentLang, setContentLang] = useState<Locale>(locale);
   const fieldErrors = state.fieldErrors ?? {};
   const isId = locale === "id";
+
+  const idTagline = initial.translations?.id?.tagline ?? initial.tagline;
+  const enTagline = initial.translations?.en?.tagline ?? "";
+  const idHours = initial.translations?.id?.hours ?? initial.hours;
+  const enHours = initial.translations?.en?.hours ?? "";
 
   return (
     <form
@@ -39,6 +47,12 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
             : "Store name, custom logo, and contact info displayed across the navbar and footer."}
         </p>
       </header>
+
+      <ContentLangTabs
+        value={contentLang}
+        onChange={setContentLang}
+        uiLocale={locale}
+      />
 
       <div className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface p-3.5 sm:flex-row sm:items-start sm:gap-6 sm:p-4">
         <div className="shrink-0">
@@ -67,18 +81,43 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Bilingual fields: Indonesia (ID) */}
+      <div className={contentLang === "id" ? "grid gap-4 sm:grid-cols-2" : "hidden"}>
         <Field
-          label={isId ? "Tagline singkat" : "Short Tagline"}
+          label={isId ? "Tagline singkat (ID)" : "Short Tagline (ID)"}
           name="tagline"
-          defaultValue={initial.tagline}
-          placeholder={
-            isId
-              ? "Dapur pre-order & katering rumahan"
-              : "Fresh pre-order kitchen & catering"
-          }
+          defaultValue={idTagline}
+          placeholder="Dapur pre-order & katering rumahan"
           error={fieldErrors.tagline?.[0]}
         />
+        <Field
+          label={isId ? "Jam operasional (ID)" : "Operating Hours (ID)"}
+          name="hours"
+          defaultValue={idHours}
+          placeholder="Senin - Sabtu, 08.00 - 20.00 WIB"
+          error={fieldErrors.hours?.[0]}
+        />
+      </div>
+
+      {/* Bilingual fields: English (EN) */}
+      <div className={contentLang === "en" ? "grid gap-4 sm:grid-cols-2" : "hidden"}>
+        <Field
+          label={isId ? "Tagline singkat (EN)" : "Short Tagline (EN)"}
+          name="taglineEn"
+          defaultValue={enTagline}
+          placeholder="Fresh pre-order kitchen & homestyle catering"
+          error={fieldErrors.taglineEn?.[0]}
+        />
+        <Field
+          label={isId ? "Jam operasional (EN)" : "Operating Hours (EN)"}
+          name="hoursEn"
+          defaultValue={enHours}
+          placeholder="Monday - Saturday, 08:00 - 20:00 WIB"
+          error={fieldErrors.hoursEn?.[0]}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label={isId ? "Nomor telepon" : "Phone Number"}
           name="phone"
@@ -93,15 +132,6 @@ export function StoreInfoForm({ initial }: StoreInfoFormProps) {
           defaultValue={initial.email}
           placeholder="hello@yummkitchen.com"
           error={fieldErrors.email?.[0]}
-        />
-        <Field
-          label={isId ? "Jam operasional" : "Operating Hours"}
-          name="hours"
-          defaultValue={initial.hours}
-          placeholder={
-            isId ? "Senin - Sabtu, 08.00 - 20.00" : "Mon - Sat, 08:00 - 20:00"
-          }
-          error={fieldErrors.hours?.[0]}
         />
       </div>
 

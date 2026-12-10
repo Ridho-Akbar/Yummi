@@ -9,6 +9,7 @@ import { ProductModal } from "./ProductModal";
 import { InlineStockEditor } from "./InlineStockEditor";
 import { InlineCapacityEditor } from "./InlineCapacityEditor";
 import { toggleProductAvailability } from "@/features/products/actions";
+import { getLocalizedProductText } from "@/features/products/translations";
 import {
   ImageViewerModal,
   type ImageViewerItem,
@@ -78,7 +79,9 @@ export function AdminProductsClient({
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
-        (p.description?.toLowerCase().includes(q) ?? false)
+        (p.description?.toLowerCase().includes(q) ?? false) ||
+        (p.nameEn?.toLowerCase().includes(q) ?? false) ||
+        (p.descriptionEn?.toLowerCase().includes(q) ?? false)
       );
     });
   }, [optimisticProducts, filter, query, isProductLowStockOrNearLimit]);
@@ -87,24 +90,29 @@ export function AdminProductsClient({
     () =>
       filtered
         .filter((p): p is Product & { image_url: string } => Boolean(p.image_url))
-        .map((p) => ({
-          src: p.image_url,
-          alt: p.name,
-          title: p.name,
-          subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
-        })),
-    [filtered]
+        .map((p) => {
+          const localized = getLocalizedProductText(p, locale);
+          return {
+            src: p.image_url,
+            alt: localized.name,
+            title: localized.name,
+            subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
+          };
+        }),
+    [filtered, locale]
   );
 
   const openViewer = useCallback(
     (product: Product) => {
       if (!product.image_url) return;
+      const localized = getLocalizedProductText(product, locale);
       const idx = viewableItems.findIndex(
-        (item) => item.src === product.image_url && item.title === product.name
+        (item) =>
+          item.src === product.image_url && item.title === localized.name
       );
       setViewerIndex(idx >= 0 ? idx : 0);
     },
-    [viewableItems]
+    [viewableItems, locale]
   );
 
   const filterTabs: { id: ProductFilter; label: string; count: number }[] = [
@@ -139,12 +147,12 @@ export function AdminProductsClient({
           className="flex w-full items-center justify-between gap-2 text-left"
         >
           <span className="inline-flex items-center gap-2 font-display text-xs font-semibold text-ink sm:text-sm">
-            <HelpCircle size={15} className="shrink-0 text-yumm-pink dark:text-[#F07A56]" />
+            <HelpCircle size={15} className="shrink-0 text-yumm-accent" />
             {isEn
               ? "Guide: Ready Stock vs Daily Cook Quota"
               : "Panduan: Beda Stok Jadi vs Kuota Masak / Hari"}
           </span>
-          <span className="shrink-0 text-xs font-semibold text-yumm-pink dark:text-[#F07A56]">
+          <span className="shrink-0 text-xs font-semibold text-yumm-accent">
             {showGuide
               ? isEn
                 ? "Hide"
@@ -252,7 +260,7 @@ export function AdminProductsClient({
               setQuery("");
               setFilter("all");
             }}
-            className="mt-2.5 text-xs font-semibold text-yumm-pink hover:underline dark:text-[#F07A56]"
+            className="mt-2.5 text-xs font-semibold text-yumm-pink hover:underline dark:text-yumm-accent"
           >
             {isEn ? "Reset filter" : "Reset filter"}
           </button>
@@ -307,7 +315,9 @@ export function AdminProductsClient({
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((product) => (
+                  {filtered.map((product) => {
+                    const localized = getLocalizedProductText(product, locale);
+                    return (
                     <tr
                       key={product.id}
                       className="border-t border-border-subtle transition-colors hover:bg-surface-muted/30"
@@ -320,14 +330,14 @@ export function AdminProductsClient({
                               onClick={() => openViewer(product)}
                               aria-label={
                                 isEn
-                                  ? `View ${product.name} photo`
-                                  : `Lihat gambar ${product.name}`
+                                  ? `View ${localized.name} photo`
+                                  : `Lihat gambar ${localized.name}`
                               }
                               className="group/thumb relative h-10 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-border-subtle bg-surface-muted focus-visible:outline-2 focus-visible:outline-yumm-pink"
                             >
                               <Image
                                 src={product.image_url}
-                                alt={product.name}
+                                alt={localized.name}
                                 fill
                                 sizes="40px"
                                 className="object-cover transition-transform duration-200 group-hover/thumb:scale-105"
@@ -349,11 +359,11 @@ export function AdminProductsClient({
                           )}
                           <div className="min-w-0 max-w-[240px]">
                             <p className="truncate font-display font-semibold text-ink">
-                              {product.name}
+                              {localized.name}
                             </p>
-                            {product.description && (
+                            {localized.description && (
                               <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">
-                                {product.description}
+                                {localized.description}
                               </p>
                             )}
                           </div>
@@ -393,7 +403,7 @@ export function AdminProductsClient({
                           trigger={
                             <button
                               type="button"
-                              className="text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
+                              className="text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-yumm-accent"
                             >
                               Edit
                             </button>
@@ -401,7 +411,8 @@ export function AdminProductsClient({
                         />
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -433,6 +444,7 @@ function ProductMobileCard({
 }) {
   const { locale } = useLanguage();
   const isEn = locale === "en";
+  const localized = getLocalizedProductText(product, locale);
 
   return (
     <div className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 shadow-sm">
@@ -442,13 +454,15 @@ function ProductMobileCard({
             type="button"
             onClick={onViewImage}
             aria-label={
-              isEn ? `View ${product.name} photo` : `Lihat gambar ${product.name}`
+              isEn
+                ? `View ${localized.name} photo`
+                : `Lihat gambar ${localized.name}`
             }
             className="group/thumb relative h-14 w-14 shrink-0 cursor-zoom-in overflow-hidden rounded-xl border border-border-subtle bg-surface-muted"
           >
             <Image
               src={product.image_url}
-              alt={product.name}
+              alt={localized.name}
               fill
               sizes="56px"
               className="object-cover"
@@ -468,7 +482,7 @@ function ProductMobileCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="min-w-0 flex-1 break-words font-display text-sm font-semibold leading-snug text-ink">
-              {product.name}
+              {localized.name}
             </p>
             <AvailabilityToggle
               productId={product.id}
@@ -476,12 +490,12 @@ function ProductMobileCard({
               onOptimisticToggle={onToggle}
             />
           </div>
-          {product.description && (
+          {localized.description && (
             <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-muted">
-              {product.description}
+              {localized.description}
             </p>
           )}
-          <p className="mt-1 font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56]">
+          <p className="mt-1 font-mono text-xs font-bold tabular-nums text-yumm-accent">
             Rp{Number(product.price).toLocaleString("id-ID")}
           </p>
         </div>
@@ -520,7 +534,7 @@ function ProductMobileCard({
           trigger={
             <button
               type="button"
-              className="mt-4 whitespace-nowrap rounded-xl border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink dark:hover:text-[#F07A56]"
+              className="mt-4 whitespace-nowrap rounded-xl border border-border-subtle px-3.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-yumm-pink hover:bg-yumm-pink/5 hover:text-yumm-pink dark:hover:text-yumm-accent"
             >
               Edit
             </button>

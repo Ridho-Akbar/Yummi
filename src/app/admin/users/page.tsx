@@ -225,7 +225,7 @@ async function UsersContent({
           </h2>
           <Link
             href="/admin/users/logs"
-            className="shrink-0 whitespace-nowrap text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-[#F07A56]"
+            className="shrink-0 whitespace-nowrap text-xs font-semibold text-yumm-pink underline-offset-4 hover:underline dark:text-yumm-accent"
           >
             {isId ? "Lihat semua →" : "View all →"}
           </Link>

@@ -351,6 +351,16 @@ function createInitialDb(): MockDb {
           phone: "0812-3456-7890",
           email: "halo@yumm.id",
           hours: "Senin – Sabtu, 08.00 – 20.00 WIB",
+          translations: {
+            id: {
+              tagline: "Dapur Pre-Order & Katering Masakan Segar",
+              hours: "Senin – Sabtu, 08.00 – 20.00 WIB",
+            },
+            en: {
+              tagline: "Fresh Pre-Order & Catering Kitchen",
+              hours: "Monday – Saturday, 08:00 – 20:00 WIB",
+            },
+          },
         },
         updated_at: nowIso,
       },
@@ -360,6 +370,18 @@ function createInitialDb(): MockDb {
           tagline: "Hidangan Hangat & Katering Pilihan untuk Setiap Acara",
           subtitle:
             "Dimasak segar sesuai kuota harian dari bahan pilihan terbaik. Pantau jadwal dapur secara transparan dan pesan langsung untuk makan siang, rapat kantor, hingga perayaan keluarga.",
+          translations: {
+            id: {
+              tagline: "Hidangan Hangat & Katering Pilihan untuk Setiap Acara",
+              subtitle:
+                "Dimasak segar sesuai kuota harian dari bahan pilihan terbaik. Pantau jadwal dapur secara transparan dan pesan langsung untuk makan siang, rapat kantor, hingga perayaan keluarga.",
+            },
+            en: {
+              tagline: "Warm, Freshly Cooked Catering & Meals for Every Gathering",
+              subtitle:
+                "Prepared fresh daily to match live kitchen quotas from selected ingredients. Check open delivery slots and book effortlessly for lunches, office meetings, or celebrations.",
+            },
+          },
         },
         updated_at: nowIso,
       },
@@ -369,26 +391,44 @@ function createInitialDb(): MockDb {
           {
             title: "Dimasak Segar di Hari Kirim",
             desc: "Setiap lauk, nasi, dan sambal diracik serta dimasak pada hari pengiriman agar cita rasa hangat dan tekstur tetap optimal.",
+            titleEn: "Cooked Fresh on Delivery Day",
+            descEn:
+              "Every dish, rice bowl, and sambal is prepared fresh on delivery morning for optimal warmth and flavor.",
           },
           {
             title: "Kuota Harian Terkontrol",
             desc: "Kapasitas masak tiap menu dibatasi setiap hari supaya takaran bumbu dan tingkat kematangan selalu konsisten.",
+            titleEn: "Controlled Daily Kitchen Quota",
+            descEn:
+              "Each dish follows a daily cooking cap so seasoning and portion consistency stay at restaurant standard.",
           },
           {
             title: "Kemasan Rapi & Food-Grade",
             desc: "Menggunakan wadah tahan panas anti tumpah lengkap dengan pemisahan kuah dan sambal agar tetap higienis hingga meja makan.",
+            titleEn: "Neat, Food-Grade Packaging",
+            descEn:
+              "Heat-safe spill-proof containers with sauces and sambal packed separately to arrive clean and appetizing.",
           },
           {
             title: "Porsi Satuan hingga Prasmanan",
             desc: "Fleksibel untuk makan siang harian, lunch box rapat kantor, syukuran keluarga, hingga paket komunal tanpa minimum ribet.",
+            titleEn: "Single Bowls to Event Catering",
+            descEn:
+              "Flexible for everyday team lunches, executive bento boxes, family gatherings, and communal feast platters.",
           },
           {
             title: "Jadwal Transparan Real-Time",
             desc: "Cek langsung tanggal penuh, hari libur dapur, dan sisa kuota tiap hidangan melalui kalender sebelum memesan.",
+            titleEn: "Live Schedule Visibility",
+            descEn:
+              "Inspect booked dates, kitchen holidays, and remaining dish capacity on our live calendar before ordering.",
           },
           {
             title: "Konfirmasi Cepat via WhatsApp",
             desc: "Setelah formulir dikirim, tim dapur langsung menindaklanjuti rincian pengantaran, tingkat kepedasan, dan opsi pembayaran.",
+            titleEn: "Quick WhatsApp Confirmation",
+            descEn:
+              "Right after checkout, our kitchen team confirms spice levels, delivery windows, and payment details promptly.",
           },
         ],
         updated_at: nowIso,
@@ -399,18 +439,30 @@ function createInitialDb(): MockDb {
           {
             title: "Cek Kalender & Menu",
             desc: "Tinjau tanggal pengiriman yang tersedia di kalender atau jelajahi hidangan siap antar dan pre-order favoritmu.",
+            titleEn: "Browse Menu & Dates",
+            descEn:
+              "Check open delivery dates on the calendar or browse ready-to-deliver and pre-order dishes.",
           },
           {
             title: "Pilih Porsi & Tanggal",
             desc: "Tentukan jumlah porsi sesuai kebutuhan acaramu; sistem otomatis menampilkan sisa kapasitas harian tiap menu.",
+            titleEn: "Choose Portions & Date",
+            descEn:
+              "Select dish quantities for your gathering; live remaining daily cooking quota is shown automatically.",
           },
           {
             title: "Lengkapi Alamat & Catatan",
             desc: "Cantumkan jam pengantaran yang diinginkan, tingkat kepedasan, atau permintaan khusus seperti alergi bahan.",
+            titleEn: "Add Address & Notes",
+            descEn:
+              "Enter your preferred arrival time, spice preferences, or special dietary requests in the order notes.",
           },
           {
             title: "Konfirmasi & Siap Diantar",
             desc: "Simpan kode pesananmu dan tunggu konfirmasi WhatsApp dari admin untuk proses masak serta pengantaran tepat waktu.",
+            titleEn: "Confirm & Receive Fresh",
+            descEn:
+              "Save your order code and await quick WhatsApp confirmation for punctual cooking and dispatch.",
           },
         ],
         updated_at: nowIso,
@@ -438,6 +490,18 @@ function createInitialDb(): MockDb {
           tagline:
             "Dapur pre-order hidangan nusantara & modern siap saji untuk makan harian, rapat kantor, hingga acara keluarga.",
           copyright: "",
+          translations: {
+            id: {
+              tagline:
+                "Dapur pre-order hidangan nusantara & modern siap saji untuk makan harian, rapat kantor, hingga acara keluarga.",
+              copyright: "",
+            },
+            en: {
+              tagline:
+                "Pre-order Nusantara & modern homestyle kitchen for daily lunches, team meetings, and family events.",
+              copyright: "",
+            },
+          },
         },
         updated_at: nowIso,
       },
@@ -456,6 +520,165 @@ function createInitialDb(): MockDb {
           passwordHash: "",
           updatedAt: null,
           updatedBy: null,
+        },
+        updated_at: nowIso,
+      },
+      {
+        key: "faq_translations",
+        value: {
+          "44444444-4444-4444-8444-444444444401": {
+            en: {
+              question: "How many days in advance should I place a pre-order?",
+              answer:
+                "For standard rice bowls and office meal boxes, we recommend booking 1–2 days ahead to secure daily kitchen quota. For urgent same-day needs, look for dishes labeled Ready Today on the Menu page.",
+            },
+          },
+          "44444444-4444-4444-8444-444444444402": {
+            en: {
+              question: "Do you handle office meetings or large group catering orders?",
+              answer:
+                "Yes! We prepare executive office bento sets, festive Nasi Liwet sharing platters, and bulk mixed-dish orders as long as your target delivery date still has available capacity.",
+            },
+          },
+          "44444444-4444-4444-8444-444444444403": {
+            en: {
+              question: "Can I customize spice levels or request sauces packed separately?",
+              answer:
+                "Absolutely. All sambal and sauces are packed separately by default, and you can note non-spicy preferences, extra sambal, or dietary requests at checkout.",
+            },
+          },
+          "44444444-4444-4444-8444-444444444404": {
+            en: {
+              question: "How does guest ordering work without creating an account?",
+              answer:
+                "You can order directly without registering—just choose your delivery date and dishes on the Order page, then enter the guest access passcode provided by our admin on WhatsApp.",
+            },
+          },
+          "44444444-4444-4444-8444-444444444405": {
+            en: {
+              question: "What are the deposit (DP) and settlement rules?",
+              answer:
+                "Once submitted, our admin sends payment instructions on WhatsApp. Orders above 10 portions require a 50% advance deposit, with remaining balance settled prior to dispatch.",
+            },
+          },
+          "44444444-4444-4444-8444-444444444406": {
+            en: {
+              question: "Which delivery areas does Yumm! currently serve?",
+              answer:
+                "We deliver across South, Central, West, and East Jakarta plus parts of Depok and South Tangerang via instant couriers or dedicated catering vans for large orders.",
+            },
+          },
+        },
+        updated_at: nowIso,
+      },
+      {
+        key: "product_translations",
+        value: {
+          [p1]: {
+            en: {
+              name: "Grilled Chicken Sambal Matah Bowl",
+              description:
+                "Steamed jasmine rice topped with spiced grilled chicken, fresh torch-ginger shallot sambal, spiced greens, and braised egg.",
+            },
+          },
+          [p2]: {
+            en: {
+              name: "West Sumatran Beef Rendang Box",
+              description:
+                "Tender beef slow-braised for 6 hours in rich coconut milk and Minang spices, served with cassava greens and green chili sambal.",
+            },
+          },
+          [p3]: {
+            en: {
+              name: "Torched Salmon Mentai Rice",
+              description:
+                "Roasted salmon fillet over savory buttered rice layered with creamy torched mentai sauce, crispy nori, and tobiko.",
+            },
+          },
+          [p4]: {
+            en: {
+              name: "Chili Oil Chicken Mushroom Noodles",
+              description:
+                "Springy curly noodles tossed in house-made garlic chili oil with savory minced chicken, boiled dumplings, and choy sum.",
+            },
+          },
+          [p5]: {
+            en: {
+              name: "Office Bento Feast Pack (10 Boxes)",
+              description:
+                "Value catering bundle for meetings and events with 10 complete meal boxes featuring mains, sautéed veggies, and separate sambal.",
+            },
+          },
+          [p6]: {
+            en: {
+              name: "Crispy Spiced Duck Sambal Ijo",
+              description:
+                "Tender braised duck fried golden crisp with galangal floss, fresh crisp vegetables, and anchovy green chili sambal.",
+            },
+          },
+          [p7]: {
+            en: {
+              name: "Complete Nasi Liwet Platter (5 Portions)",
+              description:
+                "Savory anchovy coconut rice platter served with basil shredded chicken, salted squid with stink bean, tempeh orek, and crackers.",
+            },
+          },
+          [p8]: {
+            en: {
+              name: "Creamy Truffle Chicken Pasta",
+              description:
+                "Al dente fettuccine in truffle mushroom cream sauce with herb-roasted chicken breast, grated parmesan, and garlic bread.",
+            },
+          },
+          [p9]: {
+            en: {
+              name: "Sate Taichan Rice Cake Set (10 Skewers)",
+              description:
+                "Zesty lime & savory mushroom-seasoned grilled chicken breast skewers served warm with rice cake and fiery chili dip.",
+            },
+          },
+          [p10]: {
+            en: {
+              name: "Chicken & Shrimp Dimsum Platter (12 Pcs)",
+              description:
+                "Steamed plump chicken and fresh shrimp dumplings made preservative-free, paired with house chili oil and sweet tangy dipping sauce.",
+            },
+          },
+          [p11]: {
+            en: {
+              name: "Smoked Beef Sei Village Fried Rice",
+              description:
+                "Smoky wok-charred kampung fried rice with sliced smoked Timor-style beef sei, sunny-side egg, pickles, and sambal matah.",
+            },
+          },
+          [p12]: {
+            en: {
+              name: "Kalasan Crispy Crumble Chicken Set",
+              description:
+                "Sweet-savory Kalasan braised chicken topped with generous crunchy spiced batter crumbles, warm rice, veggies, and shrimp-paste chili.",
+            },
+          },
+          [p13]: {
+            en: {
+              name: "Smoked Beef Cream Ragout Risoles (6 Pcs)",
+              description:
+                "Thin crispy-coated savory crepes filled with cheesy cream ragout, smoked beef slices, and egg—ideal for snack boxes or family treats.",
+            },
+          },
+          [p14]: {
+            en: {
+              name: "Betawi Coconut Milk Beef Soup",
+              description:
+                "Fragrant cardamom & cinnamon coconut-milk beef soup loaded with tender brisket, fried potatoes, fresh tomato, melinjo chips, and chili.",
+            },
+          },
+          [p15]: {
+            en: {
+              name: "Iced Cheese Foam Matcha Latte (350ml)",
+              description:
+                "Chilled premium Uji matcha whisked with fresh milk and crowned with velvety salted cheese cream foam in a sealed bottle.",
+            },
+          },
         },
         updated_at: nowIso,
       },

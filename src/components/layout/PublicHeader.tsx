@@ -59,7 +59,7 @@ export function PublicHeader({
           {showOrderBtn && (
             <SmartLink
               href="/order"
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-yumm-pink px-3 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] dark:hover:bg-[#ea613b] sm:h-10 sm:px-4 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-yumm-pink px-3 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-hover sm:h-10 sm:px-4 sm:text-sm"
             >
               <ShoppingBag size={14} strokeWidth={2.2} />
               <span>{dict.common.order}</span>

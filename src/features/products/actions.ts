@@ -12,9 +12,16 @@ export interface ProductState {
 }
 
 function parseFormData(formData: FormData) {
+  const nameId = String(formData.get("name") ?? "").trim();
+  const descId = String(formData.get("description") ?? "").trim();
+  const nameEn = String(formData.get("nameEn") ?? "").trim();
+  const descEn = String(formData.get("descriptionEn") ?? "").trim();
+
   return {
-    name: formData.get("name"),
-    description: formData.get("description") ?? "",
+    name: nameId || nameEn,
+    description: descId || descEn,
+    nameEn,
+    descriptionEn: descEn,
     price: formData.get("price"),
     imageUrl: formData.get("imageUrl") ?? "",
     isAvailable: formData.get("isAvailable") === "on",
@@ -22,6 +29,40 @@ function parseFormData(formData: FormData) {
     dailyCapacity: formData.get("dailyCapacity") ?? 0,
     minOrderQty: formData.get("minOrderQty") ?? 1,
   };
+}
+
+async function upsertProductTranslation(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  productId: string,
+  nameId: string,
+  descriptionId: string,
+  nameEn: string,
+  descriptionEn: string
+) {
+  const { data: existingRow } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "product_translations")
+    .maybeSingle();
+
+  const currentMap =
+    existingRow?.value && typeof existingRow.value === "object"
+      ? ({ ...(existingRow.value as Record<string, unknown>) } as Record<string, unknown>)
+      : {};
+
+  currentMap[productId] = {
+    id: { name: nameId, description: descriptionId || null },
+    en: { name: nameEn, description: descriptionEn || null },
+  };
+
+  await supabase.from("site_settings").upsert(
+    {
+      key: "product_translations",
+      value: currentMap as never,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "key" }
+  );
 }
 
 export async function createProduct(
@@ -43,20 +84,40 @@ export async function createProduct(
     };
   }
 
+  const nameId = String(formData.get("name") ?? "").trim() || parsed.data.name || "";
+  const descId = String(formData.get("description") ?? "").trim();
+  const nameEn = parsed.data.nameEn ?? "";
+  const descEn = parsed.data.descriptionEn ?? "";
+
   const supabase = await createClient();
-  const { error } = await supabase.from("products").insert({
-    name: parsed.data.name,
-    description: parsed.data.description || null,
-    price: parsed.data.price,
-    image_url: parsed.data.imageUrl || null,
-    is_available: parsed.data.isAvailable,
-    ready_stock: parsed.data.readyStock,
-    daily_capacity: parsed.data.dailyCapacity,
-    min_order_qty: parsed.data.minOrderQty,
-  });
+  const { data: inserted, error } = await supabase
+    .from("products")
+    .insert({
+      name: nameId,
+      description: descId || null,
+      price: parsed.data.price,
+      image_url: parsed.data.imageUrl || null,
+      is_available: parsed.data.isAvailable,
+      ready_stock: parsed.data.readyStock,
+      daily_capacity: parsed.data.dailyCapacity,
+      min_order_qty: parsed.data.minOrderQty,
+    })
+    .select("id")
+    .single();
 
   if (error) {
     return { error: "Gagal menyimpan produk. Coba lagi." };
+  }
+
+  if (inserted?.id) {
+    await upsertProductTranslation(
+      supabase,
+      inserted.id,
+      nameId,
+      descId,
+      nameEn,
+      descEn
+    );
   }
 
   revalidatePath("/admin/products");
@@ -90,12 +151,17 @@ export async function updateProduct(
     };
   }
 
+  const nameId = String(formData.get("name") ?? "").trim() || parsed.data.name || "";
+  const descId = String(formData.get("description") ?? "").trim();
+  const nameEn = parsed.data.nameEn ?? "";
+  const descEn = parsed.data.descriptionEn ?? "";
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("products")
     .update({
-      name: parsed.data.name,
-      description: parsed.data.description || null,
+      name: nameId,
+      description: descId || null,
       price: parsed.data.price,
       image_url: parsed.data.imageUrl || null,
       is_available: parsed.data.isAvailable,
@@ -108,6 +174,15 @@ export async function updateProduct(
   if (error) {
     return { error: "Gagal menyimpan perubahan. Coba lagi." };
   }
+
+  await upsertProductTranslation(
+    supabase,
+    parsed.data.productId,
+    nameId,
+    descId,
+    nameEn,
+    descEn
+  );
 
   revalidatePath("/admin/products");
   revalidatePath("/admin");

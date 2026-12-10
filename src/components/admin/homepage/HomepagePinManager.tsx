@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getLocalizedProductText } from "@/features/products/translations";
 import { Button } from "@/components/ui/Button";
 import {
   saveHomepagePins,
@@ -227,7 +228,7 @@ function CategoryColumn({
                   <option value="">{isEn ? "Automatic" : "Otomatis"}</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name}
+                      {getLocalizedProductText(p, locale).name}
                     </option>
                   ))}
                 </select>

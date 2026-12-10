@@ -6,12 +6,16 @@ import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
+import { ContentLangTabs } from "@/components/admin/ContentLangTabs";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { SettingsState } from "@/features/site/actions";
+import type { Locale } from "@/lib/i18n/types";
 
 interface RepeaterItem {
   title: string;
   desc: string;
+  titleEn?: string;
+  descEn?: string;
 }
 
 interface RepeaterFormProps {
@@ -43,15 +47,27 @@ export function RepeaterForm({
   emptyMessage,
 }: RepeaterFormProps) {
   const [state, formAction] = useActionState(action, initialState);
-  const [items, setItems] = useState<RepeaterItem[]>(
-    initialItems.length > 0 ? initialItems : []
-  );
   const { locale } = useLanguage();
+  const [contentLang, setContentLang] = useState<Locale>(locale);
+  const [items, setItems] = useState<RepeaterItem[]>(
+    initialItems.length > 0
+      ? initialItems.map((it) => ({
+          title: it.title ?? "",
+          desc: it.desc ?? "",
+          titleEn: it.titleEn ?? "",
+          descEn: it.descEn ?? "",
+        }))
+      : []
+  );
   const isId = locale === "id";
+  const editingEn = contentLang === "en";
 
   function addItem() {
     if (items.length >= maxItems) return;
-    setItems((prev) => [...prev, { title: "", desc: "" }]);
+    setItems((prev) => [
+      ...prev,
+      { title: "", desc: "", titleEn: "", descEn: "" },
+    ]);
   }
 
   function removeItem(index: number) {
@@ -97,6 +113,12 @@ export function RepeaterForm({
         <p className="mt-1 text-xs text-ink-muted">{description}</p>
       </header>
 
+      <ContentLangTabs
+        value={contentLang}
+        onChange={setContentLang}
+        uiLocale={locale}
+      />
+
       {items.length === 0 ? (
         <div className="rounded-yumm border border-dashed border-border-subtle px-4 py-8 text-center">
           <p className="text-sm text-ink-muted">{emptyMessage}</p>
@@ -108,13 +130,27 @@ export function RepeaterForm({
               key={index}
               className="rounded-yumm border border-border-subtle bg-surface/50 p-4"
             >
+              {/* Always submit both ID and EN fields */}
+              <input type="hidden" name={`items[${index}].title`} value={item.title} />
+              <input type="hidden" name={`items[${index}].desc`} value={item.desc} />
+              <input
+                type="hidden"
+                name={`items[${index}].titleEn`}
+                value={item.titleEn ?? ""}
+              />
+              <input
+                type="hidden"
+                name={`items[${index}].descEn`}
+                value={item.descEn ?? ""}
+              />
+
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-yumm-pink/10 font-display text-xs font-bold text-yumm-pink">
                     {index + 1}
                   </span>
                   <span className="font-display text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    Item {index + 1}
+                    Item {index + 1} ({editingEn ? "EN" : "ID"})
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -154,17 +190,24 @@ export function RepeaterForm({
                     htmlFor={`item-${index}-title`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    {isId ? "Judul" : "Title"}
+                    {isId ? "Judul" : "Title"} ({editingEn ? "EN" : "ID"})
                   </label>
                   <input
                     id={`item-${index}-title`}
-                    name={`items[${index}].title`}
                     type="text"
-                    value={item.title}
+                    value={editingEn ? (item.titleEn ?? "") : item.title}
                     onChange={(e) =>
-                      updateItem(index, "title", e.target.value)
+                      updateItem(
+                        index,
+                        editingEn ? "titleEn" : "title",
+                        e.target.value
+                      )
                     }
-                    placeholder={titlePlaceholder}
+                    placeholder={
+                      editingEn
+                        ? item.title || "English title..."
+                        : titlePlaceholder
+                    }
                     className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>
@@ -174,15 +217,24 @@ export function RepeaterForm({
                     htmlFor={`item-${index}-desc`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    {isId ? "Deskripsi" : "Description"}
+                    {isId ? "Deskripsi" : "Description"} ({editingEn ? "EN" : "ID"})
                   </label>
                   <textarea
                     id={`item-${index}-desc`}
-                    name={`items[${index}].desc`}
                     rows={2}
-                    value={item.desc}
-                    onChange={(e) => updateItem(index, "desc", e.target.value)}
-                    placeholder={descPlaceholder}
+                    value={editingEn ? (item.descEn ?? "") : item.desc}
+                    onChange={(e) =>
+                      updateItem(
+                        index,
+                        editingEn ? "descEn" : "desc",
+                        e.target.value
+                      )
+                    }
+                    placeholder={
+                      editingEn
+                        ? item.desc || "English description..."
+                        : descPlaceholder
+                    }
                     className="w-full rounded-yumm border border-border-subtle bg-surface-elevated px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
                   />
                 </div>

@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { PriceInput } from "./PriceInput";
 import { ImageUploadField } from "./ImageUploadField";
+import { ContentLangTabs } from "./ContentLangTabs";
 import {
   createProduct,
   updateProduct,
   type ProductState,
 } from "@/features/products/actions";
 import type { Product } from "@/types";
+import type { Locale } from "@/lib/i18n/types";
 
 interface ProductModalProps {
   product?: Product;
@@ -62,6 +64,7 @@ const initialState: ProductState = {};
 function ProductForm({ product, onClose }: ProductFormProps) {
   const { locale } = useLanguage();
   const isEn = locale === "en";
+  const [contentLang, setContentLang] = useState<Locale>(locale);
   const action = product ? updateProduct : createProduct;
   const [state, formAction] = useActionState(action, initialState);
   const fieldErrors = state.fieldErrors ?? {};
@@ -92,30 +95,51 @@ function ProductForm({ product, onClose }: ProductFormProps) {
           <input type="hidden" name="productId" value={product.id} />
         )}
 
-        <Field
-          label={isEn ? "Product name" : "Nama produk"}
-          name="name"
-          defaultValue={product?.name ?? ""}
-          placeholder={
-            isEn
-              ? "Example: Chicken Rice Bowl with Herb Sambal"
-              : "Contoh: Nasi Box Ayam Sambal Matah"
-          }
-          error={fieldErrors.name?.[0]}
+        <ContentLangTabs
+          value={contentLang}
+          onChange={setContentLang}
+          uiLocale={locale}
         />
 
-        <Field
-          label={isEn ? "Description" : "Deskripsi"}
-          name="description"
-          textarea
-          defaultValue={product?.description ?? ""}
-          placeholder={
-            isEn
-              ? "Short description shown to customers"
-              : "Deskripsi singkat yang akan dilihat pelanggan"
-          }
-          error={fieldErrors.description?.[0]}
-        />
+        {/* Indonesian Product Info */}
+        <div className={contentLang === "id" ? "space-y-4" : "hidden"}>
+          <Field
+            label={isEn ? "Product name (ID)" : "Nama produk (ID)"}
+            name="name"
+            defaultValue={product?.name ?? ""}
+            placeholder="Contoh: Nasi Box Ayam Sambal Matah"
+            error={fieldErrors.name?.[0]}
+          />
+
+          <Field
+            label={isEn ? "Description (ID)" : "Deskripsi (ID)"}
+            name="description"
+            textarea
+            defaultValue={product?.description ?? ""}
+            placeholder="Deskripsi singkat yang akan dilihat pelanggan"
+            error={fieldErrors.description?.[0]}
+          />
+        </div>
+
+        {/* English Product Info */}
+        <div className={contentLang === "en" ? "space-y-4" : "hidden"}>
+          <Field
+            label={isEn ? "Product name (EN)" : "Nama produk (EN)"}
+            name="nameEn"
+            defaultValue={product?.nameEn ?? ""}
+            placeholder="Example: Chicken Rice Bowl with Sambal Matah"
+            error={fieldErrors.nameEn?.[0] || fieldErrors.name?.[0]}
+          />
+
+          <Field
+            label={isEn ? "Description (EN)" : "Deskripsi (EN)"}
+            name="descriptionEn"
+            textarea
+            defaultValue={product?.descriptionEn ?? ""}
+            placeholder="Short English description shown to customers"
+            error={fieldErrors.descriptionEn?.[0]}
+          />
+        </div>
 
         <ImageUploadField
           name="imageUrl"

@@ -12,6 +12,18 @@ export const faqItemSchema = z.object({
     .trim()
     .min(5, "Jawaban minimal 5 karakter")
     .max(1000, "Jawaban maksimal 1000 karakter"),
+  questionEn: z
+    .string()
+    .trim()
+    .max(200, "English question max 200 characters")
+    .optional()
+    .or(z.literal("")),
+  answerEn: z
+    .string()
+    .trim()
+    .max(1000, "English answer max 1000 characters")
+    .optional()
+    .or(z.literal("")),
   isActive: z.coerce.boolean(),
 });
 

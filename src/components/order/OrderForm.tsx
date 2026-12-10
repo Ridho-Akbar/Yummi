@@ -10,6 +10,7 @@ import type { OrderItemInput } from "@/features/orders/schema";
 import type { Product } from "@/types";
 import type { ProductCapacity } from "@/features/orders/queries";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getLocalizedProductText } from "@/features/products/translations";
 import {
   ImageViewerModal,
   type ImageViewerItem,
@@ -115,19 +116,24 @@ export function OrderForm({
     () =>
       products
         .filter((p): p is Product & { image_url: string } => Boolean(p.image_url))
-        .map((p) => ({
-          src: p.image_url,
-          alt: p.name,
-          title: p.name,
-          subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
-        })),
-    [products]
+        .map((p) => {
+          const localized = getLocalizedProductText(p, locale);
+          return {
+            src: p.image_url,
+            alt: localized.name,
+            title: localized.name,
+            subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
+          };
+        }),
+    [products, locale]
   );
 
   function openProductViewer(product: Product) {
     if (!product.image_url) return;
+    const localized = getLocalizedProductText(product, locale);
     const idx = viewableItems.findIndex(
-      (item) => item.src === product.image_url && item.title === product.name
+      (item) =>
+        item.src === product.image_url && item.title === localized.name
     );
     setViewerIndex(idx >= 0 ? idx : 0);
   }
@@ -504,6 +510,7 @@ function ProductCard({
   onViewImage,
 }: ProductCardProps) {
   const minQty = product.min_order_qty ?? 1;
+  const localized = getLocalizedProductText(product, isId ? "id" : "en");
 
   const utilization = useMemo(() => {
     if (remainingForUser === null) return null;
@@ -542,12 +549,12 @@ function ProductCard({
         <button
           type="button"
           onClick={onViewImage}
-          aria-label={isId ? `Lihat gambar ${product.name}` : `View ${product.name} photo`}
+          aria-label={isId ? `Lihat gambar ${localized.name}` : `View ${localized.name} photo`}
           className="group/img relative h-16 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-xl bg-surface-muted focus-visible:outline-2 focus-visible:outline-yumm-pink sm:h-20 sm:w-20"
         >
           <Image
             src={product.image_url}
-            alt={product.name}
+            alt={localized.name}
             fill
             sizes="80px"
             className="object-cover transition-transform duration-300 group-hover/img:scale-105"
@@ -576,9 +583,9 @@ function ProductCard({
       >
         <div className="flex min-w-0 flex-1 flex-col justify-center">
           <p className="truncate font-display text-xs font-bold text-ink sm:text-sm">
-            {product.name}
+            {localized.name}
           </p>
-          <p className="mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+          <p className="mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums text-yumm-accent sm:text-xs">
             Rp{Number(product.price).toLocaleString("id-ID")}
             {minQty > 1 && (
               <span className="ml-1.5 font-body font-normal text-ink-muted">
@@ -611,7 +618,7 @@ function ProductCard({
               ? "bg-emerald-600"
               : isCapacityFull
               ? "bg-ink-muted/40"
-              : "bg-yumm-pink group-hover:bg-[#a83415] dark:group-hover:bg-[#ea613b]"
+              : "bg-yumm-pink group-hover:bg-yumm-hover"
           )}
           aria-hidden
         >

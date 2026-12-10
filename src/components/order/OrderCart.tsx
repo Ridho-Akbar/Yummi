@@ -7,6 +7,7 @@ import { ICON_SIZE } from "@/lib/icons";
 import type { OrderItemInput } from "@/features/orders/schema";
 import type { Product } from "@/types";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getLocalizedProductText } from "@/features/products/translations";
 
 interface CartProps {
   items: OrderItemInput[];
@@ -36,7 +37,7 @@ export function DesktopCart({
         <div className="flex min-w-0 items-center gap-2">
           <ShoppingBag
             size={ICON_SIZE.md}
-            className="shrink-0 text-yumm-pink dark:text-[#F07A56]"
+            className="shrink-0 text-yumm-accent"
             strokeWidth={2.2}
           />
           <h2 className="truncate font-display text-sm font-bold text-ink sm:text-base">
@@ -44,7 +45,7 @@ export function DesktopCart({
           </h2>
         </div>
         {itemCount > 0 && (
-          <span className="shrink-0 rounded-lg bg-yumm-pink/12 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-yumm-pink sm:text-xs dark:text-[#F07A56]">
+          <span className="shrink-0 rounded-lg bg-yumm-pink/12 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-yumm-pink sm:text-xs dark:text-yumm-accent">
             {itemCount}
           </span>
         )}
@@ -74,7 +75,7 @@ export function DesktopCart({
             <span className="font-display text-xs font-semibold text-ink-muted sm:text-sm">
               Total
             </span>
-            <span className="font-mono text-lg font-bold tabular-nums text-yumm-pink sm:text-xl dark:text-[#F07A56]">
+            <span className="font-mono text-lg font-bold tabular-nums text-yumm-pink sm:text-xl dark:text-yumm-accent">
               Rp{total.toLocaleString("id-ID")}
             </span>
           </div>
@@ -143,7 +144,7 @@ export function MobileCart({
               <div className="relative shrink-0">
                 <ShoppingBag
                   size={18}
-                  className="text-yumm-pink dark:text-[#F07A56]"
+                  className="text-yumm-accent"
                   strokeWidth={2.2}
                 />
                 <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-yumm-pink px-1 font-mono text-[10px] font-bold tabular-nums text-white">
@@ -155,7 +156,7 @@ export function MobileCart({
               </span>
             </div>
 
-            <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-yumm-pink sm:text-base dark:text-[#F07A56]">
+            <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-yumm-pink sm:text-base dark:text-yumm-accent">
               Rp{total.toLocaleString("id-ID")}
             </span>
           </button>
@@ -178,7 +179,7 @@ export function MobileCart({
                 <span className="font-display text-xs font-semibold text-ink-muted">
                   Total
                 </span>
-                <span className="font-mono text-base font-bold tabular-nums text-yumm-pink sm:text-lg dark:text-[#F07A56]">
+                <span className="font-mono text-base font-bold tabular-nums text-yumm-pink sm:text-lg dark:text-yumm-accent">
                   Rp{total.toLocaleString("id-ID")}
                 </span>
               </div>
@@ -219,12 +220,16 @@ function CartItemList({
   onUpdateQty,
   onRemove,
 }: CartItemListProps) {
+  const { locale } = useLanguage();
   return (
     <div className="space-y-1.5 sm:space-y-2">
       {items.map((item) => {
         const product = products.find((p) => p.id === item.productId);
         const minQty = product?.min_order_qty ?? 1;
         const atMinimum = item.qty <= minQty;
+        const displayName = product
+          ? getLocalizedProductText(product, locale).name
+          : item.name;
 
         return (
           <div
@@ -233,7 +238,7 @@ function CartItemList({
           >
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
-                {item.name}
+                {displayName}
               </p>
               <p className="font-mono text-[11px] tabular-nums text-ink-muted sm:text-xs">
                 Rp{item.price.toLocaleString("id-ID")}
@@ -266,14 +271,14 @@ function CartItemList({
                 type="button"
                 onClick={() => onUpdateQty(item.productId, 1)}
                 aria-label="Increase quantity"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-yumm-pink text-white transition-colors hover:bg-[#a83415] active:scale-95 sm:h-8 sm:w-8 dark:hover:bg-[#ea613b]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-yumm-pink text-white transition-colors hover:bg-yumm-hover active:scale-95 sm:h-8 sm:w-8 "
               >
                 <Plus size={13} strokeWidth={2.5} />
               </button>
               <button
                 type="button"
                 onClick={() => onRemove(item.productId)}
-                aria-label={`Remove ${item.name}`}
+                aria-label={`Remove ${displayName}`}
                 className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-yumm-coral/15 hover:text-yumm-coral active:scale-95 sm:ml-1 sm:h-8 sm:w-8"
               >
                 <Trash2 size={14} strokeWidth={2.2} />
@@ -294,7 +299,7 @@ function SubmitButton() {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-[#a83415] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-3 sm:text-sm dark:hover:bg-[#ea613b]"
+      className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-yumm-pink px-5 py-2.5 font-display text-xs font-semibold text-white transition-colors hover:bg-yumm-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-3 sm:text-sm "
     >
       {pending && (
         <Loader2 size={15} className="shrink-0 animate-spin" strokeWidth={2.4} />

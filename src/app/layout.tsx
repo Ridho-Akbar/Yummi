@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Fraunces, DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { getSiteSettings } from "@/features/site/queries";
+import { resolveHeroContent, resolveStoreInfo } from "@/features/site/localize";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
@@ -31,20 +32,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const dict = getDictionary(locale);
   try {
     const settings = await getSiteSettings();
+    const storeInfo = resolveStoreInfo(settings.storeInfo, locale);
+    const hero = resolveHeroContent(settings.hero, locale);
     const fallbackTagline =
       locale === "id"
         ? "Pre-order Kuliner & Masakan Segar"
         : "Fresh Pre-Order Kitchen & Catering";
-    const tagline =
-      settings.storeInfo.tagline &&
-      settings.storeInfo.tagline !== "Pre-order masakan segar & katering pilihan"
-        ? settings.storeInfo.tagline
-        : fallbackTagline;
-    const description =
-      settings.hero.subtitle || dict.hero.subtitle;
+    const tagline = storeInfo.tagline?.trim() || fallbackTagline;
+    const description = hero.subtitle?.trim() || dict.hero.subtitle;
 
     return {
-      title: `${settings.storeInfo.name} — ${tagline}`,
+      title: `${storeInfo.name} — ${tagline}`,
       description,
     };
   } catch {

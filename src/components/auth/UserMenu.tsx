@@ -74,7 +74,7 @@ export function UserMenu({ user, align = "right" }: UserMenuProps) {
                 {user.displayName ?? dict.nav.unnamed}
               </p>
               {isSuperadmin && (
-                <span className="shrink-0 rounded-md bg-yumm-pink/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-yumm-pink dark:text-[#F07A56]">
+                <span className="shrink-0 rounded-md bg-yumm-pink/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-yumm-accent">
                   Super
                 </span>
               )}
@@ -123,7 +123,7 @@ function SignOutMenuButton({
     <button
       type="submit"
       disabled={pending}
-      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-yumm-pink transition-colors hover:bg-surface-muted disabled:opacity-60 dark:text-[#F07A56]"
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-yumm-pink transition-colors hover:bg-surface-muted disabled:opacity-60 dark:text-yumm-accent"
     >
       {pending && <Loader2 size={14} className="shrink-0 animate-spin" />}
       <span>{pending ? pendingLabel : label}</span>

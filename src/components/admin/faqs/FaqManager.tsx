@@ -8,8 +8,10 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ICON_SIZE } from "@/lib/icons";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { ContentLangTabs } from "@/components/admin/ContentLangTabs";
 import { saveFaqList, type FaqState } from "@/features/faqs/actions";
 import type { Faq, FaqDraft } from "@/features/faqs/types";
+import type { Locale } from "@/lib/i18n/types";
 
 interface FaqManagerProps {
   initial: Faq[];
@@ -22,6 +24,8 @@ function toDraft(faqs: Faq[]): FaqDraft[] {
     id: f.id,
     question: f.question,
     answer: f.answer,
+    questionEn: f.questionEn ?? "",
+    answerEn: f.answerEn ?? "",
     isActive: f.isActive,
   }));
 }
@@ -29,13 +33,22 @@ function toDraft(faqs: Faq[]): FaqDraft[] {
 export function FaqManager({ initial }: FaqManagerProps) {
   const { locale } = useLanguage();
   const isEn = locale === "en";
+  const [contentLang, setContentLang] = useState<Locale>(locale);
+  const editingEn = contentLang === "en";
   const [state, formAction] = useActionState(saveFaqList, initialState);
   const [items, setItems] = useState<FaqDraft[]>(toDraft(initial));
 
   function addItem() {
     setItems((prev) => [
       ...prev,
-      { id: null, question: "", answer: "", isActive: true },
+      {
+        id: null,
+        question: "",
+        answer: "",
+        questionEn: "",
+        answerEn: "",
+        isActive: true,
+      },
     ]);
   }
 
@@ -73,6 +86,12 @@ export function FaqManager({ initial }: FaqManagerProps) {
 
   return (
     <form action={formAction} className="space-y-4">
+      <ContentLangTabs
+        value={contentLang}
+        onChange={setContentLang}
+        uiLocale={locale}
+      />
+
       {items.length === 0 ? (
         <div className="rounded-yumm-lg border border-dashed border-border-subtle bg-surface-elevated px-4 py-12 text-center">
           <p className="text-sm text-ink-muted">
@@ -98,6 +117,26 @@ export function FaqManager({ initial }: FaqManagerProps) {
                 name={`items[${index}].id`}
                 value={item.id ?? ""}
               />
+              <input
+                type="hidden"
+                name={`items[${index}].question`}
+                value={item.question}
+              />
+              <input
+                type="hidden"
+                name={`items[${index}].answer`}
+                value={item.answer}
+              />
+              <input
+                type="hidden"
+                name={`items[${index}].questionEn`}
+                value={item.questionEn}
+              />
+              <input
+                type="hidden"
+                name={`items[${index}].answerEn`}
+                value={item.answerEn}
+              />
 
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -105,7 +144,7 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     {index + 1}
                   </span>
                   <span className="font-display text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    FAQ {index + 1}
+                    FAQ {index + 1} ({editingEn ? "EN" : "ID"})
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -144,19 +183,22 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     htmlFor={`faq-${index}-question`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    {isEn ? "Question" : "Pertanyaan"}
+                    {isEn ? "Question" : "Pertanyaan"} ({editingEn ? "EN" : "ID"})
                   </label>
                   <input
                     id={`faq-${index}-question`}
-                    name={`items[${index}].question`}
                     type="text"
-                    value={item.question}
+                    value={editingEn ? item.questionEn : item.question}
                     onChange={(e) =>
-                      updateItem(index, "question", e.target.value)
+                      updateItem(
+                        index,
+                        editingEn ? "questionEn" : "question",
+                        e.target.value
+                      )
                     }
                     placeholder={
-                      isEn
-                        ? "Example: How do I place an order?"
+                      editingEn
+                        ? item.question || "Example: How do I place an order?"
                         : "Contoh: Bagaimana cara pesan?"
                     }
                     className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"
@@ -168,19 +210,22 @@ export function FaqManager({ initial }: FaqManagerProps) {
                     htmlFor={`faq-${index}-answer`}
                     className="block font-display text-[10px] font-semibold uppercase tracking-wide text-ink-muted"
                   >
-                    {isEn ? "Answer" : "Jawaban"}
+                    {isEn ? "Answer" : "Jawaban"} ({editingEn ? "EN" : "ID"})
                   </label>
                   <textarea
                     id={`faq-${index}-answer`}
-                    name={`items[${index}].answer`}
                     rows={3}
-                    value={item.answer}
+                    value={editingEn ? item.answerEn : item.answer}
                     onChange={(e) =>
-                      updateItem(index, "answer", e.target.value)
+                      updateItem(
+                        index,
+                        editingEn ? "answerEn" : "answer",
+                        e.target.value
+                      )
                     }
                     placeholder={
-                      isEn
-                        ? "Clear and concise answer"
+                      editingEn
+                        ? item.answer || "Clear and concise English answer"
                         : "Jawaban singkat dan jelas"
                     }
                     className="w-full rounded-yumm border border-border-subtle bg-surface px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-yumm-pink focus:outline-hidden focus:ring-2 focus:ring-yumm-pink/20"

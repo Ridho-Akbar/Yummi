@@ -64,7 +64,7 @@ export default async function AdminLayout({
       <Suspense fallback={<AdminSidebarSkeleton />}>
         <AdminSidebarStream user={user} />
       </Suspense>
-      <main className="min-w-0 flex-1 overflow-x-clip">
+      <main className="min-w-0 flex-1 overflow-x-clip bg-pattern-dots">
         <div className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 lg:pt-14">
           {children}
         </div>

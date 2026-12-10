@@ -47,7 +47,7 @@ export function CopyCodeButton({ code }: CopyCodeButtonProps) {
         "font-display text-xs font-semibold transition-colors duration-200",
         copied
           ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-          : "border-yumm-pink/40 bg-surface-elevated text-yumm-pink hover:bg-yumm-pink/10 dark:text-[#F07A56]"
+          : "border-yumm-pink/40 bg-surface-elevated text-yumm-pink hover:bg-yumm-pink/10 dark:text-yumm-accent"
       )}
       aria-live="polite"
     >

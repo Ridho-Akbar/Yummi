@@ -120,7 +120,7 @@ export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
         </div>
         <Link
           href="/admin/orders?view=list&date=today"
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-yumm border border-yumm-pink/30 bg-surface-elevated px-3 py-1.5 font-display text-xs font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:text-[#F07A56]"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-yumm border border-yumm-pink/30 bg-surface-elevated px-3 py-1.5 font-display text-xs font-semibold text-yumm-pink transition-colors hover:bg-yumm-pink hover:text-white dark:text-yumm-accent"
         >
           {isId ? "Lihat semua" : "View all"}
           <ArrowRight size={12} strokeWidth={2.5} />
@@ -183,7 +183,7 @@ export function TodayOrdersPanel({ orders }: TodayOrdersPanelProps) {
                     </span>
                   )}
                 </div>
-                <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56]">
+                <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-yumm-accent">
                   Rp{order.total.toLocaleString("id-ID")}
                 </p>
               </div>

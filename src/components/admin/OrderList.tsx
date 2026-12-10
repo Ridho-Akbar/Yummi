@@ -240,7 +240,7 @@ export function OrderList({
               <p className="text-[11px] text-ink-muted">
                 {formatShortDate(order.orderDate, isId)}
               </p>
-              <p className="font-mono text-xs font-bold tabular-nums text-yumm-pink dark:text-[#F07A56]">
+              <p className="font-mono text-xs font-bold tabular-nums text-yumm-accent">
                 Rp{order.total.toLocaleString("id-ID")}
               </p>
             </div>

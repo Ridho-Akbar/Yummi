@@ -1,3 +1,10 @@
+import type { Locale } from "@/lib/i18n/types";
+
+export interface StoreInfoTranslation {
+  tagline?: string;
+  hours?: string;
+}
+
 export interface StoreInfo {
   name: string;
   logoUrl: string;
@@ -6,6 +13,7 @@ export interface StoreInfo {
   phone: string;
   email: string;
   hours: string;
+  translations?: Partial<Record<Locale, StoreInfoTranslation>>;
 }
 
 export interface HeroMetric {
@@ -18,6 +26,16 @@ export interface HeroPromise {
   detail: string;
 }
 
+export interface HeroLocalizedFields {
+  kicker?: string;
+  tagline?: string;
+  subtitle?: string;
+  imageBadge?: string;
+  imageCaption?: string;
+  metrics?: HeroMetric[];
+  promises?: HeroPromise[];
+}
+
 export interface HeroContent {
   kicker: string;
   tagline: string;
@@ -27,16 +45,21 @@ export interface HeroContent {
   imageCaption: string;
   metrics: HeroMetric[];
   promises: HeroPromise[];
+  translations?: Partial<Record<Locale, HeroLocalizedFields>>;
 }
 
 export interface WhyChooseItem {
   title: string;
   desc: string;
+  titleEn?: string;
+  descEn?: string;
 }
 
 export interface HowToOrderItem {
   title: string;
   desc: string;
+  titleEn?: string;
+  descEn?: string;
 }
 
 export interface TestimonialItem {
@@ -49,9 +72,15 @@ export interface WhatsappConfig {
   floatingEnabled: boolean;
 }
 
+export interface FooterTranslation {
+  tagline?: string;
+  copyright?: string;
+}
+
 export interface FooterContent {
   tagline: string;
   copyright: string;
+  translations?: Partial<Record<Locale, FooterTranslation>>;
 }
 
 export interface HomepageConfig {

@@ -88,7 +88,7 @@ async function ReportsContent({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">
             {isId ? `Pendapatan ${data.periodLabel}` : `Revenue · ${data.periodLabel}`}
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-[#F07A56]">
+          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-yumm-pink sm:mt-2 sm:text-3xl dark:text-yumm-accent">
             Rp{data.periodRevenue.toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-xs text-ink-muted">

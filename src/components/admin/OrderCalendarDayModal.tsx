@@ -92,7 +92,7 @@ export function OrderCalendarDayModal({
                 </p>
                 <p>
                   {isId ? "Sudah dibayar:" : "Amount paid:"}{" "}
-                  <span className="font-mono font-semibold text-yumm-pink dark:text-[#F07A56]">
+                  <span className="font-mono font-semibold text-yumm-accent">
                     Rp{totalPaid.toLocaleString("id-ID")}
                   </span>
                 </p>

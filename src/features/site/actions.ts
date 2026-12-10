@@ -229,27 +229,22 @@ export async function updateTestimonials(
     return { error: "Access denied." };
   }
 
-  const items: { quote: string; author: string; context: string; menu: string }[] = [];
-  for (let i = 0; i < 6; i++) {
-    const quote = formData.get(`items[${i}].quote`);
-    const author = formData.get(`items[${i}].author`);
-    const context = formData.get(`items[${i}].context`);
-    const menu = formData.get(`items[${i}].menu`);
-    if (quote === null && author === null) continue;
-    const q = String(quote ?? "").trim();
-    const a = String(author ?? "").trim();
-    if (!q && !a) continue;
-    items.push({
-      quote: q,
-      author: a,
-      context: String(context ?? "").trim(),
-      menu: String(menu ?? "").trim(),
-    });
+  const items: { imageUrl: string; postedAt: string }[] = [];
+  for (let i = 0; i < 12; i++) {
+    const rawUrl = formData.get(`items[${i}].imageUrl`);
+    const rawDate = formData.get(`items[${i}].postedAt`);
+    if (rawUrl === null && rawDate === null) continue;
+    const imageUrl = String(rawUrl ?? "").trim();
+    const postedAt = String(rawDate ?? "").trim();
+    if (!imageUrl && !postedAt) continue;
+    items.push({ imageUrl, postedAt });
   }
 
   const parsed = testimonialsFormSchema.safeParse({ items });
   if (!parsed.success) {
-    return { error: "Each testimonial requires a quote and customer name." };
+    return {
+      error: "Each testimonial requires a screenshot image and post date.",
+    };
   }
 
   const result = await upsertSetting(

@@ -78,7 +78,7 @@ export function SettingsTabs({
           key: "testimonials",
           label: isId ? "Testimoni" : "Testimonials",
           Icon: MessageSquareQuote,
-          desc: isId ? "Ulasan pelanggan" : "Customer reviews",
+          desc: isId ? "Screenshot ulasan" : "Feedback screenshots",
         },
         {
           key: "how",

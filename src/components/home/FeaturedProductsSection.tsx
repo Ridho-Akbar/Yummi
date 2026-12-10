@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, UtensilsCrossed } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FeaturedProductCard } from "./FeaturedProductCard";
 import type {
   HomepageProduct,
   HomepageData,
@@ -115,68 +115,14 @@ function CategoryColumn({ category, products, dict }: CategoryColumnProps) {
 
       <div className="space-y-2">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} dict={dict} />
+          <FeaturedProductCard
+            key={product.id}
+            product={product}
+            orderLabel={dict.featured.orderItem}
+            minOrderLabel={dict.common.minOrder}
+          />
         ))}
       </div>
     </div>
-  );
-}
-
-function ProductCard({
-  product,
-  dict,
-}: {
-  product: HomepageProduct;
-  dict: Dictionary;
-}) {
-  return (
-    <Link
-      href={`/order?product=${product.id}`}
-      className="group flex min-w-0 items-center gap-3 rounded-xl border border-border-subtle bg-surface-elevated p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-yumm-pink/40 hover:shadow-md sm:p-2.5"
-    >
-      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:h-[68px] sm:w-[68px]">
-        {product.imageUrl ? (
-          <Image
-            src={product.imageUrl}
-            alt={product.name}
-            fill
-            sizes="68px"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-ink-muted/60">
-            <UtensilsCrossed size={18} strokeWidth={1.6} />
-          </div>
-        )}
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <p className="line-clamp-1 break-words font-display text-xs font-bold leading-snug text-ink transition-colors group-hover:text-yumm-pink dark:group-hover:text-[#F07A56] sm:text-sm">
-          {product.name}
-        </p>
-
-        {product.description && (
-          <p className="mt-0.5 line-clamp-1 break-words text-[11px] text-ink-muted">
-            {product.description}
-          </p>
-        )}
-
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-            <p className="font-mono text-xs font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-sm">
-              Rp{product.price.toLocaleString("id-ID")}
-            </p>
-            {product.minOrderQty > 1 && (
-              <span className="text-[10px] text-ink-muted">
-                · {dict.common.minOrder} {product.minOrderQty}
-              </span>
-            )}
-          </div>
-          <span className="shrink-0 rounded-md bg-yumm-pink/10 px-2 py-0.5 font-display text-[10px] font-semibold text-yumm-pink transition-colors group-hover:bg-yumm-pink group-hover:text-white dark:text-[#F07A56]">
-            {dict.featured.orderItem}
-          </span>
-        </div>
-      </div>
-    </Link>
   );
 }

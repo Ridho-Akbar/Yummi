@@ -26,8 +26,6 @@ import {
 import { cn } from "@/lib/utils";
 import { ICON_SIZE } from "@/lib/icons";
 import { signOut } from "@/features/auth/actions";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { BrandLogoMark } from "@/components/brand/BrandLogo";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import type { CurrentUser } from "@/lib/auth";
@@ -155,10 +153,6 @@ export function AdminSidebar({
             <span className="truncate">{storeName}</span>
           </Link>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <LanguageToggle compact />
-          <ThemeToggle />
-        </div>
       </header>
 
       {open && (
@@ -260,8 +254,6 @@ export function AdminSidebar({
         >
           {collapsed ? (
             <div className="flex flex-col items-center gap-2">
-              <LanguageToggle compact />
-              <ThemeToggle />
               <UserAvatar user={user} title={user.displayName ?? "Admin"} />
               <form action={signOut}>
                 <SignOutButton collapsed label={dict.admin.signOut} />
@@ -269,25 +261,16 @@ export function AdminSidebar({
             </div>
           ) : (
             <>
-              <div className="mb-3 flex items-center justify-between gap-2 px-1">
-                <div className="flex min-w-0 items-center gap-2">
-                  <UserAvatar user={user} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-sm font-semibold text-ink">
-                      {user.displayName ?? "Admin"}
-                    </p>
-                    <p className="truncate text-xs text-ink-muted">
-                      {user.email}
-                    </p>
-                  </div>
+              <div className="mb-3 flex items-center gap-2 px-1">
+                <UserAvatar user={user} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-sm font-semibold text-ink">
+                    {user.displayName ?? "Admin"}
+                  </p>
+                  <p className="truncate text-xs text-ink-muted">
+                    {user.email}
+                  </p>
                 </div>
-                <ThemeToggle />
-              </div>
-              <div className="mb-2.5 flex items-center justify-between px-1">
-                <span className="text-[11px] font-medium text-ink-muted">
-                  {locale === "id" ? "Bahasa" : "Language"}
-                </span>
-                <LanguageToggle compact />
               </div>
               <form action={signOut}>
                 <SignOutButton

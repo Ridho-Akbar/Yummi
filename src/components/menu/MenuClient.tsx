@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
+  Expand,
   LayoutGrid,
   Loader2,
   Minus,
@@ -19,6 +20,10 @@ import { cn } from "@/lib/utils";
 import type { MenuProduct } from "@/features/orders/queries";
 import { getWibTodayString } from "@/lib/calendar";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import {
+  ImageViewerModal,
+  type ImageViewerItem,
+} from "@/components/ui/ImageViewerModal";
 
 type FilterType = "all" | "ready" | "cheap" | "habis";
 type MobileViewMode = "scroll" | "grid";
@@ -33,6 +38,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [isPending, startTransition] = useTransition();
   const [pendingNav, setPendingNav] = useState<string | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const filters: { id: FilterType; label: string }[] = [
     { id: "all", label: dict.menu.filters.all },
@@ -73,6 +79,25 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
     () => new Map(products.map((p) => [p.id, p])),
     [products]
   );
+
+  const viewableItems = useMemo<ImageViewerItem[]>(
+    () =>
+      filtered
+        .filter((p): p is MenuProduct & { image_url: string } => Boolean(p.image_url))
+        .map((p) => ({
+          src: p.image_url,
+          alt: p.name,
+          title: p.name,
+          subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
+        })),
+    [filtered]
+  );
+
+  function openProductViewer(product: MenuProduct) {
+    if (!product.image_url) return;
+    const idx = viewableItems.findIndex((item) => item.src === product.image_url && item.title === product.name);
+    setViewerIndex(idx >= 0 ? idx : 0);
+  }
 
   function updateCart(id: string, delta: number, maxStock: number) {
     const product = productMap.get(id);
@@ -269,13 +294,30 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-muted">
                   {p.image_url ? (
-                    <Image
-                      src={p.image_url}
-                      alt={p.name}
-                      fill
-                      sizes="(max-width: 640px) 160px, (max-width: 1024px) 25vw, 180px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => openProductViewer(p)}
+                      aria-label={
+                        locale === "id"
+                          ? `Lihat gambar ${p.name}`
+                          : `View ${p.name} photo`
+                      }
+                      className="group/img relative block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-yumm-pink"
+                    >
+                      <Image
+                        src={p.image_url}
+                        alt={p.name}
+                        fill
+                        sizes="(max-width: 640px) 160px, (max-width: 1024px) 25vw, 180px"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-1.5 right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-lg bg-black/55 text-white backdrop-blur-[2px] transition-opacity sm:opacity-0 sm:group-hover/img:opacity-100"
+                      >
+                        <Expand size={11} strokeWidth={2.3} />
+                      </span>
+                    </button>
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-ink-muted/50">
                       <UtensilsCrossed size={22} strokeWidth={1.5} />
@@ -285,7 +327,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                   {p.badge && !isOut && (
                     <span
                       className={cn(
-                        "absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-white shadow-xs",
+                        "pointer-events-none absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-white shadow-xs",
                         p.badge === "terlaris" && "bg-yumm-pink",
                         p.badge === "best_seller" && "bg-amber-600",
                         p.badge === "terbaru" && "bg-emerald-600"
@@ -300,7 +342,7 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
                   )}
 
                   {isOut && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#121110]/65 px-2 backdrop-blur-[1px]">
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#121110]/65 px-2 backdrop-blur-[1px]">
                       <span className="rounded-md bg-white px-2 py-0.5 text-center font-mono text-[9px] font-bold tracking-wider text-[#1B1917]">
                         {dict.menu.soldOutBadge}
                       </span>
@@ -433,6 +475,13 @@ export function MenuClient({ products }: { products: MenuProduct[] }) {
             </span>
           </button>
         </div>
+      )}
+      {viewerIndex !== null && viewableItems.length > 0 && (
+        <ImageViewerModal
+          items={viewableItems}
+          initialIndex={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
       )}
     </div>
   );

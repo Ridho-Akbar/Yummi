@@ -2,8 +2,6 @@
 
 import { SmartLink } from "@/components/navigation/SmartLink";
 import { Home, ShoppingBag, UtensilsCrossed } from "lucide-react";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { BrandLogoMark } from "@/components/brand/BrandLogo";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -37,8 +35,6 @@ export function PublicHeader({
         </SmartLink>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <LanguageToggle compact />
-          <ThemeToggle />
 
           {showHomeLink && (
             <SmartLink

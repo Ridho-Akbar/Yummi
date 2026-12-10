@@ -1309,24 +1309,9 @@ insert into public.site_settings (key, value) values
     {"title": "On-Schedule Delivery", "desc": "Accurate portion counts and neat spill-proof packing."}
   ]'::jsonb),
   ('testimonials', '[
-    {
-      "quote": "We ordered 30 grilled chicken sambal boxes for our quarterly office meeting. Arrived warm at 11:45, sauces packed neatly on the side, and everyone finished their box.",
-      "author": "Dimas Hartono",
-      "context": "Office Event Coordinator · Kemang",
-      "menu": "Grilled Chicken Sambal Box"
-    },
-    {
-      "quote": "The beef rendang and sharing platter saved our family gathering. Rich spices, tender beef, and the admin checked in politely two days ahead.",
-      "author": "Ratna Wijaya",
-      "context": "Family Gathering · South Jakarta",
-      "menu": "Sharing Platter & Beef Rendang"
-    },
-    {
-      "quote": "Love the live calendar—we immediately see open kitchen dates before placing an order. The salmon mentai and chili oil noodles are our team''s weekly favorite.",
-      "author": "Karina Putri",
-      "context": "Creative Team · Senopati",
-      "menu": "Salmon Mentai & Chili Oil Noodles"
-    }
+    {"imageUrl": "/images/testimonial-1.jpg", "postedAt": "2026-12-08"},
+    {"imageUrl": "/images/testimonial-2.jpg", "postedAt": "2026-12-06"},
+    {"imageUrl": "/images/testimonial-3.jpg", "postedAt": "2026-12-04"}
   ]'::jsonb),
   ('how_to_order', '[
     {"title": "Pick Your Dishes", "desc": "Choose from today''s ready menu or pre-order quantities for your event."},
@@ -1516,6 +1501,17 @@ insert into public.products (
     40,
     1
   )
+on conflict (id) do nothing;
+
+-- 11. DEFAULT SEED DATA (CAROUSEL BANNERS — 7 ITEMS)
+insert into public.carousel_images (id, image_url, sort_order) values
+  ('77777777-7777-4777-8777-777777777701', '/images/promo-catering.jpg', 1),
+  ('77777777-7777-4777-8777-777777777702', '/images/hero-spread.jpg', 2),
+  ('77777777-7777-4777-8777-777777777711', '/images/banner-bento-catering.jpg', 5),
+  ('77777777-7777-4777-8777-777777777712', '/images/banner-nasi-tampah.jpg', 6),
+  ('77777777-7777-4777-8777-777777777713', '/images/banner-fresh-prep.jpg', 7),
+  ('77777777-7777-4777-8777-777777777714', '/images/banner-snack-risoles.jpg', 8),
+  ('77777777-7777-4777-8777-777777777715', '/images/banner-lunch-combo.jpg', 9)
 on conflict (id) do nothing;
 
 -- ============================================================================

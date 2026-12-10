@@ -2,13 +2,17 @@
 
 import Image from "next/image";
 import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
-import { HelpCircle, Loader2, Search, UtensilsCrossed, X } from "lucide-react";
+import { Expand, HelpCircle, Loader2, Search, UtensilsCrossed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { ProductModal } from "./ProductModal";
 import { InlineStockEditor } from "./InlineStockEditor";
 import { InlineCapacityEditor } from "./InlineCapacityEditor";
 import { toggleProductAvailability } from "@/features/products/actions";
+import {
+  ImageViewerModal,
+  type ImageViewerItem,
+} from "@/components/ui/ImageViewerModal";
 import type { ProductCapacity } from "@/features/orders/queries";
 import type { Product } from "@/types";
 
@@ -28,6 +32,7 @@ export function AdminProductsClient({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [showGuide, setShowGuide] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [optimisticProducts, updateOptimistic] = useOptimistic(
     products,
     (state: Product[], update: { id: string; isAvailable: boolean }) =>
@@ -77,6 +82,30 @@ export function AdminProductsClient({
       );
     });
   }, [optimisticProducts, filter, query, isProductLowStockOrNearLimit]);
+
+  const viewableItems = useMemo<ImageViewerItem[]>(
+    () =>
+      filtered
+        .filter((p): p is Product & { image_url: string } => Boolean(p.image_url))
+        .map((p) => ({
+          src: p.image_url,
+          alt: p.name,
+          title: p.name,
+          subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
+        })),
+    [filtered]
+  );
+
+  const openViewer = useCallback(
+    (product: Product) => {
+      if (!product.image_url) return;
+      const idx = viewableItems.findIndex(
+        (item) => item.src === product.image_url && item.title === product.name
+      );
+      setViewerIndex(idx >= 0 ? idx : 0);
+    },
+    [viewableItems]
+  );
 
   const filterTabs: { id: ProductFilter; label: string; count: number }[] = [
     { id: "all", label: isEn ? "All" : "Semua", count: counts.all },
@@ -236,6 +265,7 @@ export function AdminProductsClient({
                 key={product.id}
                 product={product}
                 usedToday={todayCapacities[product.id]?.usedQty ?? 0}
+                onViewImage={() => openViewer(product)}
                 onToggle={(next) =>
                   updateOptimistic({ id: product.id, isAvailable: next })
                 }
@@ -284,24 +314,39 @@ export function AdminProductsClient({
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-surface-muted">
-                            {product.image_url ? (
+                          {product.image_url ? (
+                            <button
+                              type="button"
+                              onClick={() => openViewer(product)}
+                              aria-label={
+                                isEn
+                                  ? `View ${product.name} photo`
+                                  : `Lihat gambar ${product.name}`
+                              }
+                              className="group/thumb relative h-10 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-border-subtle bg-surface-muted focus-visible:outline-2 focus-visible:outline-yumm-pink"
+                            >
                               <Image
                                 src={product.image_url}
                                 alt={product.name}
                                 fill
                                 sizes="40px"
-                                className="object-cover"
+                                className="object-cover transition-transform duration-200 group-hover/thumb:scale-105"
                               />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center">
-                                <UtensilsCrossed
-                                  size={18}
-                                  className="text-ink-muted/40"
-                                />
-                              </div>
-                            )}
-                          </div>
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover/thumb:opacity-100"
+                              >
+                                <Expand size={12} />
+                              </span>
+                            </button>
+                          ) : (
+                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-subtle bg-surface-muted">
+                              <UtensilsCrossed
+                                size={18}
+                                className="text-ink-muted/40"
+                              />
+                            </div>
+                          )}
                           <div className="min-w-0 max-w-[240px]">
                             <p className="truncate font-display font-semibold text-ink">
                               {product.name}
@@ -363,6 +408,14 @@ export function AdminProductsClient({
           </div>
         </>
       )}
+
+      {viewerIndex !== null && viewableItems.length > 0 && (
+        <ImageViewerModal
+          items={viewableItems}
+          initialIndex={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
     </div>
   );
 }
@@ -370,10 +423,12 @@ export function AdminProductsClient({
 function ProductMobileCard({
   product,
   usedToday,
+  onViewImage,
   onToggle,
 }: {
   product: Product;
   usedToday: number;
+  onViewImage: () => void;
   onToggle: (next: boolean) => void;
 }) {
   const { locale } = useLanguage();
@@ -382,8 +437,15 @@ function ProductMobileCard({
   return (
     <div className="min-w-0 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 shadow-sm">
       <div className="flex items-start gap-3">
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-surface-muted">
-          {product.image_url ? (
+        {product.image_url ? (
+          <button
+            type="button"
+            onClick={onViewImage}
+            aria-label={
+              isEn ? `View ${product.name} photo` : `Lihat gambar ${product.name}`
+            }
+            className="group/thumb relative h-14 w-14 shrink-0 cursor-zoom-in overflow-hidden rounded-xl border border-border-subtle bg-surface-muted"
+          >
             <Image
               src={product.image_url}
               alt={product.name}
@@ -391,12 +453,18 @@ function ProductMobileCard({
               sizes="56px"
               className="object-cover"
             />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <UtensilsCrossed size={20} className="text-ink-muted/40" />
-            </div>
-          )}
-        </div>
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded bg-black/55 text-white"
+            >
+              <Expand size={9} />
+            </span>
+          </button>
+        ) : (
+          <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-surface-muted">
+            <UtensilsCrossed size={20} className="text-ink-muted/40" />
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="min-w-0 flex-1 break-words font-display text-sm font-semibold leading-snug text-ink">

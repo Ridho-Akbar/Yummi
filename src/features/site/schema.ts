@@ -52,10 +52,19 @@ const howToOrderItemSchema = z.object({
 });
 
 const testimonialItemSchema = z.object({
-  quote: z.string().trim().min(1).max(400),
-  author: z.string().trim().min(1).max(80),
-  context: z.string().trim().max(100).optional().or(z.literal("")),
-  menu: z.string().trim().max(100).optional().or(z.literal("")),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1, "Screenshot image is required")
+    .max(500)
+    .refine(
+      (val) => val.startsWith("/") || /^https?:\/\//i.test(val),
+      "Invalid screenshot URL"
+    ),
+  postedAt: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid post date (YYYY-MM-DD)"),
 });
 
 const whatsappSchema = z.object({
@@ -102,7 +111,7 @@ export const howToOrderFormSchema = z.object({
   items: z.array(howToOrderItemSchema).min(1).max(6),
 });
 export const testimonialsFormSchema = z.object({
-  items: z.array(testimonialItemSchema).max(6),
+  items: z.array(testimonialItemSchema).max(12),
 });
 export const whatsappFormSchema = whatsappSchema;
 export const footerFormSchema = footerSchema;

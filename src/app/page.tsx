@@ -100,16 +100,15 @@ async function HomeBodyContent({
     getActiveSocialLinks(),
   ]);
 
-  const effectiveTestimonials =
-    locale === "en" && settings.testimonials.length === 0
-      ? []
-      : settings.testimonials;
-
   return (
     <>
       <FeaturedProductsSection data={homepageData} dict={dict} />
       <WhyChooseSection items={settings.whyChoose} dict={dict} />
-      <TestimonialsSection items={effectiveTestimonials} dict={dict} />
+      <TestimonialsSection
+        items={settings.testimonials}
+        dict={dict}
+        locale={locale}
+      />
       <HowToOrderSection items={settings.howToOrder} dict={dict} />
       <CalendarSection
         year={year}

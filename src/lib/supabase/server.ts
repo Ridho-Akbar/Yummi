@@ -1,11 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createMockSupabaseClient } from "./mock";
 
 function createRealServerClient(
   url: string,
   key: string,
-  cookieStore: Awaited<ReturnType<typeof cookies>>
+  cookieStore: Awaited<ReturnType<typeof cookies>>,
+  isHttps: boolean
 ) {
   return createServerClient(url, key, {
     cookies: {
@@ -15,7 +16,12 @@ function createRealServerClient(
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
+            cookieStore.set(name, value, {
+              ...options,
+              ...(isHttps
+                ? { sameSite: "none" as const, secure: true, partitioned: true }
+                : {}),
+            })
           );
         } catch {
           // Dipanggil dari Server Component; cookie tidak bisa di-set.
@@ -38,6 +44,7 @@ export async function createClient(): Promise<
     >;
   }
 
-  const cookieStore = await cookies();
-  return createRealServerClient(url, key, cookieStore);
+  const [cookieStore, headersList] = await Promise.all([cookies(), headers()]);
+  const isHttps = headersList.get("x-forwarded-proto") === "https";
+  return createRealServerClient(url, key, cookieStore, isHttps);
 }

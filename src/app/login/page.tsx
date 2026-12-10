@@ -6,8 +6,6 @@ import { getSiteSettings } from "@/features/site/queries";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { SignInButton } from "@/components/auth/SignInButton";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { BrandLogoMark } from "@/components/brand/BrandLogo";
 
 export async function generateMetadata() {
@@ -101,11 +99,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       </aside>
 
       <div className="relative flex items-center justify-center bg-surface px-4 py-12 sm:px-6">
-        <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
-          <LanguageToggle compact />
-          <ThemeToggle />
-        </div>
-
         <div className="relative w-full max-w-md min-w-0">
           <div className="rounded-2xl border border-border-subtle bg-surface-elevated p-5 shadow-xl sm:p-8">
             <div className="text-center">

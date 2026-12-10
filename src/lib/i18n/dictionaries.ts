@@ -116,30 +116,22 @@ export const DICTIONARIES = {
       ],
     },
     testimonials: {
-      kicker: "Customer Stories",
-      title: "Trusted for Daily Meals & Milestone Events",
-      menuPrefix: "Ordered:",
+      kicker: "Customer Proof",
+      title: "Customer Feedback Screenshots",
+      postedLabel: "Posted",
+      viewScreenshot: "View screenshot",
       defaultItems: [
         {
-          quote:
-            "We ordered 30 grilled chicken sambal boxes for our quarterly office meeting. Arrived warm at 11:45, sauces packed neatly on the side, and everyone finished their box.",
-          author: "Dimas Hartono",
-          context: "Office Event Coordinator · Kemang",
-          menu: "Grilled Chicken Sambal Box",
+          imageUrl: "/images/testimonial-1.jpg",
+          postedAt: "2026-12-08",
         },
         {
-          quote:
-            "The beef rendang and sharing platter saved our family gathering. Rich spices, tender beef, and the admin checked in politely two days ahead.",
-          author: "Ratna Wijaya",
-          context: "Family Gathering · South Jakarta",
-          menu: "Sharing Platter & Beef Rendang",
+          imageUrl: "/images/testimonial-2.jpg",
+          postedAt: "2026-12-06",
         },
         {
-          quote:
-            "Love the live calendar—we immediately see open kitchen dates before placing an order. The salmon mentai and chili oil noodles are our team's weekly favorite.",
-          author: "Karina Putri",
-          context: "Creative Team · Senopati",
-          menu: "Salmon Mentai & Chili Oil Noodles",
+          imageUrl: "/images/testimonial-3.jpg",
+          postedAt: "2026-12-04",
         },
       ],
     },
@@ -253,6 +245,26 @@ export const DICTIONARIES = {
         {
           eyebrow: "Cooked Fresh Every Morning",
           title: "Warm Homestyle Classics & Rice Bowls Straight to Your Table",
+        },
+        {
+          eyebrow: "Executive Bento Boxes",
+          title: "Neatly Packed Individual Bento Meals for Team Meetings",
+        },
+        {
+          eyebrow: "Traditional Feast Platters",
+          title: "Nasi Liwet Tampah & Festive Sharing Sets for Every Occasion",
+        },
+        {
+          eyebrow: "Fresh Kitchen Prep",
+          title: "Prepared Every Morning with Fresh Spices and Hygienic Standards",
+        },
+        {
+          eyebrow: "Snack Boxes & Savoury Bites",
+          title: "Crispy Risoles, Dimsum & Afternoon Tea Platters Ready to Serve",
+        },
+        {
+          eyebrow: "All-Day Lunch Combos",
+          title: "Hearty Rice Bowls Paired with Cold Drinks for Busy Workdays",
         },
       ],
     },
@@ -488,30 +500,22 @@ export const DICTIONARIES = {
       ],
     },
     testimonials: {
-      kicker: "Pengalaman Pelanggan",
-      title: "Dipercaya untuk Makan Harian hingga Acara Penting",
-      menuPrefix: "Menu:",
+      kicker: "Bukti Kepuasan Pelanggan",
+      title: "Screenshot Ulasan Pelanggan",
+      postedLabel: "Diposting",
+      viewScreenshot: "Lihat screenshot",
       defaultItems: [
         {
-          quote:
-            "Kami pesan 30 box Ayam Bakar Sambal Matah untuk rapat triwulan. Datang masih hangat jam 11.45, sambal dipisah rapi, dan semua peserta rapat habis bersih.",
-          author: "Dimas Hartono",
-          context: "Koordinator Acara Kantor · Kemang",
-          menu: "Ayam Bakar Sambal Matah & Bento Kantor",
+          imageUrl: "/images/testimonial-1.jpg",
+          postedAt: "2026-12-08",
         },
         {
-          quote:
-            "Rendang Sapi dan Nasi Liwet Tampahnya penyelamat acara syukuran keluarga di rumah. Bumbu meresap, daging empuk, dan admin responsif konfirmasi dari H-2.",
-          author: "Ratna Wijaya",
-          context: "Acara Syukuran Keluarga · Jakarta Selatan",
-          menu: "Nasi Liwet Tampah & Rendang Nusantara",
+          imageUrl: "/images/testimonial-2.jpg",
+          postedAt: "2026-12-06",
         },
         {
-          quote:
-            "Suka banget fitur kalendernya—langsung ketahuan tanggal yang masih kosong sebelum pesan. Salmon Mentai dan Mie Chili Oil-nya jadi langganan makan siang tim.",
-          author: "Karina Putri",
-          context: "Tim Kreatif · Senopati",
-          menu: "Salmon Mentai Rice & Mie Chili Oil",
+          imageUrl: "/images/testimonial-3.jpg",
+          postedAt: "2026-12-04",
         },
       ],
     },
@@ -625,6 +629,26 @@ export const DICTIONARIES = {
         {
           eyebrow: "Dimasak Segar Setiap Pagi",
           title: "Lauk Nusantara & Rice Bowl Hangat Langsung ke Meja Anda",
+        },
+        {
+          eyebrow: "Bento Rapat Kantor",
+          title: "Sajian Bento Eksekutif Rapi & Lengkap untuk Acara Perusahaan",
+        },
+        {
+          eyebrow: "Tampah Syukuran & Arisan",
+          title: "Nasi Liwet Tampah Komplit untuk Acara Keluarga & Perayaan",
+        },
+        {
+          eyebrow: "Dapur Higienis & Segar",
+          title: "Diracik Segar Setiap Pagi dari Bumbu Pilihan Berkualitas",
+        },
+        {
+          eyebrow: "Snack Box & Kudapan Hangat",
+          title: "Risoles Smoked Beef, Dimsum & Paket Snack Box Rapat Siap Saji",
+        },
+        {
+          eyebrow: "Kombo Makan Siang Tim",
+          title: "Menu Rice Bowl Praktis Lengkap dengan Minuman Dingin Segar",
         },
       ],
     },

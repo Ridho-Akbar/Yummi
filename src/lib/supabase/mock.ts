@@ -416,6 +416,15 @@ function createInitialDb(): MockDb {
         updated_at: nowIso,
       },
       {
+        key: "testimonials",
+        value: [
+          { imageUrl: "/images/testimonial-1.jpg", postedAt: "2026-12-08" },
+          { imageUrl: "/images/testimonial-2.jpg", postedAt: "2026-12-06" },
+          { imageUrl: "/images/testimonial-3.jpg", postedAt: "2026-12-04" },
+        ],
+        updated_at: nowIso,
+      },
+      {
         key: "whatsapp",
         value: {
           url: "https://wa.me/6281234567890",
@@ -556,6 +565,36 @@ function createInitialDb(): MockDb {
         image_url: "/images/hero-spread.jpg",
         sort_order: 2,
         created_at: nowIso,
+      },
+      {
+        id: "77777777-7777-4777-8777-777777777711",
+        image_url: "/images/banner-bento-catering.jpg",
+        sort_order: 5,
+        created_at: newerIso,
+      },
+      {
+        id: "77777777-7777-4777-8777-777777777712",
+        image_url: "/images/banner-nasi-tampah.jpg",
+        sort_order: 6,
+        created_at: newerIso,
+      },
+      {
+        id: "77777777-7777-4777-8777-777777777713",
+        image_url: "/images/banner-fresh-prep.jpg",
+        sort_order: 7,
+        created_at: newerIso,
+      },
+      {
+        id: "77777777-7777-4777-8777-777777777714",
+        image_url: "/images/banner-snack-risoles.jpg",
+        sort_order: 8,
+        created_at: newerIso,
+      },
+      {
+        id: "77777777-7777-4777-8777-777777777715",
+        image_url: "/images/banner-lunch-combo.jpg",
+        sort_order: 9,
+        created_at: newerIso,
       },
     ],
     notifications: [],

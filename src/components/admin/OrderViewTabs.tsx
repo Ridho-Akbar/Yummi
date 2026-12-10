@@ -26,7 +26,10 @@ export function OrderViewTabs({ current }: OrderViewTabsProps) {
 
   function switchView(view: "calendar" | "list", href: string) {
     if (typeof document !== "undefined") {
-      document.cookie = `${COOKIE_NAME}=${view};path=/;max-age=${COOKIE_MAX_AGE};SameSite=Lax`;
+      const isHttps = window.location.protocol === "https:";
+      document.cookie = `${COOKIE_NAME}=${view};path=/;max-age=${COOKIE_MAX_AGE};${
+        isHttps ? "SameSite=None;Secure;Partitioned" : "SameSite=Lax"
+      }`;
     }
     setPendingView(view);
     startTransition(() => {

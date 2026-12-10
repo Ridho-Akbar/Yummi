@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, Plus, UtensilsCrossed } from "lucide-react";
+import { Check, Expand, Plus, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DesktopCart, MobileCart } from "./OrderCart";
 import { createOrder, type CreateOrderState } from "@/features/orders/actions";
@@ -10,6 +10,10 @@ import type { OrderItemInput } from "@/features/orders/schema";
 import type { Product } from "@/types";
 import type { ProductCapacity } from "@/features/orders/queries";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import {
+  ImageViewerModal,
+  type ImageViewerItem,
+} from "@/components/ui/ImageViewerModal";
 
 interface OrderFormProps {
   products: Product[];
@@ -105,6 +109,28 @@ export function OrderForm({
   const [capacities, setCapacities] = useState(initialCapacities);
   const [isLoadingCapacity, setIsLoadingCapacity] = useState(false);
   const [dateError, setDateError] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+
+  const viewableItems = useMemo<ImageViewerItem[]>(
+    () =>
+      products
+        .filter((p): p is Product & { image_url: string } => Boolean(p.image_url))
+        .map((p) => ({
+          src: p.image_url,
+          alt: p.name,
+          title: p.name,
+          subtitle: `Rp${Number(p.price).toLocaleString("id-ID")}`,
+        })),
+    [products]
+  );
+
+  function openProductViewer(product: Product) {
+    if (!product.image_url) return;
+    const idx = viewableItems.findIndex(
+      (item) => item.src === product.image_url && item.title === product.name
+    );
+    setViewerIndex(idx >= 0 ? idx : 0);
+  }
 
   const addTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -330,6 +356,7 @@ export function OrderForm({
                       isLoadingCapacity={isLoadingCapacity}
                       isId={isId}
                       onAdd={() => addProduct(product)}
+                      onViewImage={() => openProductViewer(product)}
                     />
                   );
                 })}
@@ -444,6 +471,13 @@ export function OrderForm({
           />
         </div>
       )}
+      {viewerIndex !== null && viewableItems.length > 0 && (
+        <ImageViewerModal
+          items={viewableItems}
+          initialIndex={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
     </form>
   );
 }
@@ -456,6 +490,7 @@ interface ProductCardProps {
   isLoadingCapacity: boolean;
   isId: boolean;
   onAdd: () => void;
+  onViewImage: () => void;
 }
 
 function ProductCard({
@@ -466,6 +501,7 @@ function ProductCard({
   isLoadingCapacity,
   isId,
   onAdd,
+  onViewImage,
 }: ProductCardProps) {
   const minQty = product.min_order_qty ?? 1;
 
@@ -490,85 +526,103 @@ function ProductCard({
   const showOutWarning = isReadyStockEmpty || isCapacityFull;
 
   return (
-    <button
-      type="button"
-      onClick={onAdd}
-      disabled={isCapacityFull}
+    <div
       className={cn(
-        "group flex min-w-0 items-stretch gap-2.5 rounded-2xl border p-2.5 text-left transition-all duration-150 active:scale-[0.99] sm:gap-3",
+        "group flex min-w-0 items-stretch gap-2.5 rounded-2xl border p-2.5 text-left transition-all duration-150 sm:gap-3",
         justAdded
           ? "border-emerald-500 bg-emerald-500/10"
           : isCapacityFull
-          ? "cursor-not-allowed border-border-subtle bg-surface-muted opacity-60"
+          ? "border-border-subtle bg-surface-muted opacity-60"
           : showOutWarning
           ? "border-amber-500/35 bg-amber-500/5 hover:border-amber-500/60"
           : "border-border-subtle bg-surface hover:border-yumm-pink/60 hover:bg-surface-muted/60"
       )}
     >
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted sm:h-20 sm:w-20">
-        {product.image_url ? (
+      {product.image_url ? (
+        <button
+          type="button"
+          onClick={onViewImage}
+          aria-label={isId ? `Lihat gambar ${product.name}` : `View ${product.name} photo`}
+          className="group/img relative h-16 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-xl bg-surface-muted focus-visible:outline-2 focus-visible:outline-yumm-pink sm:h-20 sm:w-20"
+        >
           <Image
             src={product.image_url}
             alt={product.name}
             fill
             sizes="80px"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-300 group-hover/img:scale-105"
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-ink-muted/50">
-            <UtensilsCrossed size={22} strokeWidth={1.5} />
-          </div>
-        )}
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <p className="truncate font-display text-xs font-bold text-ink sm:text-sm">
-          {product.name}
-        </p>
-        <p className="mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-xs">
-          Rp{Number(product.price).toLocaleString("id-ID")}
-          {minQty > 1 && (
-            <span className="ml-1.5 font-body font-normal text-ink-muted">
-              · min {minQty}
-            </span>
-          )}
-        </p>
-
-        {isCapacityFull ? (
-          <span className="mt-1 inline-block w-fit rounded-md bg-yumm-coral px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white sm:px-2 sm:text-[10px]">
-            {isId ? "Kuota tanggal penuh" : "Date quota full"}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white transition-opacity sm:opacity-0 sm:group-hover/img:opacity-100"
+          >
+            <Expand size={10} strokeWidth={2.4} />
           </span>
-        ) : isReadyStockEmpty ? (
-          <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-amber-700 dark:text-amber-300 sm:px-2 sm:text-[10px]">
-            Pre-Order
-          </span>
-        ) : showCapacityBadge ? (
-          <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums text-ink sm:px-2 sm:text-[10px]">
-            {isId
-              ? `Sisa ${remainingForUser} porsi`
-              : `${remainingForUser} left`}
-          </span>
-        ) : null}
-      </div>
+        </button>
+      ) : (
+        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-muted text-ink-muted/50 sm:h-20 sm:w-20">
+          <UtensilsCrossed size={22} strokeWidth={1.5} />
+        </div>
+      )}
 
-      <span
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={isCapacityFull}
         className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-xl text-white transition-colors",
-          justAdded
-            ? "bg-emerald-600"
-            : isCapacityFull
-            ? "bg-ink-muted/40"
-            : "bg-yumm-pink group-hover:bg-[#a83415] dark:group-hover:bg-[#ea613b]"
+          "flex min-w-0 flex-1 items-center gap-2.5 text-left active:scale-[0.99]",
+          isCapacityFull && "cursor-not-allowed"
         )}
-        aria-hidden
       >
-        {justAdded ? (
-          <Check size={14} strokeWidth={3} />
-        ) : (
-          <Plus size={14} strokeWidth={3} />
-        )}
-      </span>
-    </button>
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <p className="truncate font-display text-xs font-bold text-ink sm:text-sm">
+            {product.name}
+          </p>
+          <p className="mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums text-yumm-pink dark:text-[#F07A56] sm:text-xs">
+            Rp{Number(product.price).toLocaleString("id-ID")}
+            {minQty > 1 && (
+              <span className="ml-1.5 font-body font-normal text-ink-muted">
+                · min {minQty}
+              </span>
+            )}
+          </p>
+
+          {isCapacityFull ? (
+            <span className="mt-1 inline-block w-fit rounded-md bg-yumm-coral px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white sm:px-2 sm:text-[10px]">
+              {isId ? "Kuota tanggal penuh" : "Date quota full"}
+            </span>
+          ) : isReadyStockEmpty ? (
+            <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-amber-700 dark:text-amber-300 sm:px-2 sm:text-[10px]">
+              Pre-Order
+            </span>
+          ) : showCapacityBadge ? (
+            <span className="mt-1 inline-block w-fit rounded-md bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums text-ink sm:px-2 sm:text-[10px]">
+              {isId
+                ? `Sisa ${remainingForUser} porsi`
+                : `${remainingForUser} left`}
+            </span>
+          ) : null}
+        </div>
+
+        <span
+          className={cn(
+            "flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-xl text-white transition-colors",
+            justAdded
+              ? "bg-emerald-600"
+              : isCapacityFull
+              ? "bg-ink-muted/40"
+              : "bg-yumm-pink group-hover:bg-[#a83415] dark:group-hover:bg-[#ea613b]"
+          )}
+          aria-hidden
+        >
+          {justAdded ? (
+            <Check size={14} strokeWidth={3} />
+          ) : (
+            <Plus size={14} strokeWidth={3} />
+          )}
+        </span>
+      </button>
+    </div>
   );
 }
 

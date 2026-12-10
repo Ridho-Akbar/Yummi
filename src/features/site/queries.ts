@@ -50,7 +50,21 @@ function mergeSettings(raw: Record<string, unknown>): SiteSettings {
       ? (raw.how_to_order as HowToOrderItem[])
       : SETTINGS_DEFAULTS.howToOrder,
     testimonials: Array.isArray(raw.testimonials)
-      ? (raw.testimonials as TestimonialItem[])
+      ? raw.testimonials
+          .map((item): TestimonialItem | null => {
+            if (!item || typeof item !== "object") return null;
+            const rec = item as Record<string, unknown>;
+            const imageUrl =
+              typeof rec.imageUrl === "string" ? rec.imageUrl.trim() : "";
+            const postedAt =
+              typeof rec.postedAt === "string" ? rec.postedAt.trim() : "";
+            if (!imageUrl) return null;
+            return {
+              imageUrl,
+              postedAt: /^\d{4}-\d{2}-\d{2}$/.test(postedAt) ? postedAt : "",
+            };
+          })
+          .filter((item): item is TestimonialItem => item !== null)
       : SETTINGS_DEFAULTS.testimonials,
     whatsapp: {
       ...SETTINGS_DEFAULTS.whatsapp,

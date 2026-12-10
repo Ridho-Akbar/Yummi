@@ -37,7 +37,12 @@ export function LanguageProvider({
       if (next === locale) return;
       setLocaleState(next);
       try {
-        document.cookie = `${LOCALE_COOKIE_NAME}=${next}; path=/; max-age=31536000; samesite=lax`;
+        const isHttps =
+          typeof window !== "undefined" &&
+          window.location.protocol === "https:";
+        document.cookie = `${LOCALE_COOKIE_NAME}=${next}; path=/; max-age=31536000; ${
+          isHttps ? "SameSite=None; Secure; Partitioned" : "SameSite=Lax"
+        }`;
         document.documentElement.lang = next;
         localStorage.setItem(LOCALE_COOKIE_NAME, next);
       } catch {

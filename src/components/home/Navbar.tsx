@@ -78,8 +78,12 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <LanguageToggle compact />
-          <ThemeToggle />
+          {pathname === "/" && (
+            <>
+              <LanguageToggle compact />
+              <ThemeToggle />
+            </>
+          )}
           {user ? (
             <UserMenu user={user} />
           ) : (
@@ -157,22 +161,26 @@ export function Navbar({ user, storeName, logoUrl }: NavbarProps) {
               </SmartLink>
             ))}
 
-            <div className="my-2 border-t border-border-subtle" />
+            {pathname === "/" && (
+              <>
+                <div className="my-2 border-t border-border-subtle" />
 
-            <div className="space-y-2 px-3 py-1">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-xs font-semibold text-ink-muted">
-                  {dict.nav.language}
-                </span>
-                <LanguageToggle compact />
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-xs font-semibold text-ink-muted">
-                  {dict.nav.theme}
-                </span>
-                <ThemeToggle />
-              </div>
-            </div>
+                <div className="space-y-2 px-3 py-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-display text-xs font-semibold text-ink-muted">
+                      {dict.nav.language}
+                    </span>
+                    <LanguageToggle compact />
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-display text-xs font-semibold text-ink-muted">
+                      {dict.nav.theme}
+                    </span>
+                    <ThemeToggle />
+                  </div>
+                </div>
+              </>
+            )}
 
             <div className="my-2 border-t border-border-subtle" />
 

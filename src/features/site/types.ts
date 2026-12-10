@@ -40,10 +40,8 @@ export interface HowToOrderItem {
 }
 
 export interface TestimonialItem {
-  quote: string;
-  author: string;
-  context: string;
-  menu: string;
+  imageUrl: string;
+  postedAt: string;
 }
 
 export interface WhatsappConfig {
